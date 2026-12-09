@@ -1,0 +1,1879 @@
+<!DOCTYPE html>
+<html lang="th" class="dark font-md">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PUROnG AI HVAC SMART - ผู้ช่วยวิเคราะห์อาการเสียแอร์ & ระบบวัดค่าหน้างาน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    if (window.tailwind) {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Noto Sans Thai"', 'Inter', 'sans-serif'],
+            },
+            colors: {
+              slate: {
+                850: '#152036',
+                925: '#0c1322',
+              }
+            }
+          }
+        }
+      };
+    }
+  </script>
+  <style>
+    /* =========================================================================
+       BASE & FALLBACK DARK THEME STYLES (ป้องกันหน้าจอขาว/แตกแม้โหลด CDN ช้า)
+       ========================================================================= */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-family: 'Noto Sans Thai', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #f8fafc;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #0b1120;
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* ระบบปรับขนาดตัวอักษร 3 ระดับ (เล็ก / กลาง / ใหญ่) */
+    html.font-sm { font-size: 14px; }
+    html.font-md { font-size: 16px; }
+    html.font-lg { font-size: 18.5px; }
+
+    /* Fallback Styling สำหรับ Input, Select, Textarea และ Button */
+    input, select, textarea {
+      background-color: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 0.6rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #0ea5e9;
+      box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.25);
+    }
+
+    input[type="checkbox"] {
+      width: 1.15rem;
+      height: 1.15rem;
+      accent-color: #0284c7;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    /* Fallback สีพื้นหลังการ์ดหลัก */
+    .bg-slate-900 { background-color: #111827; }
+    .bg-slate-850 { background-color: #152036; }
+    .bg-slate-950 { background-color: #090d16; }
+
+    /* สไตล์ปุ่มเลือกอาการเสีย */
+    .symptom-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      text-align: left;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      border-radius: 0.85rem;
+      padding: 0.7rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      width: 100%;
+    }
+
+    .symptom-btn:hover {
+      border-color: #38bdf8;
+      background-color: #162238;
+    }
+
+    .symptom-btn.active {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.28), rgba(14, 165, 233, 0.14));
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.45);
+    }
+
+    /* แถบเลื่อนแนวนอนเมนูแท็บ */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* แถบวัดเกจ PSI */
+    .gauge-track {
+      height: 0.55rem;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #f59e0b 0%, #f59e0b 30%, #10b981 30%, #10b981 70%, #f43f5e 70%, #f43f5e 100%);
+      position: relative;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-[#0b1120] text-slate-100 antialiased pb-32">
+
+  <!-- ===================================================================== -->
+  <!-- HEADER & GLOBAL SPEC BAR (ติดขอบบนตลอดเวลา)                           -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-[#0b1120]/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 space-y-2.5">
+      <!-- แถวบน: โลโก้ + ชื่อระบบ + ปุ่ม GitHub + ปุ่มปรับขนาดตัวอักษร -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center text-white font-extrabold text-lg shadow-md shrink-0">
+            ❄️
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h1 class="font-extrabold text-base sm:text-lg text-white leading-tight truncate">PUROnG AI HVAC SMART</h1>
+              <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/50 text-[10px] font-bold text-amber-300 tracking-wide shrink-0">PRO SYSTEM</span>
+              <a href="https://github.com/purongair-app/PUROnGAI-HVAC-SMART/" target="_blank" rel="noopener noreferrer" title="เปิด GitHub Repository: purongair-app/PUROnGAI-HVAC-SMART" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-sky-950 hover:bg-sky-900 border border-sky-500/60 text-[10px] font-bold text-sky-300 tracking-wide shrink-0 transition">
+                <span>GITHUB</span>
+                <span>↗</span>
+              </a>
+            </div>
+            <p class="text-xs text-sky-400 font-medium truncate">ผู้ช่วยวิเคราะห์อาการเสียแอร์ & ระบบวัดค่าหน้างาน</p>
+          </div>
+        </div>
+
+        <!-- ปุ่มปรับขนาดตัวอักษร / หน้าจอ (เล็ก / กลาง / ใหญ่) -->
+        <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl p-1 shrink-0" role="group" aria-label="ปรับขนาดตัวอักษร">
+          <span class="text-[11px] text-slate-400 px-1.5 hidden sm:inline">ขนาดจอ:</span>
+          <button type="button" id="btn-font-sm" onclick="setFontSize('sm')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800">เล็ก</button>
+          <button type="button" id="btn-font-md" onclick="setFontSize('md')" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow">กลาง</button>
+          <button type="button" id="btn-font-lg" onclick="setFontSize('lg')" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800">ใหญ่</button>
+        </div>
+      </div>
+
+      <!-- แถบสเปกเครื่องหลัก (Global Spec Bar) -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 items-center bg-slate-900/90 border border-slate-800 rounded-xl p-2">
+        <div class="col-span-2 sm:col-span-1">
+          <select id="spec-brand" onchange="syncBrandSelect('spec')" aria-label="เลือกยี่ห้อแอร์" class="text-xs sm:text-sm py-1.5 px-2.5 font-semibold bg-slate-950 border-slate-700">
+            <option value="">-- ยี่ห้อแอร์ (25 แบรนด์) --</option>
+            <option value="Daikin (ไดกิ้น)">Daikin (ไดกิ้น)</option>
+            <option value="Mitsubishi Electric Mr.Slim (มิตซูบิชิ อีเล็คทริค)">Mitsubishi Electric Mr.Slim</option>
+            <option value="Mitsubishi Heavy Duty (มิตซูบิชิ เฮฟวี่ดิวตี้)">Mitsubishi Heavy Duty</option>
+            <option value="Carrier (แคเรียร์)">Carrier (แคเรียร์)</option>
+            <option value="LG (แอลจี)">LG (แอลจี)</option>
+            <option value="Samsung (ซัมซุง)">Samsung (ซัมซุง)</option>
+            <option value="Haier (ไฮเออร์)">Haier (ไฮเออร์)</option>
+            <option value="TCL (ทีซีแอล)">TCL (ทีซีแอล)</option>
+            <option value="Gree (กรี)">Gree (กรี)</option>
+            <option value="Midea (ไมเดีย)">Midea (ไมเดีย)</option>
+            <option value="Hisense (ไฮเซ่นส์)">Hisense (ไฮเซ่นส์)</option>
+            <option value="Toshiba (โตชิบา)">Toshiba (โตชิบา)</option>
+            <option value="Panasonic (พานาโซนิค)">Panasonic (พานาโซนิค)</option>
+            <option value="Sharp (ชาร์ป)">Sharp (ชาร์ป)</option>
+            <option value="York (ยอร์ค)">York (ยอร์ค)</option>
+            <option value="Trane (เทรน)">Trane (เทรน)</option>
+            <option value="Central Air (เซ็นทรัลแอร์)">Central Air (เซ็นทรัลแอร์)</option>
+            <option value="Eminent (อิมิเน้นท์)">Eminent (อิมิเน้นท์)</option>
+            <option value="Saijo Denki (ไซโจ เด็นกิ)">Saijo Denki (ไซโจ เด็นกิ)</option>
+            <option value="Star-Aire (สตาร์แอร์)">Star-Aire (สตาร์แอร์)</option>
+            <option value="Amena (อามีน่า)">Amena (อามีน่า)</option>
+            <option value="Uni-Aire (ยูนิแอร์)">Uni-Aire (ยูนิแอร์)</option>
+            <option value="Tasaki (ทาซากิ)">Tasaki (ทาซากิ)</option>
+            <option value="Fujitsu (ฟูจิตสึ)">Fujitsu (ฟูจิตสึ)</option>
+            <option value="Hitachi (ฮิตาชิ)">Hitachi (ฮิตาชิ)</option>
+          </select>
+        </div>
+
+        <div>
+          <select id="spec-system" onchange="onSpecChanged()" aria-label="เลือกระบบแอร์" class="text-xs sm:text-sm py-1.5 px-2.5 font-semibold bg-slate-950 border-slate-700">
+            <option value="Inverter">ระบบ Inverter</option>
+            <option value="Fixed Speed">ระบบ Fixed Speed</option>
+          </select>
+        </div>
+
+        <div>
+          <select id="spec-refrigerant" onchange="onSpecChanged()" aria-label="เลือกชนิดน้ำยาแอร์" class="text-xs sm:text-sm py-1.5 px-2.5 font-semibold bg-slate-950 border-slate-700 text-sky-300">
+            <option value="R32">น้ำยา R32</option>
+            <option value="R410A">น้ำยา R410A</option>
+            <option value="R22">น้ำยา R22</option>
+          </select>
+        </div>
+
+        <div>
+          <select id="spec-btu" onchange="onSpecChanged()" aria-label="เลือกขนาด BTU" class="text-xs sm:text-sm py-1.5 px-2.5 font-semibold bg-slate-950 border-slate-700">
+            <option value="9000">9,000 BTU</option>
+            <option value="12000" selected>12,000 BTU</option>
+            <option value="15000">15,000 BTU</option>
+            <option value="18000">18,000 BTU</option>
+            <option value="24000">24,000 BTU</option>
+            <option value="30000">30,000 BTU</option>
+            <option value="36000">36,000 BTU</option>
+            <option value="48000">48,000 BTU</option>
+            <option value="60000">60,000 BTU</option>
+          </select>
+        </div>
+
+        <button type="button" onclick="switchTab('online')" id="header-weather-pill" class="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-950/70 hover:bg-emerald-900/70 border border-emerald-700/60 text-xs font-semibold text-emerald-300 truncate">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="header-weather-text" class="truncate">ภายนอก: 32.5°C (58%)</span>
+        </button>
+      </div>
+
+      <!-- แถบเมนูนำทางแนวนอน (แสดงตลอดเวลาบนทุกขนาดจอ) -->
+      <nav aria-label="เมนูหลัก" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5">
+        <button type="button" id="nav-tab-symptoms" onclick="switchTab('symptoms')" class="tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 text-white shadow">
+          🩺 วิเคราะห์อาการ & AI
+        </button>
+        <button type="button" id="nav-tab-refrigerant" onclick="switchTab('refrigerant')" class="tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
+          🌡️ ระบบน้ำยา & เกจวัด
+        </button>
+        <button type="button" id="nav-tab-sensors" onclick="switchTab('sensors')" class="tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
+          🔌 ค่าเซนเซอร์ NTC
+        </button>
+        <button type="button" id="nav-tab-electrical" onclick="switchTab('electrical')" class="tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
+          ⚡ ระบบไฟฟ้า V / A
+        </button>
+        <button type="button" id="nav-tab-online" onclick="switchTab('online')" class="tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
+          🌐 ออนไลน์ & รายงาน
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTENT AREA (5 TABS)                                            -->
+  <!-- ===================================================================== -->
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 space-y-5">
+
+    <!-- =================================================================== -->
+    <!-- แท็บที่ 1: วิเคราะห์อาการ & AI                                       -->
+    <!-- =================================================================== -->
+    <section id="tab-symptoms" class="tab-panel space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+              <span>🩺</span> วิเคราะห์อาการเสียและแนวทางแก้ไข
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">เลือกอาการที่พบหรือพิมพ์รายละเอียด ระบบจะประมวลผลร่วมกับค่าที่วัดได้ในแท็บอื่น</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="fillSampleSymptomCase()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-amber-300">
+              ✨ กรอกตัวอย่างอาการเสีย
+            </button>
+            <button type="button" onclick="resetAllSymptoms()" class="px-3 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-slate-400">
+              ล้างการเลือก
+            </button>
+          </div>
+        </div>
+
+        <!-- หัวข้อ 1 + แถบติ๊กเลือกทั้งหมด / ย่อปิดหมวด -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <span class="text-xs sm:text-sm font-bold text-slate-200">1. แตะเลือกกลุ่มอาการเสียที่พบ (เลือกได้หลายข้อข้ามหมวด):</span>
+          <span id="selected-symptom-badge" class="px-3 py-1 rounded-full bg-sky-950 border border-sky-700/70 text-xs font-bold text-sky-300">
+            เลือกแล้ว 0 อาการ
+          </span>
+        </div>
+
+        <!-- แถบติ๊กเลือกทั้งหมด & เปิด/ย่อปิดหมวดหมู่ -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-wrap items-center gap-2 sm:gap-3">
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-950/60 border border-emerald-600/60 text-xs sm:text-sm font-bold text-emerald-300 cursor-pointer select-none">
+            <input type="checkbox" id="chk-cat-all" checked onchange="toggleAllCategories(this.checked)" />
+            <span>เลือกทั้งหมด</span>
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-sky-950/50 border border-sky-700/60 text-xs sm:text-sm font-bold text-sky-300 cursor-pointer select-none">
+            <input type="checkbox" id="chk-cat-1" checked onchange="toggleCategorySection(1, this.checked)" />
+            <span>หมวด 1 คอยล์เย็น</span>
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-950/50 border border-amber-700/60 text-xs sm:text-sm font-bold text-amber-300 cursor-pointer select-none">
+            <input type="checkbox" id="chk-cat-2" checked onchange="toggleCategorySection(2, this.checked)" />
+            <span>หมวด 2 คอยล์ร้อน</span>
+          </label>
+          <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-950/50 border border-rose-700/60 text-xs sm:text-sm font-bold text-rose-300 cursor-pointer select-none">
+            <input type="checkbox" id="chk-cat-3" checked onchange="toggleCategorySection(3, this.checked)" />
+            <span>หมวด 3 โค้ด/ไฟกระพริบ</span>
+          </label>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- หมวด 1: อาการที่ตัวเครื่อง / คอยล์เย็น (Indoor Unit)              -->
+        <!-- =============================================================== -->
+        <div class="bg-slate-950/80 border border-sky-800/60 rounded-2xl p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <input type="checkbox" id="card-chk-1" checked onchange="toggleCategorySection(1, this.checked)" aria-label="เปิดหรือย่อหมวด 1" />
+              <span class="px-2.5 py-0.5 rounded-md bg-sky-900/80 text-sky-300 text-xs font-extrabold">หมวด 1</span>
+              <h3 class="text-sm sm:text-base font-bold text-sky-300">🏠 อาการที่ตัวเครื่อง / คอยล์เย็น (Indoor Unit)</h3>
+              <span id="cat-count-1" class="hidden px-2 py-0.5 rounded-full bg-sky-600 text-white text-[11px] font-bold">เลือก 0</span>
+            </div>
+            <button type="button" id="btn-collapse-1" onclick="toggleCategorySection(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 shrink-0">
+              ย่อ/ปิด ▼
+            </button>
+          </div>
+
+          <div id="cat-body-1" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" class="symptom-btn" data-cat="1" data-symptom="แอร์ไม่เย็น / มีแต่ลม" onclick="toggleSymptom(this)">❄️ แอร์ไม่เย็น / มีแต่ลม</button>
+            <button type="button" class="symptom-btn" data-cat="1" data-symptom="เย็นน้อย / ไม่ฉ่ำ" onclick="toggleSymptom(this)">🌡️ เย็นน้อย / ไม่ฉ่ำ</button>
+            <button type="button" class="symptom-btn" data-cat="1" data-symptom="น้ำหยดคอยล์เย็น / น้ำล้นถาด" onclick="toggleSymptom(this)">💧 น้ำหยดคอยล์เย็น / น้ำล้นถาด</button>
+            <button type="button" class="symptom-btn" data-cat="1" data-symptom="น้ำแข็งเกาะแผงคอยล์ / ท่อ" onclick="toggleSymptom(this)">🧊 น้ำแข็งเกาะแผงคอยล์ / ท่อ</button>
+            <button type="button" class="symptom-btn" data-cat="1" data-symptom="พัดลมคอยล์เย็นไม่หมุน / หมุนช้า" onclick="toggleSymptom(this)">🌬️ พัดลมคอยล์เย็นไม่หมุน / หมุนช้า</button>
+            <button type="button" class="symptom-btn" data-cat="1" data-symptom="คอยล์เย็นเสียงดัง / สั่น / ลมตี" onclick="toggleSymptom(this)">🔊 คอยล์เย็นเสียงดัง / สั่น / ลมตี</button>
+            <button type="button" class="symptom-btn" data-cat="1" data-symptom="มีกลิ่นอับ / กลิ่นเหม็นไหม้" onclick="toggleSymptom(this)">👃 มีกลิ่นอับ / กลิ่นเหม็นไหม้</button>
+            <button type="button" class="symptom-btn" data-cat="1" data-symptom="เปิดไม่ติด / รีโมทไม่รับสัญญาณ" onclick="toggleSymptom(this)">🔌 เปิดไม่ติด / รีโมทไม่รับสัญญาณ</button>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- หมวด 2: อาการภายนอก (คอยล์ร้อน / Outdoor Unit)                  -->
+        <!-- =============================================================== -->
+        <div class="bg-slate-950/80 border border-amber-800/60 rounded-2xl p-3.5 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <input type="checkbox" id="card-chk-2" checked onchange="toggleCategorySection(2, this.checked)" aria-label="เปิดหรือย่อหมวด 2" />
+              <span class="px-2.5 py-0.5 rounded-md bg-amber-900/80 text-amber-300 text-xs font-extrabold">หมวด 2</span>
+              <h3 class="text-sm sm:text-base font-bold text-amber-300">☀️ อาการภายนอก (คอยล์ร้อน / Outdoor Unit)</h3>
+              <span id="cat-count-2" class="hidden px-2 py-0.5 rounded-full bg-amber-600 text-white text-[11px] font-bold">เลือก 0</span>
+            </div>
+            <button type="button" id="btn-collapse-2" onclick="toggleCategorySection(2)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 shrink-0">
+              ย่อ/ปิด ▼
+            </button>
+          </div>
+
+          <div id="cat-body-2" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" class="symptom-btn" data-cat="2" data-symptom="คอมเพรสเซอร์ไม่ทำงาน / ไม่สตาร์ท" onclick="toggleSymptom(this)">🔇 คอมเพรสเซอร์ไม่ทำงาน / ไม่สตาร์ท</button>
+            <button type="button" class="symptom-btn" data-cat="2" data-symptom="คอมเพรสเซอร์ออกตัวแล้วตัด (Overload)" onclick="toggleSymptom(this)">🔄 คอมเพรสเซอร์ออกตัวแล้วตัด (Overload)</button>
+            <button type="button" class="symptom-btn" data-cat="2" data-symptom="พัดลมคอยล์ร้อนไม่หมุน / หมุนเอื่อย" onclick="toggleSymptom(this)">🌀 พัดลมคอยล์ร้อนไม่หมุน / หมุนเอื่อย</button>
+            <button type="button" class="symptom-btn" data-cat="2" data-symptom="คอยล์ร้อนระบายความร้อนไม่ออก / ร้อนจัด" onclick="toggleSymptom(this)">🔥 คอยล์ร้อนระบายความร้อนไม่ออก / ร้อนจัด</button>
+            <button type="button" class="symptom-btn" data-cat="2" data-symptom="น้ำแข็งเกาะท่อเล็ก (ท่ออัด/Liquid)" onclick="toggleSymptom(this)">❄️ น้ำแข็งเกาะท่อเล็ก (ท่ออัด/Liquid)</button>
+            <button type="button" class="symptom-btn" data-cat="2" data-symptom="น้ำแข็งเกาะท่อใหญ่ (ท่อดูด/Suction)" onclick="toggleSymptom(this)">🧊 น้ำแข็งเกาะท่อใหญ่ (ท่อดูด/Suction)</button>
+            <button type="button" class="symptom-btn" data-cat="2" data-symptom="คอยล์ร้อนเสียงดังมาก / ท่อสั่น" onclick="toggleSymptom(this)">📢 คอยล์ร้อนเสียงดังมาก / ท่อสั่น</button>
+            <button type="button" class="symptom-btn" data-cat="2" data-symptom="มีคราบน้ำมันรั่วซึมตามข้อต่อแฟร์/วาล์ว" onclick="toggleSymptom(this)">🛢️ มีคราบน้ำมันรั่วซึมตามข้อต่อแฟร์/วาล์ว</button>
+          </div>
+        </div>
+
+        <!-- =============================================================== -->
+        <!-- หมวด 3: อาการขึ้นโค้ด / ไฟกระพริบ (Error Code & LED)            -->
+        <!-- =============================================================== -->
+        <div class="bg-slate-950/80 border border-rose-800/60 rounded-2xl p-3.5 sm:p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <input type="checkbox" id="card-chk-3" checked onchange="toggleCategorySection(3, this.checked)" aria-label="เปิดหรือย่อหมวด 3" />
+              <span class="px-2.5 py-0.5 rounded-md bg-rose-900/80 text-rose-300 text-xs font-extrabold">หมวด 3</span>
+              <h3 class="text-sm sm:text-base font-bold text-rose-300">🚨 อาการขึ้นโค้ด / ไฟกระพริบ (Error Code & LED)</h3>
+              <span id="cat-count-3" class="hidden px-2 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-bold">เลือก 0</span>
+            </div>
+            <button type="button" id="btn-collapse-3" onclick="toggleCategorySection(3)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200 shrink-0">
+              ย่อ/ปิด ▼
+            </button>
+          </div>
+
+          <div id="cat-body-3" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" class="symptom-btn" data-cat="3" data-symptom="หน้าจอขึ้นรหัส Error Code" onclick="toggleSymptom(this)">📟 หน้าจอขึ้นรหัส Error Code</button>
+              <button type="button" class="symptom-btn" data-cat="3" data-symptom="ไฟหน้าเครื่องกระพริบ (Timer / Operation LED)" onclick="toggleSymptom(this)">💡 ไฟหน้าเครื่องกระพริบ (Timer / Operation LED)</button>
+              <button type="button" class="symptom-btn" data-cat="3" data-symptom="ไฟบอร์ดคอยล์ร้อนกระพริบแจ้งเตือน" onclick="toggleSymptom(this)">🚨 ไฟบอร์ดคอยล์ร้อนกระพริบแจ้งเตือน</button>
+              <button type="button" class="symptom-btn" data-cat="3" data-symptom="แอร์ตัดการทำงานเองหลังเปิด 3-15 นาที" onclick="toggleSymptom(this)">⏱️ แอร์ตัดการทำงานเองหลังเปิด 3-15 นาที</button>
+              <button type="button" class="symptom-btn" data-cat="3" data-symptom="เบรกเกอร์ทริป / ฟิวส์ขาดทันทีที่เปิด" onclick="toggleSymptom(this)">⚡ เบรกเกอร์ทริป / ฟิวส์ขาดทันทีที่เปิด</button>
+              <button type="button" class="symptom-btn" data-cat="3" data-symptom="บอร์ดคอยล์เย็น-คอยล์ร้อนไม่สื่อสารกัน" onclick="toggleSymptom(this)">📡 บอร์ดคอยล์เย็น-คอยล์ร้อนไม่สื่อสารกัน</button>
+            </div>
+
+            <!-- ยี่ห้อแอร์ + รหัส Error Code + จังหวะเกิดอาการ -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              <div>
+                <label for="brand-select" class="block text-xs font-bold text-slate-300 mb-1">ยี่ห้อแอร์ในตลาดปัจจุบัน</label>
+                <select id="brand-select" onchange="syncBrandSelect('tab1')">
+                  <option value="">-- เลือกยี่ห้อแอร์ --</option>
+                  <option value="Daikin (ไดกิ้น)">Daikin (ไดกิ้น)</option>
+                  <option value="Mitsubishi Electric Mr.Slim (มิตซูบิชิ อีเล็คทริค)">Mitsubishi Electric Mr.Slim</option>
+                  <option value="Mitsubishi Heavy Duty (มิตซูบิชิ เฮฟวี่ดิวตี้)">Mitsubishi Heavy Duty</option>
+                  <option value="Carrier (แคเรียร์)">Carrier (แคเรียร์)</option>
+                  <option value="LG (แอลจี)">LG (แอลจี)</option>
+                  <option value="Samsung (ซัมซุง)">Samsung (ซัมซุง)</option>
+                  <option value="Haier (ไฮเออร์)">Haier (ไฮเออร์)</option>
+                  <option value="TCL (ทีซีแอล)">TCL (ทีซีแอล)</option>
+                  <option value="Gree (กรี)">Gree (กรี)</option>
+                  <option value="Midea (ไมเดีย)">Midea (ไมเดีย)</option>
+                  <option value="Hisense (ไฮเซ่นส์)">Hisense (ไฮเซ่นส์)</option>
+                  <option value="Toshiba (โตชิบา)">Toshiba (โตชิบา)</option>
+                  <option value="Panasonic (พานาโซนิค)">Panasonic (พานาโซนิค)</option>
+                  <option value="Sharp (ชาร์ป)">Sharp (ชาร์ป)</option>
+                  <option value="York (ยอร์ค)">York (ยอร์ค)</option>
+                  <option value="Trane (เทรน)">Trane (เทรน)</option>
+                  <option value="Central Air (เซ็นทรัลแอร์)">Central Air (เซ็นทรัลแอร์)</option>
+                  <option value="Eminent (อิมิเน้นท์)">Eminent (อิมิเน้นท์)</option>
+                  <option value="Saijo Denki (ไซโจ เด็นกิ)">Saijo Denki (ไซโจ เด็นกิ)</option>
+                  <option value="Star-Aire (สตาร์แอร์)">Star-Aire (สตาร์แอร์)</option>
+                  <option value="Amena (อามีน่า)">Amena (อามีน่า)</option>
+                  <option value="Uni-Aire (ยูนิแอร์)">Uni-Aire (ยูนิแอร์)</option>
+                  <option value="Tasaki (ทาซากิ)">Tasaki (ทาซากิ)</option>
+                  <option value="Fujitsu (ฟูจิตสึ)">Fujitsu (ฟูจิตสึ)</option>
+                  <option value="Hitachi (ฮิตาชิ)">Hitachi (ฮิตาชิ)</option>
+                </select>
+              </div>
+              <div>
+                <label for="error-code-input" class="block text-xs font-bold text-slate-300 mb-1">รหัส Error Code หน้าจอ (ถ้ามี)</label>
+                <input type="text" id="error-code-input" oninput="updateLiveReport()" placeholder="เช่น E1, U4, F3, CH05, P1" />
+              </div>
+              <div>
+                <label for="symptom-timing" class="block text-xs font-bold text-slate-300 mb-1">จังหวะที่เกิดอาการ</label>
+                <select id="symptom-timing" onchange="updateLiveReport()">
+                  <option value="เปิดเครื่องปุ๊บเป็นทันที">เปิดเครื่องปุ๊บเป็นทันที</option>
+                  <option value="เปิดไป 3-15 นาทีแล้วตัด/ขึ้นโค้ด">เปิดไป 3-15 นาทีแล้วตัด/ขึ้นโค้ด</option>
+                  <option value="คอมเพรสเซอร์กำลังเร่งรอบแล้วตัด">คอมเพรสเซอร์กำลังเร่งรอบแล้วตัด</option>
+                  <option value="เป็นเฉพาะช่วงกลางวัน/อากาศร้อนจัด">เป็นเฉพาะช่วงกลางวัน/อากาศร้อนจัด</option>
+                  <option value="เป็นๆ หายๆ ไม่แน่นอน">เป็นๆ หายๆ ไม่แน่นอน</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- ช่องอ่านรหัสไฟกระพริบหน้าเครื่องคอยล์เย็น (Indoor LED) -->
+            <div class="bg-slate-900 border border-rose-700/50 rounded-xl p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-xs sm:text-sm font-bold text-amber-300">💡 ช่องอ่านรหัสไฟกระพริบหน้าเครื่องคอยล์เย็น (Indoor LED - เฉพาะรุ่นที่มี)</h4>
+                  <p class="text-xs text-slate-400">สำหรับรุ่นที่ไม่มีหน้าจอตัวเลข (เช่น Mitsubishi Mr.Slim, Panasonic, Toshiba, Saijo Denki)</p>
+                </div>
+                <button type="button" onclick="resetIndoorBlink()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200">
+                  รีเซ็ตตัวนับไฟ
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="indoor-led-pos" class="block text-xs font-bold text-slate-300 mb-1">ตำแหน่งดวงไฟที่กระพริบ</label>
+                  <select id="indoor-led-pos" onchange="updateIndoorBlinkHint()">
+                    <option value="">-- ไม่มีไฟกระพริบ --</option>
+                    <option value="ไฟ Operation / Run (สีเขียว)">ไฟ Operation / Run (สีเขียว)</option>
+                    <option value="ไฟ Timer (สีส้ม / เหลือง)">ไฟ Timer (สีส้ม / เหลือง)</option>
+                    <option value="ไฟ Power / Standby (สีแดง)">ไฟ Power / Standby (สีแดง)</option>
+                    <option value="ไฟกระพริบสลับกัน 2 ดวง">ไฟกระพริบสลับกัน 2 ดวง</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="indoor-blink-1" class="block text-xs font-bold text-slate-300 mb-1">จำนวนครั้งที่กระพริบ (ชุดหลัก)</label>
+                  <div class="flex items-center gap-2">
+                    <input type="number" id="indoor-blink-1" min="0" max="50" value="0" oninput="updateIndoorBlinkHint()" class="text-center font-bold text-base" />
+                    <span class="text-xs text-slate-400 shrink-0">ครั้ง</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+                <div>
+                  <label for="indoor-blink-2" class="block text-xs font-bold text-slate-300 mb-1">กระพริบชุดที่ 2 (ถ้ากระพริบ 2 จังหวะ เช่น 1 ครั้ง + 4 ครั้ง)</label>
+                  <div class="flex items-center gap-2">
+                    <input type="number" id="indoor-blink-2" min="0" max="50" value="0" oninput="updateIndoorBlinkHint()" class="text-center font-bold text-base" />
+                    <span class="text-xs text-slate-400 shrink-0">ครั้ง</span>
+                  </div>
+                </div>
+                <div>
+                  <button type="button" onclick="tapIndoorBlink()" class="w-full py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-md">
+                    👆 แตะนับจังหวะไฟ (+1)
+                  </button>
+                </div>
+              </div>
+              <div id="indoor-blink-hint" class="hidden p-2.5 rounded-lg bg-amber-950/60 border border-amber-600/50 text-xs text-amber-200"></div>
+            </div>
+
+            <!-- ช่องอ่านรหัสไฟกระพริบ จากบอร์ดคอยล์ร้อน (Outdoor PCB LED) -->
+            <div class="bg-slate-900 border border-orange-700/50 rounded-xl p-3.5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="text-xs sm:text-sm font-bold text-orange-300">🚨 ช่องอ่านรหัสไฟกระพริบ จากบอร์ดคอยล์ร้อน (Outdoor Unit PCB LED)</h4>
+                  <p class="text-xs text-slate-400">เปิดฝาบนคอยล์ร้อนดูหลอด LED บนแผงวงจร (เช่น Daikin, Carrier, Mitsubishi, Haier, LG)</p>
+                </div>
+                <button type="button" onclick="resetOutdoorBlink()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200">
+                  รีเซ็ตไฟคอยล์ร้อน
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+                <div>
+                  <label for="outdoor-led-pos" class="block text-xs font-bold text-slate-300 mb-1">หลอด LED บนบอร์ดคอยล์ร้อน</label>
+                  <select id="outdoor-led-pos" onchange="updateOutdoorBlinkHint()">
+                    <option value="">-- ยังไม่ได้ตรวจเช็ก --</option>
+                    <option value="ไฟสีแดง LED1 / LD1 กระพริบ">ไฟสีแดง LED1 / LD1 กระพริบ</option>
+                    <option value="ไฟสีเขียว LED2 / LD2 กระพริบ">ไฟสีเขียว LED2 / LD2 กระพริบ</option>
+                    <option value="ไฟสีเหลือง/ส้ม LED3 กระพริบ">ไฟสีเหลือง/ส้ม LED3 กระพริบ</option>
+                    <option value="ไฟติดค้างไม่กระพริบ (ปกติ)">ไฟติดค้างไม่กระพริบ (ปกติ)</option>
+                    <option value="ไฟบอร์ดคอยล์ร้อนดับสนิท (No Power)">ไฟบอร์ดคอยล์ร้อนดับสนิท (No Power)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="outdoor-blink-count" class="block text-xs font-bold text-slate-300 mb-1">จำนวนครั้งที่กระพริบ (Outdoor)</label>
+                  <div class="flex items-center gap-2">
+                    <input type="number" id="outdoor-blink-count" min="0" max="50" value="0" oninput="updateOutdoorBlinkHint()" class="text-center font-bold text-base" />
+                    <span class="text-xs text-slate-400 shrink-0">ครั้ง</span>
+                  </div>
+                </div>
+                <div>
+                  <button type="button" onclick="tapOutdoorBlink()" class="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-[0.99] text-white font-extrabold text-sm shadow-md">
+                    👆 แตะนับไฟคอยล์ร้อน (+1)
+                  </button>
+                </div>
+              </div>
+              <div id="outdoor-blink-hint" class="hidden p-2.5 rounded-lg bg-orange-950/60 border border-orange-600/50 text-xs text-orange-200"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- หัวข้อ 2: รายละเอียดเพิ่มเติม -->
+        <div class="space-y-2 pt-1">
+          <label for="symptom-notes" class="block text-xs sm:text-sm font-bold text-slate-200">2. รายละเอียดอาการเพิ่มเติม / ประวัติการซ่อม (ถ้ามี):</label>
+          <textarea id="symptom-notes" rows="2" oninput="updateLiveReport()" placeholder="เช่น ล้างแอร์ไปเมื่อ 2 สัปดาห์ก่อน, คอมเพรสเซอร์มีเสียงดังแกรกๆ, เปลี่ยนแคปแล้วไม่หาย..."></textarea>
+        </div>
+
+        <!-- ปุ่มกดวิเคราะห์อาการ -->
+        <div class="pt-1">
+          <button type="button" onclick="runFullDiagnosis()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-500 hover:to-blue-500 text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2">
+            <span>🔍</span>
+            <span>วิเคราะห์อาการเสียและแนวทางแก้ไข (รวมค่าทุกแท็บ)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- กล่องแสดงผลการวิเคราะห์อาการ -->
+      <div id="diagnosis-result-card" class="hidden bg-slate-900 border border-sky-500/70 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-sky-300 flex items-center gap-2">
+            <span>📋</span> ผลการวิเคราะห์อาการเสียและขั้นตอนตรวจเช็กหน้างาน
+          </h3>
+          <button type="button" onclick="switchTab('online')" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">
+            📄 ดูใบรายงาน & คัดลอกส่งงาน →
+          </button>
+        </div>
+        <div id="diagnosis-result-body" class="space-y-3 text-xs sm:text-sm text-slate-200 leading-relaxed"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- แท็บที่ 2: ระบบน้ำยา & เกจวัด (PSI & Temperature)                   -->
+    <!-- =================================================================== -->
+    <section id="tab-refrigerant" class="tab-panel hidden space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+              <span>🌡️</span> ระบบน้ำยาแอร์ เกจวัด PSI และอุณหภูมิตามจุด
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">เกณฑ์มาตรฐานปรับอัตโนมัติตามชนิดน้ำยาที่เลือกด้านบน (<span id="ref-badge-name" class="text-sky-400 font-bold">R32</span>)</p>
+          </div>
+          <button type="button" onclick="fillSampleGaugeData()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-sky-300">
+            ✨ กรอกตัวอย่างค่าน้ำยาปกติ
+          </button>
+        </div>
+
+        <!-- 1. แรงดันตอนไม่เดินเครื่อง (Static / Standing Pressure) -->
+        <div class="bg-slate-950/90 border border-indigo-800/60 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-sm sm:text-base font-bold text-indigo-300">⏸️ 1. แรงดันตอนไม่เดินเครื่อง (Static / Standing Pressure)</h3>
+            <span id="static-std-label" class="text-xs text-slate-400">เกณฑ์พักเครื่อง R32: ~220-260 PSI (เท่ากันทั้ง 2 ด้าน)</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-900 border border-sky-800/60 rounded-xl p-3.5 space-y-2">
+              <div class="flex justify-between items-center">
+                <label for="static-low-psi" class="text-xs sm:text-sm font-bold text-sky-400">ด้านแรงดันต่ำ Low Side (ท่อดูด/น้ำเงิน)</label>
+                <span class="text-[11px] text-slate-400">ขณะปิดเครื่อง</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="number" id="static-low-psi" placeholder="เช่น 240" oninput="evaluateGauges()" class="text-lg font-extrabold text-sky-300" />
+                <span class="text-sm font-bold text-slate-400">PSI</span>
+              </div>
+            </div>
+
+            <div class="bg-slate-900 border border-rose-800/60 rounded-xl p-3.5 space-y-2">
+              <div class="flex justify-between items-center">
+                <label for="static-high-psi" class="text-xs sm:text-sm font-bold text-rose-400">ด้านแรงดันสูง High Side (ท่ออัด/แดง)</label>
+                <span class="text-[11px] text-slate-400">ขณะปิดเครื่อง</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="number" id="static-high-psi" placeholder="เช่น 240" oninput="evaluateGauges()" class="text-lg font-extrabold text-rose-300" />
+                <span class="text-sm font-bold text-slate-400">PSI</span>
+              </div>
+            </div>
+          </div>
+          <div id="static-balance-status" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-slate-300">
+            กรอกค่าแรงดันขณะปิดเครื่องทั้ง 2 ด้าน เพื่อตรวจสอบสมดุลแรงดัน (เช็กอาการ EEV ค้างหรือท่ออุดตัน)
+          </div>
+        </div>
+
+        <!-- 2. แรงดันขณะเดินเครื่อง (Running Pressure) -->
+        <div class="space-y-3">
+          <h3 class="text-sm sm:text-base font-bold text-emerald-300">▶️ 2. แรงดันขณะเดินเครื่อง (Running Pressure)</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Low Side Running -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <label for="run-low-psi" class="text-sm font-bold text-sky-400">ด้านแรงดันต่ำ Low Side (ท่อดูด/น้ำเงิน)</label>
+                <span id="std-low-range" class="text-xs text-slate-400">ปกติ: 115-140 PSI</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="number" id="run-low-psi" value="128" oninput="evaluateGauges()" class="text-xl font-extrabold text-white" />
+                <span class="text-sm font-bold text-slate-400">PSI</span>
+              </div>
+              <div class="gauge-track"></div>
+              <p id="run-low-status" class="text-xs sm:text-sm font-bold text-emerald-400">🟢 ปกติ (128 PSI) - อยู่ในเกณฑ์มาตรฐาน R32</p>
+            </div>
+
+            <!-- High Side Running -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-1">
+                <label for="run-high-psi" class="text-sm font-bold text-rose-400">ด้านแรงดันสูง High Side (ท่ออัด/แดง)</label>
+                <span id="std-high-range" class="text-xs text-slate-400">ปกติ: 380-460 PSI</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="number" id="run-high-psi" value="420" oninput="evaluateGauges()" class="text-xl font-extrabold text-white" />
+                <span class="text-sm font-bold text-slate-400">PSI</span>
+              </div>
+              <div class="gauge-track"></div>
+              <p id="run-high-status" class="text-xs sm:text-sm font-bold text-emerald-400">🟢 ปกติ (420 PSI) - การระบายความร้อนปกติ</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. อุณหภูมิตามจุดต่างๆ (คอยล์เย็น - คอยล์ร้อน) -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-amber-300">🌡️ 3. อุณหภูมิตามจุดต่างๆ (คำนวณ Delta-T, Superheat, Subcooling อัตโนมัติ)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label for="temp-return" class="block text-xs font-bold text-slate-300 mb-1">ลมเข้าคอยล์เย็น (Return °C)</label>
+              <input type="number" step="0.1" id="temp-return" value="28.0" oninput="evaluateGauges()" />
+            </div>
+            <div>
+              <label for="temp-supply" class="block text-xs font-bold text-slate-300 mb-1">ลมออกหน้ากาก (Supply °C)</label>
+              <input type="number" step="0.1" id="temp-supply" value="14.5" oninput="evaluateGauges()" />
+            </div>
+            <div>
+              <label for="temp-suction" class="block text-xs font-bold text-sky-300 mb-1">ท่อดูดใหญ่ (Suction Line °C)</label>
+              <input type="number" step="0.1" id="temp-suction" value="12.0" oninput="evaluateGauges()" />
+            </div>
+            <div>
+              <label for="temp-liquid" class="block text-xs font-bold text-rose-300 mb-1">ท่ออัดเล็ก (Liquid Line °C)</label>
+              <input type="number" step="0.1" id="temp-liquid" value="38.0" oninput="evaluateGauges()" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+              <span class="text-xs text-slate-400 block">ผลต่างลมเข้า-ออก (Delta-T)</span>
+              <span id="calc-delta-t" class="text-lg font-extrabold text-emerald-400">13.5 °C (เย็นปกติ)</span>
+              <span class="text-[11px] text-slate-500 block">เกณฑ์ปกติ: 10°C – 16°C</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+              <span class="text-xs text-slate-400 block">ค่า Superheat (ท่อดูด)</span>
+              <span id="calc-superheat" class="text-lg font-extrabold text-sky-400">7.0 K (ปกติ)</span>
+              <span class="text-[11px] text-slate-500 block">เกณฑ์ปกติ: 5K – 10K</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
+              <span class="text-xs text-slate-400 block">ค่า Subcooling (ท่อเล็ก)</span>
+              <span id="calc-subcooling" class="text-lg font-extrabold text-amber-400">6.0 K (ปกติ)</span>
+              <span class="text-[11px] text-slate-500 block">เกณฑ์ปกติ: 4K – 8K</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- แท็บที่ 3: ค่าเซนเซอร์ NTC (NTC Thermistor Check)                   -->
+    <!-- =================================================================== -->
+    <section id="tab-sensors" class="tab-panel hidden space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+              <span>🔌</span> ตรวจสอบค่าเซนเซอร์ (NTC Thermistor Check)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">วัดค่าความต้านทาน (kΩ) เทียบกับอุณหภูมิจริงที่หัวเซนเซอร์เพื่อหาอาการค่าเพี้ยน ขาด หรือช็อต</p>
+          </div>
+          <button type="button" onclick="fillSampleFaultySensor()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs sm:text-sm font-bold text-amber-300">
+            ✨ กรอกตัวอย่างเซนเซอร์เพี้ยน
+          </button>
+        </div>
+
+        <!-- อุณหภูมิที่จุดวัด + ตารางอ้างอิง NTC มาตรฐาน (ที่ 25°C) -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+          <div class="space-y-2">
+            <label for="ntc-ambient-temp" class="block text-xs sm:text-sm font-bold text-slate-200">อุณหภูมิที่จุดวัดเซนเซอร์ขณะวัดค่า (°C)</label>
+            <div class="flex items-center gap-2">
+              <input type="number" step="0.5" id="ntc-ambient-temp" value="28" oninput="evaluateAllSensors()" class="text-xl font-extrabold text-white" />
+              <span class="text-base font-bold text-slate-400">°C</span>
+            </div>
+            <p class="text-xs text-slate-400">*ปกติอุณหภูมิห้องในไทยอยู่ที่ประมาณ 25°C - 32°C</p>
+          </div>
+
+          <div class="bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-bold text-sky-400">ตารางอ้างอิง NTC มาตรฐาน (ที่ 25°C):</span>
+              <button type="button" onclick="autoApplyBrandNtcSpec()" class="px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-[11px] font-bold">
+                ⚡ ตั้งค่าสเปกตามยี่ห้อที่เลือก
+              </button>
+            </div>
+            <ul class="text-xs text-slate-300 space-y-1 list-disc list-inside">
+              <li><strong class="text-white">5 kΩ:</strong> Daikin, Carrier, LG, Toshiba (Room / Pipe)</li>
+              <li><strong class="text-white">10 kΩ:</strong> Mitsubishi, Samsung, Haier, TCL, Gree, Midea, Hisense</li>
+              <li><strong class="text-white">15-20 kΩ:</strong> เซนเซอร์คอยล์ร้อนบางรุ่น / Discharge 50kΩ - 200kΩ</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- การ์ดเช็กเซนเซอร์ทั้ง 5 จุด -->
+        <div id="ntc-sensors-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+        <!-- ตารางเทียบค่าความต้านทาน NTC 0°C - 50°C -->
+        <details class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+          <summary class="text-xs sm:text-sm font-bold text-sky-300 cursor-pointer">📊 ดูตารางเทียบค่าความต้านทาน NTC มาตรฐาน (0°C – 50°C) และวิธีวัดไฟปลั๊ก DC</summary>
+          <div class="overflow-x-auto mt-3">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700 text-slate-300">
+                  <th class="py-2 px-2">อุณหภูมิ (°C)</th>
+                  <th class="py-2 px-2">5 kΩ (@25°C)</th>
+                  <th class="py-2 px-2">10 kΩ (@25°C)</th>
+                  <th class="py-2 px-2">15 kΩ (@25°C)</th>
+                  <th class="py-2 px-2">50 kΩ (Discharge)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr><td class="py-1.5 px-2">5 °C</td><td class="py-1.5 px-2">12.6 kΩ</td><td class="py-1.5 px-2">25.3 kΩ</td><td class="py-1.5 px-2">38.0 kΩ</td><td class="py-1.5 px-2">134.0 kΩ</td></tr>
+                <tr><td class="py-1.5 px-2">15 °C</td><td class="py-1.5 px-2">7.8 kΩ</td><td class="py-1.5 px-2">15.7 kΩ</td><td class="py-1.5 px-2">23.5 kΩ</td><td class="py-1.5 px-2">80.5 kΩ</td></tr>
+                <tr class="bg-sky-950/30 font-bold text-sky-300"><td class="py-1.5 px-2">25 °C (มาตรฐาน)</td><td class="py-1.5 px-2">5.0 kΩ</td><td class="py-1.5 px-2">10.0 kΩ</td><td class="py-1.5 px-2">15.0 kΩ</td><td class="py-1.5 px-2">50.0 kΩ</td></tr>
+                <tr><td class="py-1.5 px-2">30 °C</td><td class="py-1.5 px-2">4.0 kΩ</td><td class="py-1.5 px-2">8.0 kΩ</td><td class="py-1.5 px-2">12.1 kΩ</td><td class="py-1.5 px-2">39.8 kΩ</td></tr>
+                <tr><td class="py-1.5 px-2">35 °C</td><td class="py-1.5 px-2">3.2 kΩ</td><td class="py-1.5 px-2">6.5 kΩ</td><td class="py-1.5 px-2">9.8 kΩ</td><td class="py-1.5 px-2">31.8 kΩ</td></tr>
+                <tr><td class="py-1.5 px-2">45 °C</td><td class="py-1.5 px-2">2.2 kΩ</td><td class="py-1.5 px-2">4.4 kΩ</td><td class="py-1.5 px-2">6.6 kΩ</td><td class="py-1.5 px-2">20.7 kΩ</td></tr>
+              </tbody>
+            </table>
+            <p class="text-[11px] text-slate-400 mt-2">*ทริคหน้างาน: หากวัดไฟ DC คร่อมขาปลั๊กเซนเซอร์ขณะเปิดเครื่องได้ <strong>5.0V เต็ม</strong> = เซนเซอร์ขาด (Open) | หากได้ <strong>0.0V</strong> = เซนเซอร์ช็อต (Short) | ปกติที่ 25-30°C จะได้ประมาณ <strong>1.8V - 3.2V DC</strong></p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- แท็บที่ 4: ระบบไฟฟ้า V / A (Electrical & Inverter Compressor)       -->
+    <!-- =================================================================== -->
+    <section id="tab-electrical" class="tab-panel hidden space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-5">
+        <div>
+          <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+            <span>⚡</span> ตรวจสอบระบบไฟฟ้า V / A, แคปาซิเตอร์ และระบบ Inverter
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-400">ตรวจเช็กแรงดันไฟเมน กระแสการทำงาน ขดลวดคอมเพรสเซอร์ และไฟจ่ายคอมฯ อินเวอร์เตอร์</p>
+        </div>
+
+        <!-- 1. ไฟเมน AC และกระแสแอมป์ -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h3 class="text-sm sm:text-base font-bold text-sky-400">1. แรงดันไฟเมน AC (Volt) และกระแสไฟฟ้า (Ampere)</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div>
+              <label for="volt-ln" class="block text-xs font-bold text-slate-300 mb-1">ไฟ L - N (V AC)</label>
+              <input type="number" id="volt-ln" value="224" oninput="evaluateElectrical()" />
+            </div>
+            <div>
+              <label for="volt-lg" class="block text-xs font-bold text-slate-300 mb-1">ไฟ L - G (V AC)</label>
+              <input type="number" id="volt-lg" value="223" oninput="evaluateElectrical()" />
+            </div>
+            <div>
+              <label for="volt-ng" class="block text-xs font-bold text-slate-300 mb-1">ไฟ N - G (V AC)</label>
+              <input type="number" step="0.1" id="volt-ng" value="1.2" oninput="evaluateElectrical()" />
+            </div>
+            <div>
+              <label for="amp-run" class="block text-xs font-bold text-amber-300 mb-1">กระแสที่วัดได้ (A)</label>
+              <input type="number" step="0.1" id="amp-run" value="4.8" oninput="evaluateElectrical()" />
+            </div>
+            <div>
+              <label for="amp-rated" class="block text-xs font-bold text-slate-300 mb-1">กระแสเนมเพลท (A)</label>
+              <input type="number" step="0.1" id="amp-rated" value="5.2" oninput="evaluateElectrical()" />
+            </div>
+          </div>
+          <p id="elec-main-status" class="text-xs sm:text-sm font-bold text-emerald-400">🟢 แรงดันไฟ 224V ปกติ | กระแส 4.8A (92% ของเนมเพลท) ปกติ</p>
+        </div>
+
+        <!-- 2. แคปาซิเตอร์ & ขดลวดคอมฯ Fixed Speed -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-amber-300">2A. แคปาซิเตอร์คอมเพรสเซอร์ (Fixed Speed)</h3>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="cap-spec" class="block text-xs font-bold text-slate-300 mb-1">ค่าสเปกเนมเพลท (µF)</label>
+                <input type="number" step="0.5" id="cap-spec" placeholder="เช่น 35" oninput="evaluateElectrical()" />
+              </div>
+              <div>
+                <label for="cap-measured" class="block text-xs font-bold text-slate-300 mb-1">ค่าที่วัดได้จริง (µF)</label>
+                <input type="number" step="0.5" id="cap-measured" placeholder="เช่น 34.2" oninput="evaluateElectrical()" />
+              </div>
+            </div>
+            <p id="cap-status" class="text-xs text-slate-400">*หากค่าต่ำกว่าสเปกเกิน 10% (เช่น 35µF เหลือต่ำกว่า 31.5µF) ควรเปลี่ยนทันที</p>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <h3 class="text-sm font-bold text-amber-300">2B. ขดลวดคอมฯ Fixed Speed (C-R-S Ω) & รั่วโครง</h3>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="ohm-cr" class="block text-xs font-bold text-slate-300 mb-1">C - R (Ω)</label>
+                <input type="number" step="0.1" id="ohm-cr" placeholder="เช่น 2.1" oninput="evaluateElectrical()" />
+              </div>
+              <div>
+                <label for="ohm-cs" class="block text-xs font-bold text-slate-300 mb-1">C - S (Ω)</label>
+                <input type="number" step="0.1" id="ohm-cs" placeholder="เช่น 3.4" oninput="evaluateElectrical()" />
+              </div>
+              <div>
+                <label for="ohm-sr" class="block text-xs font-bold text-slate-300 mb-1">S - R (Ω)</label>
+                <input type="number" step="0.1" id="ohm-sr" placeholder="เช่น 5.5" oninput="evaluateElectrical()" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <label for="body-ground" class="text-xs font-bold text-slate-300 shrink-0">เช็กรั่วลงโครง (Body Ground):</label>
+              <select id="body-ground" onchange="evaluateElectrical()" class="text-xs py-1.5">
+                <option value="ok">ปกติ (OL / ไม่ขึ้นค่า)</option>
+                <option value="leak">ผิดปกติ (ขึ้นค่าโอห์ม / รั่วลงกราวด์)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ตรวจเช็กเฉพาะแอร์ Inverter & ไฟจ่ายคอมเพรสเซอร์ Inverter (U-V-W) -->
+        <div class="bg-slate-950 border border-sky-800/70 rounded-2xl p-4 space-y-4">
+          <h3 class="text-sm sm:text-base font-bold text-sky-400">3. ตรวจเช็กเฉพาะแอร์ Inverter (ไฟ DC Bus, สายสื่อสาร & ไฟจ่ายคอมเพรสเซอร์ U-V-W)</h3>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label for="inv-dcbus" class="block text-xs font-bold text-slate-300 mb-1">แรงดันไฟ DC Bus บอร์ดคอยล์ร้อน (V DC)</label>
+              <select id="inv-dcbus" onchange="evaluateElectrical()">
+                <option value="normal">ปกติประมาณ 310V - 340V DC</option>
+                <option value="pfc">ปกติ (PFC ทำงาน) ประมาณ 370V - 390V DC</option>
+                <option value="low">ผิดปกติ (ไฟต่ำกว่า 280V DC - C ฟิลเตอร์เสื่อม/ไฟตก)</option>
+                <option value="zero">ผิดปกติ (0V DC - ฟิวส์ขาด/บริดจ์ไดโอดช็อต/รีแอกเตอร์ขาด)</option>
+              </select>
+            </div>
+            <div>
+              <label for="inv-comm" class="block text-xs font-bold text-slate-300 mb-1">สัญญาณสายสื่อสาร N - S (Communication)</label>
+              <select id="inv-comm" onchange="evaluateElectrical()">
+                <option value="normal">ปกติ (เข็มมิเตอร์/ตัวเลขสวิงขึ้นลง 10V - 60V DC)</option>
+                <option value="zero">ผิดปกติ (นิ่ง 0V - สายขาด/คอยล์เย็นไม่ส่งสัญญาณ)</option>
+                <option value="stuck">ผิดปกติ (ค้างนิ่งค่าเดียวไม่สวิง - บอร์ดคอยล์ร้อนไม่ตอบกลับ)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- ช่องวัดไฟจ่ายให้คอมเพรสเซอร์ Inverter (IPM Output U-V-W) -->
+          <div class="bg-slate-900 border border-indigo-700/60 rounded-xl p-3.5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-1">
+              <h4 class="text-xs sm:text-sm font-bold text-indigo-300">⚡ ช่องวัดไฟจ่ายให้คอมเพรสเซอร์อินเวอร์เตอร์ (IPM Output 3 เฟส)</h4>
+              <span class="text-[11px] text-slate-400">วัดขณะบอร์ดสั่งจ่ายไฟเข้าขั้วคอมฯ (V AC)</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="inv-volt-uv" class="block text-xs font-bold text-slate-300 mb-1">ขา U - V (V AC)</label>
+                <input type="number" step="0.1" id="inv-volt-uv" placeholder="เช่น 115" oninput="evaluateElectrical()" />
+              </div>
+              <div>
+                <label for="inv-volt-vw" class="block text-xs font-bold text-slate-300 mb-1">ขา V - W (V AC)</label>
+                <input type="number" step="0.1" id="inv-volt-vw" placeholder="เช่น 115" oninput="evaluateElectrical()" />
+              </div>
+              <div>
+                <label for="inv-volt-wu" class="block text-xs font-bold text-slate-300 mb-1">ขา W - U (V AC)</label>
+                <input type="number" step="0.1" id="inv-volt-wu" placeholder="เช่น 115" oninput="evaluateElectrical()" />
+              </div>
+            </div>
+            <p id="inv-uvw-volt-status" class="text-xs text-slate-400">*ปกติแรงดันทั้ง 3 คู่ (U-V, V-W, W-U) ต้องเท่ากันหรือใกล้เคียงกัน (ต่างกันไม่เกิน 5V) หากเฟสใดหาย = ภาค IPM เสีย</p>
+          </div>
+
+          <!-- ช่องวัดขดลวดคอมฯ Inverter 3 เฟส (U-V-W Ω) -->
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <h4 class="text-xs sm:text-sm font-bold text-slate-200">🔌 ค่าความต้านทานขดลวดคอมเพรสเซอร์ Inverter (U - V - W โอห์ม)</h4>
+            <div class="grid grid-cols-3 gap-2.5">
+              <div>
+                <label for="inv-ohm-uv" class="block text-xs font-bold text-slate-300 mb-1">U - V (Ω)</label>
+                <input type="number" step="0.01" id="inv-ohm-uv" placeholder="เช่น 1.25" oninput="evaluateElectrical()" />
+              </div>
+              <div>
+                <label for="inv-ohm-vw" class="block text-xs font-bold text-slate-300 mb-1">V - W (Ω)</label>
+                <input type="number" step="0.01" id="inv-ohm-vw" placeholder="เช่น 1.25" oninput="evaluateElectrical()" />
+              </div>
+              <div>
+                <label for="inv-ohm-wu" class="block text-xs font-bold text-slate-300 mb-1">W - U (Ω)</label>
+                <input type="number" step="0.01" id="inv-ohm-wu" placeholder="เช่น 1.25" oninput="evaluateElectrical()" />
+              </div>
+            </div>
+            <p id="inv-uvw-ohm-status" class="text-xs text-slate-400">*ขดลวดคอมฯ Inverter ทั้ง 3 คู่ต้องมีค่าความต้านทานเท่ากัน (0.8Ω - 3.0Ω) และไม่รั่วลงโครง</p>
+          </div>
+
+          <div id="inv-alert-box" class="hidden p-3.5 rounded-xl bg-rose-950/70 border border-rose-600/70 text-xs sm:text-sm text-rose-200"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- แท็บที่ 5: ออนไลน์ & รายงาน (GitHub, Weather API & Report)          -->
+    <!-- =================================================================== -->
+    <section id="tab-online" class="tab-panel hidden space-y-5">
+      <!-- การ์ดเชื่อมต่อ GitHub Repository & GitHub Pages อย่างเป็นทางการ -->
+      <div class="bg-slate-900 border border-sky-600/70 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
+              <span class="text-sky-400">🐙</span> เชื่อมต่อ GitHub Repository & ระบบออนไลน์ (PUROnGAI-HVAC-SMART)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">ลิงก์คลังโค้ดหลัก ลิงก์หน้าเว็บใช้งานจริงบนมือถือ/แท็บเล็ต (GitHub Pages) และไฟล์ฐานข้อมูลโค้ดแอร์</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-500/70 text-emerald-300 text-xs font-bold">
+            ● Connected: purongair-app
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <!-- GitHub Repository URL -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <span class="text-xs font-bold text-slate-400 block">1. GitHub Repository (คลังเก็บไฟล์ระบบ):</span>
+            <p class="font-mono text-xs text-sky-300 break-all">https://github.com/purongair-app/PUROnGAI-HVAC-SMART/</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="https://github.com/purongair-app/PUROnGAI-HVAC-SMART/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold">
+                🌐 เปิดหน้า GitHub Repo ↗
+              </a>
+              <button type="button" onclick="copyTextValue('https://github.com/purongair-app/PUROnGAI-HVAC-SMART/', 'คัดลอกลิงก์ GitHub Repo เรียบร้อย')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold">
+                📋 คัดลอกลิงก์
+              </button>
+            </div>
+          </div>
+
+          <!-- GitHub Pages Live App URL -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <span class="text-xs font-bold text-slate-400 block">2. ลิงก์เปิดใช้งานบนมือถือ/แท็บเล็ต (GitHub Pages):</span>
+            <p class="font-mono text-xs text-emerald-300 break-all">https://purongair-app.github.io/PUROnGAI-HVAC-SMART/</p>
+            <div class="flex flex-wrap gap-2 pt-1">
+              <a href="https://purongair-app.github.io/PUROnGAI-HVAC-SMART/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">
+                📱 เปิดเว็บแอปหน้างาน ↗
+              </a>
+              <button type="button" onclick="copyTextValue('https://purongair-app.github.io/PUROnGAI-HVAC-SMART/', 'คัดลอกลิงก์เว็บแอปสำหรับเปิดบนมือถือเรียบร้อย')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold">
+                📋 แชร์ลิงก์มือถือ
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ดึงข้อมูลสภาพอากาศออนไลน์ตามจังหวัด (Open-Meteo API) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-white">🌤️ ดึงอุณหภูมิและความชื้นภายนอกเรียลไทม์ (Open-Meteo Online API)</h3>
+            <p class="text-xs text-slate-400">ใช้อ้างอิงอุณหภูมิ Ambient ภายนอกขณะวัดแรงดันน้ำยา High Side</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="weather-province" onchange="fetchWeatherOnline()" class="text-xs sm:text-sm py-2 px-3">
+              <option value="13.75,100.50">กรุงเทพมหานคร</option>
+              <option value="6.42,101.82">นราธิวาส</option>
+              <option value="7.00,100.47">สงขลา (หาดใหญ่)</option>
+              <option value="18.79,98.98">เชียงใหม่</option>
+              <option value="16.44,102.83">ขอนแก่น</option>
+              <option value="12.92,100.88">ชลบุรี (พัทยา)</option>
+              <option value="7.88,98.39">ภูเก็ต</option>
+            </select>
+            <button type="button" onclick="fetchWeatherOnline()" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs font-bold shrink-0">
+              🔄 อัปเดต
+            </button>
+          </div>
+        </div>
+        <div id="weather-detail-box" class="bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs sm:text-sm text-emerald-300">
+          ● พร้อมใช้งาน: อุณหภูมิภายนอก ~32.5°C | ความชื้นสัมพัทธ์ 58% (กดอัปเดตเพื่อดึงค่าเรียลไทม์ล่าสุด)
+        </div>
+      </div>
+
+      <!-- เชื่อมต่อ Custom REST API / GitHub Raw JSON -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-4">
+        <div>
+          <h3 class="text-base font-extrabold text-white">🔗 เชื่อมต่อฐานข้อมูล Error Code (GitHub Raw JSON / Custom API)</h3>
+          <p class="text-xs text-slate-400">ดึงไฟล์ฐานข้อมูลรหัสโค้ดแอร์จาก GitHub หรือส่งรายงานตรวจเช็กขึ้นเซิร์ฟเวอร์</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label for="custom-api-url" class="block text-xs font-bold text-slate-300 mb-1">GitHub Raw JSON / Custom API URL</label>
+            <input type="url" id="custom-api-url" value="https://raw.githubusercontent.com/purongair-app/PUROnGAI-HVAC-SMART/main/error_codes.json" />
+          </div>
+          <div>
+            <label for="custom-api-token" class="block text-xs font-bold text-slate-300 mb-1">Bearer Token / API Key (ถ้ามี)</label>
+            <input type="text" id="custom-api-token" placeholder="Bearer xxxxx..." />
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5">
+          <button type="button" onclick="testCustomApiSync('pull')" class="px-4 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-white text-xs sm:text-sm font-bold">
+            📥 ดึงข้อมูล JSON จาก GitHub / API
+          </button>
+          <button type="button" onclick="downloadErrorCodesTemplate()" class="px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-600 text-white text-xs sm:text-sm font-bold">
+            ⬇️ ดาวน์โหลดเทมเพลต error_codes.json
+          </button>
+          <button type="button" onclick="testCustomApiSync('push')" class="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-600 text-white text-xs sm:text-sm font-bold">
+            📤 ส่งรายงานผลการตรวจเช็กขึ้น API
+          </button>
+          <button type="button" onclick="copyDiagnosticReport()" class="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs sm:text-sm font-bold">
+            📋 คัดลอกสรุปรายงานส่งให้ลูกค้า/ทีมช่าง
+          </button>
+        </div>
+
+        <div id="api-sync-log" class="hidden p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs font-mono text-emerald-400 overflow-x-auto whitespace-pre-wrap"></div>
+      </div>
+
+      <!-- กล่องแสดงใบรายงานผลตรวจเช็กหน้างาน -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-white">📄 ใบสรุปรายงานผลการตรวจเช็ก (Diagnostic Report)</h3>
+          <button type="button" onclick="copyDiagnosticReport()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold">
+            📋 คัดลอกรายงาน
+          </button>
+        </div>
+        <pre id="report-preview-box" class="bg-slate-950 border border-slate-800 rounded-xl p-4 text-xs sm:text-sm font-mono text-slate-200 whitespace-pre-wrap overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING QUICK-ACTION BAR (แสดงอัตโนมัติเมื่อเลือกอาการเสีย)          -->
+  <!-- ===================================================================== -->
+  <div id="floating-action-bar" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-xl bg-slate-900/95 backdrop-blur-md border border-sky-500 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-3">
+    <div class="min-w-0">
+      <span id="floating-count-text" class="text-xs sm:text-sm font-extrabold text-white block truncate">เลือกแล้ว 1 อาการ</span>
+      <span class="text-[11px] text-sky-300 block truncate">พร้อมวิเคราะห์ร่วมกับค่า PSI / NTC / ไฟฟ้า</span>
+    </div>
+    <button type="button" onclick="runFullDiagnosis()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-extrabold shrink-0 shadow">
+      🔍 วิเคราะห์ทันที
+    </button>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST NOTIFICATION                                                    -->
+  <!-- ===================================================================== -->
+  <div id="toast-box" class="fixed top-20 right-4 z-50 hidden max-w-sm px-4 py-3 rounded-xl bg-slate-900 border border-sky-500 text-white text-xs sm:text-sm font-bold shadow-2xl"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION JAVASCRIPT                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    const appState = {
+      activeTab: 'symptoms',
+      selectedSymptoms: [],
+      lastDiagnosisText: '',
+      outdoorWeather: '32.5°C (ความชื้น 58%)',
+      customErrorDb: []
+    };
+
+    const ntcSensorConfigs = [
+      { id: 'room', name: '1. Room Air Sensor (เซนเซอร์อากาศห้อง)', defaultSpec: 10, defaultOhm: 8.8, defaultVolt: 2.45 },
+      { id: 'indoor_pipe', name: '2. Indoor Pipe / Coil Sensor (เซนเซอร์ท่อน้ำแข็งคอยล์เย็น)', defaultSpec: 10, defaultOhm: 8.9, defaultVolt: 2.42 },
+      { id: 'outdoor_amb', name: '3. Outdoor Ambient Sensor (เซนเซอร์อากาศคอยล์ร้อน)', defaultSpec: 10, defaultOhm: 8.7, defaultVolt: 2.48 },
+      { id: 'cond_pipe', name: '4. Condenser Pipe Sensor (เซนเซอร์แผงคอยล์ร้อน)', defaultSpec: 10, defaultOhm: 8.8, defaultVolt: 2.45 },
+      { id: 'discharge', name: '5. Discharge Pipe Sensor (เซนเซอร์ท่ออัดคอมเพรสเซอร์)', defaultSpec: 50, defaultOhm: 43.5, defaultVolt: 2.50 }
+    ];
+
+    const refrigerantStandards = {
+      R32: { staticMin: 220, staticMax: 260, lowMin: 115, lowMax: 140, highMin: 380, highMax: 460 },
+      R410A: { staticMin: 215, staticMax: 255, lowMin: 115, lowMax: 140, highMin: 375, highMax: 455 },
+      R22: { staticMin: 130, staticMax: 160, lowMin: 65, lowMax: 80, highMin: 220, highMax: 270 }
+    };
+
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      if (!box) return;
+      box.textContent = msg;
+      box.className = 'fixed top-20 right-4 z-50 max-w-sm px-4 py-3 rounded-xl text-white text-xs sm:text-sm font-bold shadow-2xl border ';
+      if (type === 'success') box.className += 'bg-emerald-950 border-emerald-500 text-emerald-100';
+      else if (type === 'warning') box.className += 'bg-amber-950 border-amber-500 text-amber-100';
+      else box.className += 'bg-slate-900 border-sky-500 text-sky-100';
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function setFontSize(size) {
+      const htmlEl = document.documentElement;
+      htmlEl.classList.remove('font-sm', 'font-md', 'font-lg');
+      htmlEl.classList.add('font-' + size);
+
+      ['sm', 'md', 'lg'].forEach(s => {
+        const btn = document.getElementById('btn-font-' + s);
+        if (!btn) return;
+        if (s === size) {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white shadow';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300 hover:bg-slate-800';
+        }
+      });
+    }
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.add('hidden');
+      });
+      const activePanel = document.getElementById('tab-' + tabName);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+        btn.className = 'tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800';
+      });
+      const activeBtn = document.getElementById('nav-tab-' + tabName);
+      if (activeBtn) {
+        activeBtn.className = 'tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 text-white shadow';
+      }
+
+      if (tabName === 'online') updateLiveReport();
+    }
+
+    function syncBrandSelect(source) {
+      const topSelect = document.getElementById('spec-brand');
+      const tab1Select = document.getElementById('brand-select');
+      if (source === 'spec' && topSelect && tab1Select) {
+        tab1Select.value = topSelect.value;
+      } else if (source === 'tab1' && topSelect && tab1Select) {
+        topSelect.value = tab1Select.value;
+      }
+      updateLiveReport();
+    }
+
+    function onSpecChanged() {
+      const ref = document.getElementById('spec-refrigerant').value;
+      const badge = document.getElementById('ref-badge-name');
+      if (badge) badge.textContent = ref;
+      evaluateGauges();
+      updateLiveReport();
+    }
+
+    function toggleCategorySection(catNum, forceState) {
+      const body = document.getElementById('cat-body-' + catNum);
+      const topChk = document.getElementById('chk-cat-' + catNum);
+      const cardChk = document.getElementById('card-chk-' + catNum);
+      const btn = document.getElementById('btn-collapse-' + catNum);
+      if (!body) return;
+
+      const isCurrentlyOpen = !body.classList.contains('hidden');
+      const nextOpen = typeof forceState === 'boolean' ? forceState : !isCurrentlyOpen;
+
+      if (nextOpen) {
+        body.classList.remove('hidden');
+        if (btn) btn.textContent = 'ย่อ/ปิด ▼';
+      } else {
+        body.classList.add('hidden');
+        if (btn) btn.textContent = 'เปิดดู ▶';
+      }
+      if (topChk) topChk.checked = nextOpen;
+      if (cardChk) cardChk.checked = nextOpen;
+
+      const allChecked = [1, 2, 3].every(n => {
+        const c = document.getElementById('chk-cat-' + n);
+        return c && c.checked;
+      });
+      const allChk = document.getElementById('chk-cat-all');
+      if (allChk) allChk.checked = allChecked;
+    }
+
+    function toggleAllCategories(checked) {
+      [1, 2, 3].forEach(n => toggleCategorySection(n, checked));
+    }
+
+    function toggleSymptom(btn) {
+      const symptom = btn.getAttribute('data-symptom');
+      btn.classList.toggle('active');
+      if (btn.classList.contains('active')) {
+        if (!appState.selectedSymptoms.includes(symptom)) {
+          appState.selectedSymptoms.push(symptom);
+        }
+      } else {
+        appState.selectedSymptoms = appState.selectedSymptoms.filter(s => s !== symptom);
+      }
+      updateSymptomCounts();
+      updateLiveReport();
+    }
+
+    function updateSymptomCounts() {
+      const total = appState.selectedSymptoms.length;
+      const badge = document.getElementById('selected-symptom-badge');
+      if (badge) badge.textContent = `เลือกแล้ว ${total} อาการ`;
+
+      [1, 2, 3].forEach(cat => {
+        const count = document.querySelectorAll(`.symptom-btn[data-cat="${cat}"].active`).length;
+        const catBadge = document.getElementById('cat-count-' + cat);
+        if (catBadge) {
+          if (count > 0) {
+            catBadge.textContent = `เลือก ${count}`;
+            catBadge.classList.remove('hidden');
+          } else {
+            catBadge.classList.add('hidden');
+          }
+        }
+      });
+
+      const floatBar = document.getElementById('floating-action-bar');
+      const floatText = document.getElementById('floating-count-text');
+      if (floatBar && floatText) {
+        if (total > 0 && appState.activeTab === 'symptoms') {
+          floatText.textContent = `เลือกแล้ว ${total} อาการเสีย`;
+          floatBar.classList.remove('hidden');
+        } else {
+          floatBar.classList.add('hidden');
+        }
+      }
+    }
+
+    function resetAllSymptoms() {
+      document.querySelectorAll('.symptom-btn.active').forEach(b => b.classList.remove('active'));
+      appState.selectedSymptoms = [];
+      document.getElementById('error-code-input').value = '';
+      document.getElementById('symptom-notes').value = '';
+      resetIndoorBlink();
+      resetOutdoorBlink();
+      updateSymptomCounts();
+      document.getElementById('diagnosis-result-card').classList.add('hidden');
+      updateLiveReport();
+      showToast('ล้างรายการอาการเสียทั้งหมดแล้ว');
+    }
+
+    function tapIndoorBlink() {
+      const input = document.getElementById('indoor-blink-1');
+      input.value = (parseInt(input.value || '0', 10) + 1);
+      updateIndoorBlinkHint();
+    }
+
+    function resetIndoorBlink() {
+      document.getElementById('indoor-led-pos').value = '';
+      document.getElementById('indoor-blink-1').value = 0;
+      document.getElementById('indoor-blink-2').value = 0;
+      updateIndoorBlinkHint();
+    }
+
+    function updateIndoorBlinkHint() {
+      const pos = document.getElementById('indoor-led-pos').value;
+      const b1 = parseInt(document.getElementById('indoor-blink-1').value || '0', 10);
+      const b2 = parseInt(document.getElementById('indoor-blink-2').value || '0', 10);
+      const hintBox = document.getElementById('indoor-blink-hint');
+      if (!pos && b1 === 0 && b2 === 0) {
+        hintBox.classList.add('hidden');
+        updateLiveReport();
+        return;
+      }
+      hintBox.classList.remove('hidden');
+      const pattern = b2 > 0 ? `${b1} ครั้ง + ${b2} ครั้ง` : `${b1} ครั้ง`;
+      hintBox.innerHTML = `<strong>บันทึกไฟหน้าเครื่อง:</strong> ${pos || 'ไม่ระบุตำแหน่ง'} | จังหวะกระพริบ <strong>${pattern}</strong> (ระบบจะนำไปเทียบฐานข้อมูลรุ่นแอร์เมื่อกดวิเคราะห์)`;
+      updateLiveReport();
+    }
+
+    function tapOutdoorBlink() {
+      const input = document.getElementById('outdoor-blink-count');
+      input.value = (parseInt(input.value || '0', 10) + 1);
+      updateOutdoorBlinkHint();
+    }
+
+    function resetOutdoorBlink() {
+      document.getElementById('outdoor-led-pos').value = '';
+      document.getElementById('outdoor-blink-count').value = 0;
+      updateOutdoorBlinkHint();
+    }
+
+    function updateOutdoorBlinkHint() {
+      const pos = document.getElementById('outdoor-led-pos').value;
+      const cnt = parseInt(document.getElementById('outdoor-blink-count').value || '0', 10);
+      const hintBox = document.getElementById('outdoor-blink-hint');
+      if (!pos && cnt === 0) {
+        hintBox.classList.add('hidden');
+        updateLiveReport();
+        return;
+      }
+      hintBox.classList.remove('hidden');
+      let extra = '';
+      if (pos.includes('ดับสนิท')) extra = ' → ตรวจเช็กไฟเมน 220V, ฟิวส์บอร์ดคอยล์ร้อน, วาริสเตอร์ และภาคจ่ายไฟสวิตชิ่ง';
+      else if (cnt > 0) extra = ` → นับได้ ${cnt} ครั้ง (เช็ก Error Table บนฝาครอบคอยล์ร้อนร่วมกับค่าไฟ DC Bus และเซนเซอร์)`;
+      hintBox.innerHTML = `<strong>บันทึกไฟบอร์ดคอยล์ร้อน:</strong> ${pos || 'ไม่ระบุหลอด'} (${cnt} ครั้ง)${extra}`;
+      updateLiveReport();
+    }
+
+    function fillSampleSymptomCase() {
+      resetAllSymptoms();
+      ['แอร์ไม่เย็น / มีแต่ลม', 'คอมเพรสเซอร์ไม่ทำงาน / ไม่สตาร์ท', 'หน้าจอขึ้นรหัส Error Code'].forEach(sym => {
+        const btn = document.querySelector(`.symptom-btn[data-symptom="${sym}"]`);
+        if (btn) toggleSymptom(btn);
+      });
+      document.getElementById('spec-brand').value = 'Daikin (ไดกิ้น)';
+      syncBrandSelect('spec');
+      document.getElementById('error-code-input').value = 'U4';
+      document.getElementById('symptom-timing').value = 'เปิดเครื่องปุ๊บเป็นทันที';
+      document.getElementById('symptom-notes').value = 'วัดสายสื่อสาร S ที่คอยล์ร้อนไฟนิ่ง 0V';
+      showToast('กรอกตัวอย่างอาการเสีย (Daikin โค้ด U4) เรียบร้อย', 'success');
+      runFullDiagnosis();
+    }
+
+    // =========================================================================
+    // TAB 2: REFRIGERANT & GAUGE EVALUATION
+    // =========================================================================
+    function fillSampleGaugeData() {
+      document.getElementById('static-low-psi').value = 240;
+      document.getElementById('static-high-psi').value = 240;
+      document.getElementById('run-low-psi').value = 128;
+      document.getElementById('run-high-psi').value = 420;
+      document.getElementById('temp-return').value = 28.0;
+      document.getElementById('temp-supply').value = 14.5;
+      document.getElementById('temp-suction').value = 12.0;
+      document.getElementById('temp-liquid').value = 38.0;
+      evaluateGauges();
+      showToast('กรอกตัวอย่างค่าน้ำยาและอุณหภูมิปกติเรียบร้อย', 'success');
+    }
+
+    function evaluateGauges() {
+      const ref = document.getElementById('spec-refrigerant').value || 'R32';
+      const std = refrigerantStandards[ref] || refrigerantStandards.R32;
+
+      document.getElementById('static-std-label').textContent = `เกณฑ์พักเครื่อง ${ref}: ~${std.staticMin}-${std.staticMax} PSI (เท่ากันทั้ง 2 ด้าน)`;
+      document.getElementById('std-low-range').textContent = `ปกติ: ${std.lowMin}-${std.lowMax} PSI`;
+      document.getElementById('std-high-range').textContent = `ปกติ: ${std.highMin}-${std.highMax} PSI`;
+
+      // Static pressure
+      const sLow = parseFloat(document.getElementById('static-low-psi').value);
+      const sHigh = parseFloat(document.getElementById('static-high-psi').value);
+      const sStatus = document.getElementById('static-balance-status');
+      if (!isNaN(sLow) && !isNaN(sHigh)) {
+        const diff = Math.abs(sHigh - sLow);
+        if (diff > 15) {
+          sStatus.className = 'p-3 rounded-xl bg-rose-950/70 border border-rose-600 text-xs sm:text-sm text-rose-200 font-bold';
+          sStatus.textContent = `🔴 ผิดปกติ! แรงดันขณะพักเครื่องไม่สมดุล (ต่างกัน ${diff.toFixed(0)} PSI) → สงสัย EEV ค้าง, วาล์วบริการเปิดไม่สุด หรือท่อ/ดรายเออร์อุดตัน`;
+        } else if (sLow < std.staticMin * 0.65) {
+          sStatus.className = 'p-3 rounded-xl bg-amber-950/70 border border-amber-600 text-xs sm:text-sm text-amber-200 font-bold';
+          sStatus.textContent = `🟡 แรงดันพักเครื่องต่ำกว่าเกณฑ์ (${sLow} PSI) → น้ำยาในระบบเหลือน้อยมากหรือรั่วเกือบหมด`;
+        } else {
+          sStatus.className = 'p-3 rounded-xl bg-emerald-950/60 border border-emerald-600/60 text-xs sm:text-sm text-emerald-300 font-bold';
+          sStatus.textContent = `🟢 ปกติ! แรงดันสมดุลกันทั้ง 2 ด้าน (Low ${sLow} PSI / High ${sHigh} PSI) ระบบไม่ตัน`;
+        }
+      }
+
+      // Running Low
+      const rLow = parseFloat(document.getElementById('run-low-psi').value);
+      const rLowEl = document.getElementById('run-low-status');
+      if (!isNaN(rLow)) {
+        if (rLow < std.lowMin) {
+          rLowEl.className = 'text-xs sm:text-sm font-bold text-amber-400';
+          rLowEl.textContent = `🟡 ต่ำกว่าเกณฑ์ (${rLow} PSI) - น้ำยาขาด/รั่ว หรือคอยล์เย็นสกปรกลมไม่ผ่าน`;
+        } else if (rLow > std.lowMax) {
+          rLowEl.className = 'text-xs sm:text-sm font-bold text-rose-400';
+          rLowEl.textContent = `🔴 สูงกว่าเกณฑ์ (${rLow} PSI) - น้ำยาเกิน หรือกำลังอัดคอมเพรสเซอร์ตก`;
+        } else {
+          rLowEl.className = 'text-xs sm:text-sm font-bold text-emerald-400';
+          rLowEl.textContent = `🟢 ปกติ (${rLow} PSI) - อยู่ในเกณฑ์มาตรฐาน ${ref}`;
+        }
+      }
+
+      // Running High
+      const rHigh = parseFloat(document.getElementById('run-high-psi').value);
+      const rHighEl = document.getElementById('run-high-status');
+      if (!isNaN(rHigh)) {
+        if (rHigh < std.highMin) {
+          rHighEl.className = 'text-xs sm:text-sm font-bold text-amber-400';
+          rHighEl.textContent = `🟡 ต่ำกว่าเกณฑ์ (${rHigh} PSI) - น้ำยาขาด หรือคอมเพรสเซอร์เดินไม่เต็มรอบ`;
+        } else if (rHigh > std.highMax) {
+          rHighEl.className = 'text-xs sm:text-sm font-bold text-rose-400';
+          rHighEl.textContent = `🔴 สูงจัด (${rHigh} PSI) - แผงคอยล์ร้อนตัน พัดลมระบายช้า หรือมีอากาศในระบบ`;
+        } else {
+          rHighEl.className = 'text-xs sm:text-sm font-bold text-emerald-400';
+          rHighEl.textContent = `🟢 ปกติ (${rHigh} PSI) - การระบายความร้อนปกติ`;
+        }
+      }
+
+      // Delta-T, Superheat, Subcooling
+      const tRet = parseFloat(document.getElementById('temp-return').value);
+      const tSup = parseFloat(document.getElementById('temp-supply').value);
+      const tSuc = parseFloat(document.getElementById('temp-suction').value);
+      const tLiq = parseFloat(document.getElementById('temp-liquid').value);
+
+      if (!isNaN(tRet) && !isNaN(tSup)) {
+        const dt = tRet - tSup;
+        const dtEl = document.getElementById('calc-delta-t');
+        dtEl.textContent = `${dt.toFixed(1)} °C (${dt >= 10 && dt <= 16 ? 'เย็นปกติ' : dt < 10 ? 'เย็นน้อย' : 'ลมผ่านน้อย/เย็นจัด'})`;
+        dtEl.className = `text-lg font-extrabold ${dt >= 10 && dt <= 16 ? 'text-emerald-400' : 'text-amber-400'}`;
+      }
+
+      if (!isNaN(rLow) && !isNaN(tSuc)) {
+        const evapSat = ref === 'R22' ? (rLow - 58) * 0.35 : (rLow - 102) * 0.21;
+        const sh = tSuc - evapSat;
+        const shEl = document.getElementById('calc-superheat');
+        shEl.textContent = `${sh.toFixed(1)} K (${sh >= 4 && sh <= 11 ? 'ปกติ' : sh > 11 ? 'น้ำยาขาด/ฉีดน้อย' : 'น้ำยาท่วมท่อดูด'})`;
+      }
+
+      if (!isNaN(rHigh) && !isNaN(tLiq)) {
+        const condSat = ref === 'R22' ? 28 + (rHigh - 220) * 0.18 : 34 + (rHigh - 380) * 0.11;
+        const sc = condSat - tLiq;
+        const scEl = document.getElementById('calc-subcooling');
+        scEl.textContent = `${sc.toFixed(1)} K (${sc >= 3 && sc <= 9 ? 'ปกติ' : sc < 3 ? 'น้ำยาไม่พอ' : 'น้ำยาเกิน/ระบายอั้น'})`;
+      }
+
+      updateLiveReport();
+    }
+
+    // =========================================================================
+    // TAB 3: NTC SENSORS
+    // =========================================================================
+    function renderNtcSensors() {
+      const grid = document.getElementById('ntc-sensors-grid');
+      if (!grid) return;
+      grid.innerHTML = ntcSensorConfigs.map(s => `
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-bold text-white">${s.name}</h3>
+            <select id="ntc-spec-${s.id}" onchange="evaluateAllSensors()" class="w-auto text-xs py-1 px-2 bg-slate-900 border-slate-700">
+              <option value="5" ${s.defaultSpec === 5 ? 'selected' : ''}>สเปก 5 kΩ</option>
+              <option value="10" ${s.defaultSpec === 10 ? 'selected' : ''}>สเปก 10 kΩ</option>
+              <option value="15" ${s.defaultSpec === 15 ? 'selected' : ''}>สเปก 15 kΩ</option>
+              <option value="20" ${s.defaultSpec === 20 ? 'selected' : ''}>สเปก 20 kΩ</option>
+              <option value="50" ${s.defaultSpec === 50 ? 'selected' : ''}>สเปก 50 kΩ</option>
+              <option value="100" ${s.defaultSpec === 100 ? 'selected' : ''}>สเปก 100 kΩ</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="ntc-ohm-${s.id}" class="block text-[11px] font-bold text-slate-400 mb-1">ความต้านทานที่วัดได้ (kΩ)</label>
+              <input type="number" step="0.01" id="ntc-ohm-${s.id}" value="${s.defaultOhm}" oninput="evaluateAllSensors()" />
+            </div>
+            <div>
+              <label for="ntc-volt-${s.id}" class="block text-[11px] font-bold text-slate-400 mb-1">ไฟปลั๊ก DC ขณะเปิด (V)</label>
+              <input type="number" step="0.01" id="ntc-volt-${s.id}" value="${s.defaultVolt}" oninput="evaluateAllSensors()" />
+            </div>
+          </div>
+          <p id="ntc-status-${s.id}" class="text-xs font-bold text-emerald-400">🟢 ปกติ</p>
+        </div>
+      `).join('');
+      evaluateAllSensors();
+    }
+
+    function autoApplyBrandNtcSpec() {
+      const brand = (document.getElementById('spec-brand').value || '').toLowerCase();
+      let baseK = 10;
+      if (brand.includes('daikin') || brand.includes('carrier') || brand.includes('lg') || brand.includes('toshiba')) {
+        baseK = 5;
+      }
+      ntcSensorConfigs.forEach(s => {
+        const sel = document.getElementById('ntc-spec-' + s.id);
+        if (sel) sel.value = s.id === 'discharge' ? '50' : String(baseK);
+      });
+      evaluateAllSensors();
+      showToast(`ตั้งค่าสเปก NTC เป็น ${baseK} kΩ ตามยี่ห้อที่เลือกเรียบร้อย`, 'success');
+    }
+
+    function fillSampleFaultySensor() {
+      document.getElementById('ntc-ambient-temp').value = 28;
+      document.getElementById('ntc-ohm-indoor_pipe').value = 38.5;
+      document.getElementById('ntc-volt-indoor_pipe').value = 4.65;
+      evaluateAllSensors();
+      showToast('จำลองเซนเซอร์ท่อคอยล์เย็นค่าเพี้ยนสูง (38.5 kΩ) เรียบร้อย', 'warning');
+    }
+
+    function evaluateAllSensors() {
+      const temp = parseFloat(document.getElementById('ntc-ambient-temp').value || '25');
+      const beta = 3950;
+      const tKelvin = temp + 273.15;
+      const t25Kelvin = 298.15;
+      const factor = Math.exp(beta * ((1 / tKelvin) - (1 / t25Kelvin)));
+
+      ntcSensorConfigs.forEach(s => {
+        const specEl = document.getElementById('ntc-spec-' + s.id);
+        const ohmEl = document.getElementById('ntc-ohm-' + s.id);
+        const voltEl = document.getElementById('ntc-volt-' + s.id);
+        const statusEl = document.getElementById('ntc-status-' + s.id);
+        if (!specEl || !ohmEl || !statusEl) return;
+
+        const r25 = parseFloat(specEl.value);
+        const expectedOhm = r25 * factor;
+        const measuredOhm = parseFloat(ohmEl.value);
+        const measuredVolt = parseFloat(voltEl ? voltEl.value : '');
+
+        if (!isNaN(measuredVolt) && (measuredVolt >= 4.85 || measuredVolt <= 0.1)) {
+          statusEl.className = 'text-xs font-bold text-rose-400';
+          statusEl.textContent = measuredVolt >= 4.85
+            ? `🔴 ไฟปลั๊ก ${measuredVolt}V (ขาด/Open Circuit) - ควรเปลี่ยนเซนเซอร์`
+            : `🔴 ไฟปลั๊ก ${measuredVolt}V (ช็อต/Short Circuit) - ควรเปลี่ยนเซนเซอร์`;
+          return;
+        }
+
+        if (isNaN(measuredOhm)) {
+          statusEl.className = 'text-xs text-slate-400';
+          statusEl.textContent = `ค่ามาตรฐานที่ ${temp}°C ≈ ${expectedOhm.toFixed(2)} kΩ`;
+          return;
+        }
+
+        const diffPct = Math.abs(measuredOhm - expectedOhm) / expectedOhm * 100;
+        if (diffPct <= 18) {
+          statusEl.className = 'text-xs font-bold text-emerald-400';
+          statusEl.textContent = `🟢 ปกติ (${measuredOhm} kΩ | เกณฑ์ @${temp}°C ≈ ${expectedOhm.toFixed(2)} kΩ)`;
+        } else {
+          statusEl.className = 'text-xs font-bold text-rose-400';
+          statusEl.textContent = `🔴 ค่าเพี้ยน ${diffPct.toFixed(0)}%! วัดได้ ${measuredOhm} kΩ (ควรได้ ~${expectedOhm.toFixed(2)} kΩ) → เปลี่ยนเซนเซอร์`;
+        }
+      });
+      updateLiveReport();
+    }
+
+    // =========================================================================
+    // TAB 4: ELECTRICAL & INVERTER CHECKS
+    // =========================================================================
+    function evaluateElectrical() {
+      const vLn = parseFloat(document.getElementById('volt-ln').value);
+      const ampRun = parseFloat(document.getElementById('amp-run').value);
+      const ampRated = parseFloat(document.getElementById('amp-rated').value);
+      const mainStatus = document.getElementById('elec-main-status');
+
+      if (!isNaN(vLn) && !isNaN(ampRun) && !isNaN(ampRated) && ampRated > 0) {
+        const pct = (ampRun / ampRated) * 100;
+        const voltOk = vLn >= 198 && vLn <= 242;
+        const ampOk = pct <= 108;
+        if (voltOk && ampOk) {
+          mainStatus.className = 'text-xs sm:text-sm font-bold text-emerald-400';
+          mainStatus.textContent = `🟢 แรงดันไฟ ${vLn}V ปกติ | กระแส ${ampRun}A (${pct.toFixed(0)}% ของเนมเพลท) ปกติ`;
+        } else {
+          mainStatus.className = 'text-xs sm:text-sm font-bold text-rose-400';
+          mainStatus.textContent = `🔴 แจ้งเตือน! แรงดัน ${vLn}V (${voltOk ? 'ปกติ' : 'ไฟตก/เกิน'}) | กระแส ${ampRun}A (${pct.toFixed(0)}% ของเนมเพลท)`;
+        }
+      }
+
+      // Capacitor
+      const capSpec = parseFloat(document.getElementById('cap-spec').value);
+      const capMeas = parseFloat(document.getElementById('cap-measured').value);
+      const capStatus = document.getElementById('cap-status');
+      if (!isNaN(capSpec) && !isNaN(capMeas) && capSpec > 0) {
+        const drop = ((capSpec - capMeas) / capSpec) * 100;
+        if (drop > 10) {
+          capStatus.className = 'text-xs font-bold text-rose-400';
+          capStatus.textContent = `🔴 แคปาซิเตอร์เสื่อม! ค่าลดลง ${drop.toFixed(1)}% (เหลือ ${capMeas}µF จาก ${capSpec}µF) → ควรเปลี่ยนใหม่`;
+        } else {
+          capStatus.className = 'text-xs font-bold text-emerald-400';
+          capStatus.textContent = `🟢 แคปาซิเตอร์ปกติ (${capMeas}µF / สเปก ${capSpec}µF)`;
+        }
+      }
+
+      // Inverter U-V-W Voltages & Ohms
+      const uv = parseFloat(document.getElementById('inv-volt-uv').value);
+      const vw = parseFloat(document.getElementById('inv-volt-vw').value);
+      const wu = parseFloat(document.getElementById('inv-volt-wu').value);
+      const uvwVoltEl = document.getElementById('inv-uvw-volt-status');
+
+      const alerts = [];
+      const dcBus = document.getElementById('inv-dcbus').value;
+      const comm = document.getElementById('inv-comm').value;
+      if (dcBus === 'low' || dcBus === 'zero') alerts.push('แรงดันไฟ DC Bus บอร์ดคอยล์ร้อนผิดปกติ');
+      if (comm !== 'normal') alerts.push('สัญญาณสายสื่อสาร N-S ผิดปกติ (ตรวจสอบสาย S และบอร์ดทั้ง 2 ฝั่ง)');
+
+      if (!isNaN(uv) && !isNaN(vw) && !isNaN(wu)) {
+        const maxV = Math.max(uv, vw, wu);
+        const minV = Math.min(uv, vw, wu);
+        if (maxV - minV > 6 || minV === 0) {
+          uvwVoltEl.className = 'text-xs font-bold text-rose-400';
+          uvwVoltEl.textContent = `🔴 ไฟจ่ายคอมฯ Inverter ไม่สมดุล (${uv}V / ${vw}V / ${wu}V) → ภาคขับ IPM บนบอร์ดคอยล์ร้อนเสีย!`;
+          alerts.push(`ไฟจ่ายคอมฯ Inverter ไม่ครบเฟส (${uv}V / ${vw}V / ${wu}V)`);
+        } else {
+          uvwVoltEl.className = 'text-xs font-bold text-emerald-400';
+          uvwVoltEl.textContent = `🟢 ไฟจ่ายคอมฯ Inverter สมดุลทั้ง 3 เฟส (${uv}V / ${vw}V / ${wu}V AC) บอร์ด IPM จ่ายไฟปกติ`;
+        }
+      }
+
+      const oUv = parseFloat(document.getElementById('inv-ohm-uv').value);
+      const oVw = parseFloat(document.getElementById('inv-ohm-vw').value);
+      const oWu = parseFloat(document.getElementById('inv-ohm-wu').value);
+      const uvwOhmEl = document.getElementById('inv-uvw-ohm-status');
+      if (!isNaN(oUv) && !isNaN(oVw) && !isNaN(oWu)) {
+        const maxO = Math.max(oUv, oVw, oWu);
+        const minO = Math.min(oUv, oVw, oWu);
+        if (maxO - minO > 0.3 || minO === 0) {
+          uvwOhmEl.className = 'text-xs font-bold text-rose-400';
+          uvwOhmEl.textContent = `🔴 ขดลวดคอมฯ Inverter ไม่สมดุล (${oUv}Ω / ${oVw}Ω / ${oWu}Ω) → คอมเพรสเซอร์ชำรุด!`;
+          alerts.push('ขดลวดคอมเพรสเซอร์ Inverter U-V-W ไม่เท่ากัน');
+        } else {
+          uvwOhmEl.className = 'text-xs font-bold text-emerald-400';
+          uvwOhmEl.textContent = `🟢 ขดลวดคอมฯ Inverter สมดุลปกติ (${oUv}Ω / ${oVw}Ω / ${oWu}Ω)`;
+        }
+      }
+
+      const alertBox = document.getElementById('inv-alert-box');
+      if (alerts.length > 0) {
+        alertBox.classList.remove('hidden');
+        alertBox.innerHTML = `<strong>⚠️ พบความผิดปกติระบบไฟฟ้า/Inverter:</strong><br>• ${alerts.join('<br>• ')}`;
+      } else {
+        alertBox.classList.add('hidden');
+      }
+
+      updateLiveReport();
+    }
+
+    // =========================================================================
+    // FULL DIAGNOSIS ENGINE (รวมข้อมูลทุกแท็บ)
+    // =========================================================================
+    function runFullDiagnosis() {
+      const brand = document.getElementById('spec-brand').value || 'ไม่ระบุยี่ห้อ';
+      const system = document.getElementById('spec-system').value;
+      const ref = document.getElementById('spec-refrigerant').value;
+      const btu = document.getElementById('spec-btu').value;
+      const errCode = document.getElementById('error-code-input').value.trim().toUpperCase();
+      const timing = document.getElementById('symptom-timing').value;
+      const notes = document.getElementById('symptom-notes').value.trim();
+
+      const causes = [];
+      const steps = [];
+
+      if (errCode) {
+        causes.push(`รหัส Error Code "${errCode}" (${brand}): ตรวจสอบความหมายเฉพาะรุ่นร่วมกับระบบสื่อสาร เซนเซอร์ และโหลดคอมเพรสเซอร์`);
+        if (['U4', 'E1', 'E6', 'CH05', 'F3'].includes(errCode)) {
+          steps.push('วัดแรงดันไฟสายสื่อสาร N-S (ควรสวิง 10V-60V DC) ตรวจจุดต่อเทอร์มินอล 1-2-3 และบอร์ดคอยล์ร้อน');
+        }
+      }
+
+      if (appState.selectedSymptoms.includes('น้ำหยดคอยล์เย็น / น้ำล้นถาด')) {
+        causes.push('ท่อน้ำทิ้งอุดตันจากเมือกฝุ่น ถาดน้ำทิ้งเอียง หรือฉนวนหุ้มท่อเสื่อมสภาพ');
+        steps.push('เป่าล้างท่อน้ำทิ้ง ตรวจระดับน้ำถาดรับน้ำ และเช็กปั๊มเดรน (ถ้ามี)');
+      }
+
+      if (appState.selectedSymptoms.includes('น้ำแข็งเกาะแผงคอยล์ / ท่อ') || appState.selectedSymptoms.includes('น้ำแข็งเกาะท่อเล็ก (ท่ออัด/Liquid)')) {
+        causes.push('น้ำยาแอร์ขาด/รั่วซึม หรือการแลกเปลี่ยนความร้อนคอยล์เย็นไม่สมบูรณ์ (ฟิลเตอร์/โบเวอร์ตัน)');
+        steps.push('เช็กรอยรั่วตามแฟร์นัท/วาล์วบริการ วัดแรงดัน Low Side เทียบเกณฑ์ และตรวจรอบพัดลมคอยล์เย็น');
+      }
+
+      if (appState.selectedSymptoms.includes('คอมเพรสเซอร์ไม่ทำงาน / ไม่สตาร์ท')) {
+        causes.push(system === 'Inverter'
+          ? 'บอร์ดคอยล์ร้อนไม่จ่ายไฟ 3 เฟส (IPM), ไฟ DC Bus ไม่ครบ 310V หรือเซนเซอร์ Discharge/Pipe เพี้ยน'
+          : 'แคปาซิเตอร์คอมเพรสเซอร์เสื่อม, แมกเนติกไม่ต่อวงจร หรือโอเวอร์โหลดตัด');
+        steps.push(system === 'Inverter'
+          ? 'วัดไฟ DC Bus 310V, วัดไฟออกขา U-V-W และเช็กค่าโอห์มขดลวดคอมฯ 3 เฟส'
+          : 'ถอดวัดค่าแคปาซิเตอร์ (µF) เทียบเนมเพลท และวัดขดลวด C-R-S');
+      }
+
+      if (causes.length === 0) {
+        causes.push('เบื้องต้นยังไม่พบอาการวิกฤตเฉพาะเจาะจง ควรตรวจเช็กความสะอาดแผงคอยล์ แรงดันน้ำยา และกระแสไฟเทียบเนมเพลท');
+        steps.push('บันทึกค่า PSI, อุณหภูมิ Delta-T, ค่าเซนเซอร์ NTC และกระแสแอมป์เพื่อยืนยันสภาพเครื่อง');
+      }
+
+      const summaryText = `เครื่องปรับอากาศ: ${brand} | ระบบ ${system} | น้ำยา ${ref} | ${Number(btu).toLocaleString()} BTU\nอาการที่พบ: ${appState.selectedSymptoms.join(', ') || 'ตรวจเช็กทั่วไป'}\nรหัสโค้ด: ${errCode || '-'} (${timing})\nสาเหตุหลักที่เป็นไปได้:\n- ${causes.join('\n- ')}\nขั้นตอนตรวจเช็กและแก้ไข:\n- ${steps.join('\n- ')}`;
+      appState.lastDiagnosisText = summaryText;
+
+      const card = document.getElementById('diagnosis-result-card');
+      const body = document.getElementById('diagnosis-result-body');
+      card.classList.remove('hidden');
+      body.innerHTML = `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 space-y-1">
+          <div class="text-xs text-slate-400">ข้อมูลเครื่องที่วิเคราะห์:</div>
+          <div class="font-bold text-white">${brand} • ${system} • ${ref} • ${Number(btu).toLocaleString()} BTU</div>
+          ${errCode ? `<div class="text-rose-400 font-bold">รหัสโค้ด: ${errCode} (${timing})</div>` : ''}
+          ${notes ? `<div class="text-slate-300">หมายเหตุ: ${notes}</div>` : ''}
+        </div>
+        <div class="bg-slate-950 border border-amber-700/50 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-bold text-amber-300">🔎 สาเหตุที่เป็นไปได้มากที่สุด:</div>
+          <ul class="list-disc list-inside space-y-1 text-slate-200">
+            ${causes.map(c => `<li>${c}</li>`).join('')}
+          </ul>
+        </div>
+        <div class="bg-slate-950 border border-emerald-700/50 rounded-xl p-3.5 space-y-1.5">
+          <div class="font-bold text-emerald-300">🛠️ ขั้นตอนการตรวจเช็กและแก้ไขหน้างาน:</div>
+          <ol class="list-decimal list-inside space-y-1 text-slate-200">
+            ${steps.map(s => `<li>${s}</li>`).join('')}
+          </ol>
+        </div>
+      `;
+
+      updateLiveReport();
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast('วิเคราะห์อาการเสียเรียบร้อยแล้ว', 'success');
+    }
+
+    // =========================================================================
+    // TAB 5: ONLINE API, GITHUB & REPORT
+    // =========================================================================
+    async function fetchWeatherOnline() {
+      const sel = document.getElementById('weather-province');
+      const [lat, lon] = sel.value.split(',');
+      const provName = sel.options[sel.selectedIndex].text;
+      const detailBox = document.getElementById('weather-detail-box');
+      const headerText = document.getElementById('header-weather-text');
+
+      detailBox.textContent = `⏳ กำลังดึงข้อมูลสภาพอากาศ ${provName} ออนไลน์...`;
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m`);
+        const data = await res.json();
+        const t = data.current.temperature_2m;
+        const h = data.current.relative_humidity_2m;
+        appState.outdoorWeather = `${provName} ${t}°C (ความชื้น ${h}%)`;
+        detailBox.textContent = `🟢 อัปเดตล่าสุด (${provName}): อุณหภูมิภายนอก ${t}°C | ความชื้นสัมพัทธ์ ${h}%`;
+        if (headerText) headerText.textContent = `ภายนอก: ${t}°C (${h}%)`;
+        updateLiveReport();
+        showToast(`อัปเดตสภาพอากาศ ${provName} เรียบร้อย`, 'success');
+      } catch (err) {
+        detailBox.textContent = `⚠️ ไม่สามารถเชื่อมต่อ Open-Meteo API ได้ในขณะนี้ (ใช้งานค่าอ้างอิงเดิม: ${appState.outdoorWeather})`;
+      }
+    }
+
+    async function testCustomApiSync(mode) {
+      const url = document.getElementById('custom-api-url').value.trim();
+      const token = document.getElementById('custom-api-token').value.trim();
+      const logBox = document.getElementById('api-sync-log');
+      logBox.classList.remove('hidden');
+
+      if (!url) {
+        logBox.textContent = '⚠️ กรุณาระบุ URL ก่อนดำเนินการ';
+        return;
+      }
+
+      if (mode === 'pull') {
+        logBox.textContent = `⏳ กำลังดึงข้อมูล JSON จาก: ${url} ...`;
+        try {
+          const headers = token ? { Authorization: token.startsWith('Bearer') ? token : `Bearer ${token}` } : {};
+          const res = await fetch(url, { headers });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = await res.json();
+          appState.customErrorDb = json.errorCodes || [];
+          logBox.textContent = `✅ ดึงข้อมูลสำเร็จ! พบรายการ Error Code ${appState.customErrorDb.length} รายการ\n${JSON.stringify(json, null, 2)}`;
+          showToast('ดึงข้อมูลจาก GitHub / API สำเร็จ', 'success');
+        } catch (err) {
+          logBox.textContent = `ℹ️ หมายเหตุการเชื่อมต่อ (${err.message}):\nหากยังไม่ได้อัปโหลดไฟล์ error_codes.json ขึ้น GitHub สามารถกดปุ่ม "⬇️ ดาวน์โหลดเทมเพลต error_codes.json" ด้านบนแล้วอัปโหลดเข้าคลัง purongair-app/PUROnGAI-HVAC-SMART ได้ทันทีครับ`;
+        }
+      } else {
+        const report = updateLiveReport();
+        logBox.textContent = `📤 เตรียมส่งข้อมูลรายงานไปยัง: ${url}\nPayload พร้อมส่ง (${report.length} ตัวอักษร):\n${report}`;
+        showToast('เตรียมข้อมูลรายงานสำหรับส่ง API เรียบร้อย', 'info');
+      }
+    }
+
+    function updateLiveReport() {
+      const brand = document.getElementById('spec-brand').value || 'ไม่ระบุยี่ห้อ';
+      const system = document.getElementById('spec-system').value;
+      const ref = document.getElementById('spec-refrigerant').value;
+      const btu = document.getElementById('spec-btu').value;
+      const errCode = document.getElementById('error-code-input').value.trim() || '-';
+      const sLow = document.getElementById('static-low-psi').value || '-';
+      const sHigh = document.getElementById('static-high-psi').value || '-';
+      const rLow = document.getElementById('run-low-psi').value || '-';
+      const rHigh = document.getElementById('run-high-psi').value || '-';
+      const tRet = document.getElementById('temp-return').value || '-';
+      const tSup = document.getElementById('temp-supply').value || '-';
+      const vLn = document.getElementById('volt-ln').value || '-';
+      const ampRun = document.getElementById('amp-run').value || '-';
+      const ampRated = document.getElementById('amp-rated').value || '-';
+
+      const report = `==================================================
+ใบรายงานผลการตรวจเช็กเครื่องปรับอากาศ (DIAGNOSTIC REPORT)
+ระบบ: PUROnG AI HVAC SMART
+วันที่/เวลา: ${new Date().toLocaleString('th-TH')}
+==================================================
+[ข้อมูลเครื่องปรับอากาศ]
+- ยี่ห้อ: ${brand}
+- ระบบ: ${system} | น้ำยา: ${ref} | ขนาด: ${Number(btu).toLocaleString()} BTU
+- สภาพอากาศภายนอก: ${appState.outdoorWeather}
+
+[อาการเสีย & รหัสแจ้งเตือน]
+- อาการที่พบ: ${appState.selectedSymptoms.join(', ') || 'ยังไม่ได้เลือกอาการ'}
+- Error Code หน้าจอ: ${errCode}
+- ไฟกระพริบคอยล์เย็น: ${document.getElementById('indoor-led-pos').value || 'ไม่มี'} (${document.getElementById('indoor-blink-1').value} / ${document.getElementById('indoor-blink-2').value} ครั้ง)
+- ไฟบอร์ดคอยล์ร้อน: ${document.getElementById('outdoor-led-pos').value || 'ไม่ได้ตรวจ'} (${document.getElementById('outdoor-blink-count').value} ครั้ง)
+
+[ค่าเกจวัดน้ำยา & อุณหภูมิ]
+- แรงดันตอนไม่เดินเครื่อง (Static): Low ${sLow} PSI / High ${sHigh} PSI
+- แรงดันตอนเดินเครื่อง (Running): Low ${rLow} PSI / High ${rHigh} PSI
+- อุณหภูมิลมเข้า/ออก: Return ${tRet}°C / Supply ${tSup}°C
+
+[ค่าระบบไฟฟ้า V / A]
+- แรงดันไฟ L-N: ${vLn} V AC | กระแส: ${ampRun} A (เนมเพลท ${ampRated} A)
+
+${appState.lastDiagnosisText ? `[สรุปผลการวิเคราะห์]\n${appState.lastDiagnosisText}\n` : ''}--------------------------------------------------
+GitHub: https://github.com/purongair-app/PUROnGAI-HVAC-SMART/`;
+
+      const previewBox = document.getElementById('report-preview-box');
+      if (previewBox) previewBox.textContent = report;
+      return report;
+    }
+
+    function copyTextValue(text, successMessage = 'คัดลอกเรียบร้อย') {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMessage, 'success');
+      } catch (e) {
+        showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกด้วยตนเอง', 'warning');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function copyDiagnosticReport() {
+      const report = updateLiveReport();
+      copyTextValue(report, 'คัดลอกใบสรุปรายงานผลการตรวจเช็กเรียบร้อย');
+    }
+
+    function downloadErrorCodesTemplate() {
+      const templateData = {
+        system: 'PUROnG AI HVAC SMART',
+        repository: 'https://github.com/purongair-app/PUROnGAI-HVAC-SMART/',
+        updatedAt: new Date().toISOString(),
+        errorCodes: [
+          {
+            brand: 'Daikin (ไดกิ้น)',
+            code: 'U4',
+            meaning: 'สายสื่อสารระหว่างคอยล์เย็นและคอยล์ร้อนขาดหรือผิดพลาด',
+            solution: 'ตรวจสอบสายไฟเส้น S (1-2-3), วัดไฟสวิงระหว่าง N-S และเช็กบอร์ดคอยล์ร้อน'
+          },
+          {
+            brand: 'Mitsubishi Electric Mr.Slim (มิตซูบิชิ อีเล็คทริค)',
+            code: 'LED 5 ครั้ง',
+            meaning: 'วงจรป้องกันกระแสเกิน / IPM / คอมเพรสเซอร์ล็อก',
+            solution: 'วัดไฟ DC Bus 310V, เช็กไฟออก IPM U-V-W และวัดขดลวดคอมเพรสเซอร์'
+          },
+          {
+            brand: 'Carrier (แคเรียร์)',
+            code: 'E1',
+            meaning: 'การสื่อสารระหว่างคอยล์เย็นและคอยล์ร้อนผิดปกติ',
+            solution: 'ตรวจสอบสายสัญญาณสื่อสาร จุดต่อเทอร์มินอล และภาคจ่ายไฟบอร์ดนอก'
+          }
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(templateData, null, 2)], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'error_codes.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ error_codes.json เรียบร้อย', 'success');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNtcSensors();
+      evaluateGauges();
+      evaluateElectrical();
+      updateLiveReport();
+    });
+  </script>
+</body>
+</html>
