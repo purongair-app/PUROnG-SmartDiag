@@ -9,8 +9,8 @@
   <meta name="apple-mobile-web-app-title" content="PUROnG SmartDiag" />
   <title>PUROnG SmartDiag — ผู้ช่วยวิเคราะห์อาการเสียเครื่องปรับอากาศ AI</title>
   <link rel="manifest" href="./manifest.json" />
-  <link id="dynamic-favicon" rel="icon" type="image/png" />
-  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" href="./icon-192.png" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="./icon-512.png" />
   <link id="dynamic-manifest" rel="manifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,16 +26,14 @@
       background-color: #0b1120;
       color: #f1f5f9;
       font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
-      line-height: 1.6;
+      line-height: 1.65;
       overflow-x: hidden;
       min-height: 100vh;
     }
-    /* Font Scale Controls */
     html.font-sm { font-size: 14px; }
     html.font-md { font-size: 16px; }
     html.font-lg { font-size: 18px; }
 
-    /* Fallback Utility Classes (Guarantees dark UI even offline or without CDN) */
     .hidden { display: none !important; }
     .bg-app-dark { background-color: #0b1120; }
     .bg-card-dark { background-color: #111827; }
@@ -63,7 +61,6 @@
       border-color: #38bdf8;
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
     }
-    /* Prevent browser autofill white background */
     input:-webkit-autofill,
     input:-webkit-autofill:hover,
     input:-webkit-autofill:focus {
@@ -72,7 +69,6 @@
       transition: background-color 5000s ease-in-out 0s;
     }
 
-    /* Symptom Buttons */
     .symptom-btn {
       display: flex;
       align-items: center;
@@ -99,12 +95,10 @@
       box-shadow: 0 0 0 1px #38bdf8;
     }
 
-    /* Custom Scrollbar */
     ::-webkit-scrollbar { height: 6px; width: 6px; }
     ::-webkit-scrollbar-track { background: #0b1120; }
     ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
 
-    /* Modal Backdrop */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -121,7 +115,6 @@
 </head>
 <body class="bg-app-dark text-slate-100 antialiased selection:bg-sky-500 selection:text-white">
 
-  <!-- Hidden SVG Template for Generating High-Res PNG Logo (192x192 & 512x512) -->
   <svg id="brand-logo-svg-template" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="hidden">
     <defs>
       <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -140,7 +133,6 @@
     </defs>
     <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bgGrad)" stroke="#38bdf8" stroke-width="10" />
     <circle cx="256" cy="256" r="176" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="4" stroke-dasharray="14 10" />
-    <!-- Snowflake + AI Circuit Node -->
     <g stroke="url(#cyanGrad)" stroke-width="18" stroke-linecap="round">
       <line x1="256" y1="96" x2="256" y2="416" />
       <line x1="118" y1="176" x2="394" y2="336" />
@@ -152,23 +144,18 @@
       <polyline points="340,172 330,213 372,218" fill="none" />
       <polyline points="172,340 182,299 140,294" fill="none" />
     </g>
-    <!-- Center AI Core Hexagon -->
     <polygon points="256,186 316,221 316,291 256,326 196,291 196,221" fill="#0b1120" stroke="url(#emeraldGrad)" stroke-width="12" />
-    <!-- AI Pulse Wave -->
     <polyline points="212,256 232,256 244,228 264,284 278,244 298,244" fill="none" stroke="#34d399" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-    <!-- Bottom Tag -->
     <rect x="136" y="424" width="240" height="44" rx="22" fill="#0284c7" />
     <text x="256" y="453" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="800" font-size="24" letter-spacing="2">PUROnG AI</text>
   </svg>
 
-  <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
 
   <!-- ======================================================================= -->
   <!-- 1. LANDING SCREEN (หน้าหลักก่อนเข้าระบบ)                                -->
   <!-- ======================================================================= -->
   <section id="landing-screen" class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-slate-950 via-[#0b1120] to-slate-950">
-    <!-- Top Bar (Backend Settings, Install App, Font Size - Clean Landing Header) -->
     <div class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-3 sm:px-6 py-2.5">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -180,7 +167,6 @@
           </button>
         </div>
 
-        <!-- Font Size Toggle -->
         <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl p-1">
           <span class="text-xs text-slate-400 px-1.5 font-bold">ตัวอักษร:</span>
           <button type="button" onclick="setFontSize('sm')" id="btn-font-sm-land" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">เล็ก</button>
@@ -190,7 +176,6 @@
       </div>
     </div>
 
-    <!-- Center Hero & Quick Job Info -->
     <div class="max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
       <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
         <img id="landing-logo-preview" alt="PUROnG SmartDiag Logo" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl border-2 border-sky-400/60 shadow-lg bg-slate-950 p-1 shrink-0" />
@@ -206,14 +191,12 @@
         </div>
       </div>
 
-      <!-- Quick Job Preparation Form (Separated into 2 Clear Sections) -->
       <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
           <h2 class="text-sm sm:text-base font-extrabold text-sky-300">📋 เตรียมข้อมูลงานหน้างานเบื้องต้น (ไม่บังคับกรอก — กดเข้าสู่ระบบได้ทันที)</h2>
           <span class="text-xs text-slate-400">ซิงก์เข้าแถบสเปกและใบรายงานอัตโนมัติ</span>
         </div>
 
-        <!-- Group 1: Technician, Customer & Site Info -->
         <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 rounded-lg bg-sky-900/70 text-sky-300 text-xs font-extrabold">ส่วนที่ 1</span>
@@ -235,7 +218,6 @@
           </div>
         </div>
 
-        <!-- Group 2: Air Conditioner Spec Info -->
         <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
           <div class="flex items-center gap-2">
             <span class="px-2.5 py-0.5 rounded-lg bg-emerald-900/70 text-emerald-300 text-xs font-extrabold">ส่วนที่ 2</span>
@@ -308,38 +290,43 @@
         </button>
       </div>
 
-      <!-- 5 Module Shortcut Cards -->
       <div class="space-y-2.5">
         <h3 class="text-xs sm:text-sm font-bold text-slate-400 px-1">ทางลัดเข้าสู่แต่ละหมวดหมู่โดยตรง:</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <button type="button" onclick="enterSystem('symptoms')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500 transition space-y-1.5">
-            <div class="text-2xl">🩺</div>
-            <div class="font-extrabold text-white text-sm">1. วิเคราะห์อาการ &amp; AI</div>
-            <p class="text-xs text-slate-400">แยก 3 หมวดอาการ ตัวนับไฟกระพริบ Error Code และ AI</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <button type="button" onclick="enterSystem('symptoms')" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500 transition space-y-1">
+            <div class="text-xl">🩺</div>
+            <div class="font-extrabold text-white text-xs sm:text-sm">1. วิเคราะห์อาการ &amp; AI</div>
+            <p class="text-[11px] text-slate-400">แยก 3 หมวดอาการ ตัวนับไฟกระพริบ และ AI</p>
           </button>
 
-          <button type="button" onclick="enterSystem('gauges')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500 transition space-y-1.5">
-            <div class="text-2xl">🌡️</div>
-            <div class="font-extrabold text-white text-sm">2. ระบบน้ำยา &amp; เกจวัด</div>
-            <p class="text-xs text-slate-400">แรงดันพัก/เดินเครื่อง Low-High PSI, Delta-T, SH/SC</p>
+          <button type="button" onclick="enterSystem('gauges')" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500 transition space-y-1">
+            <div class="text-xl">🌡️</div>
+            <div class="font-extrabold text-white text-xs sm:text-sm">2. ระบบน้ำยา &amp; เกจวัด</div>
+            <p class="text-[11px] text-slate-400">Low-High PSI, Delta-T, SH/SC</p>
           </button>
 
-          <button type="button" onclick="enterSystem('sensors')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-500 transition space-y-1.5">
-            <div class="text-2xl">🔌</div>
-            <div class="font-extrabold text-white text-sm">3. ค่าเซนเซอร์ NTC</div>
-            <p class="text-xs text-slate-400">เช็กค่า kΩ และไฟ DC 5 จุด เทียบตารางมาตรฐาน 25°C</p>
+          <button type="button" onclick="enterSystem('sensors')" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-500 transition space-y-1">
+            <div class="text-xl">🔌</div>
+            <div class="font-extrabold text-white text-xs sm:text-sm">3. ค่าเซนเซอร์ NTC</div>
+            <p class="text-[11px] text-slate-400">ค่า kΩ และไฟ DC 5 จุด เทียบ 25°C</p>
           </button>
 
-          <button type="button" onclick="enterSystem('electrical')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-purple-500 transition space-y-1.5">
-            <div class="text-2xl">⚡</div>
-            <div class="font-extrabold text-white text-sm">4. ระบบไฟฟ้า V / A</div>
-            <p class="text-xs text-slate-400">ไฟเมน แคปฯ ขดลวดคอมฯ และเฟสไฟ Inverter U-V-W</p>
+          <button type="button" onclick="enterSystem('electrical')" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-purple-500 transition space-y-1">
+            <div class="text-xl">⚡</div>
+            <div class="font-extrabold text-white text-xs sm:text-sm">4. ระบบไฟฟ้า V / A</div>
+            <p class="text-[11px] text-slate-400">ไฟเมน แคปฯ IPM และกล้องตรวจบอร์ด</p>
           </button>
 
-          <button type="button" onclick="enterSystem('online')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500 transition space-y-1.5">
-            <div class="text-2xl">🌐</div>
-            <div class="font-extrabold text-white text-sm">5. ออนไลน์ &amp; รายงาน</div>
-            <p class="text-xs text-slate-400">ดึงสภาพอากาศ API เชื่อม GitHub และคัดลอกใบรายงาน</p>
+          <button type="button" onclick="enterSystem('checklist')" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-400 transition space-y-1">
+            <div class="text-xl">🛠️</div>
+            <div class="font-extrabold text-white text-xs sm:text-sm">5. ขั้นตอนตรวจเช็ก</div>
+            <p class="text-[11px] text-slate-400">บอร์ด มอเตอร์ IPM วาล์ว 4 ทาง และ NTC</p>
+          </button>
+
+          <button type="button" onclick="enterSystem('online')" class="text-left p-3.5 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500 transition space-y-1">
+            <div class="text-xl">🌐</div>
+            <div class="font-extrabold text-white text-xs sm:text-sm">6. ออนไลน์ &amp; รายงาน</div>
+            <p class="text-[11px] text-slate-400">สภาพอากาศ API GitHub และส่งรายงาน</p>
           </button>
         </div>
       </div>
@@ -351,7 +338,7 @@
   </section>
 
   <!-- ======================================================================= -->
-  <!-- 3. BACKEND SECURITY LOCK GATE MODAL (หน้าต่างยืนยันรหัสผ่าน SHA-256)    -->
+  <!-- 3. BACKEND SECURITY LOCK GATE MODAL                                     -->
   <!-- ======================================================================= -->
   <div id="backend-lock-modal" class="hidden modal-backdrop z-[70]">
     <div class="bg-slate-900 border border-indigo-500/70 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
@@ -370,7 +357,6 @@
         </button>
       </div>
 
-      <!-- Default PIN Hint (Hidden automatically once custom password is set) -->
       <div id="default-pin-hint-box" class="p-3 rounded-xl bg-amber-950/50 border border-amber-600/60 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
         <span>🔑 รหัสผ่านเริ่มต้นครั้งแรก: <strong class="text-white text-sm tracking-widest">1234</strong></span>
         <button type="button" onclick="resetBackendPassToDefault()" class="px-2.5 py-1 rounded-lg bg-amber-900/80 hover:bg-amber-800 border border-amber-500/60 text-[11px] font-bold text-amber-100">
@@ -378,7 +364,6 @@
         </button>
       </div>
 
-      <!-- Password / PIN Input -->
       <div class="space-y-1.5">
         <label for="backend-lock-input" class="block text-xs font-bold text-slate-300">กรอกรหัสผ่านหรือกดแป้นตัวเลข (PIN / Password)</label>
         <div class="relative flex items-center">
@@ -390,7 +375,6 @@
         <p id="backend-lock-error" class="hidden text-xs font-bold text-rose-400 text-center pt-1">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
       </div>
 
-      <!-- Touch Keypad 0-9 -->
       <div class="grid grid-cols-3 gap-2 pt-1">
         <button type="button" onclick="appendLockDigit('1')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 active:bg-indigo-700 border border-slate-800 text-base font-extrabold text-white">1</button>
         <button type="button" onclick="appendLockDigit('2')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 active:bg-indigo-700 border border-slate-800 text-base font-extrabold text-white">2</button>
@@ -419,11 +403,10 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- 4. BACKEND CONTROL PANEL MODAL (หน้าต่างตั้งค่าระบบหลังบ้านครบวงจร)    -->
+  <!-- 4. BACKEND CONTROL PANEL MODAL                                          -->
   <!-- ======================================================================= -->
   <div id="backend-settings-modal" class="hidden modal-backdrop z-[65]">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-5">
-      <!-- Modal Header -->
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div class="flex items-center gap-3">
           <img id="modal-logo-preview" alt="Logo" class="w-10 h-10 rounded-xl border border-sky-500/50 bg-slate-950 p-0.5" />
@@ -442,7 +425,6 @@
         </div>
       </div>
 
-      <!-- Sub-Navigation Tabs -->
       <div class="flex flex-wrap gap-1.5 border-b border-slate-800 pb-3">
         <button type="button" onclick="switchBackendSubTab('connections')" id="backend-tab-btn-connections" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow">
           📡 ข้อมูลการเชื่อมต่อระบบ
@@ -461,7 +443,6 @@
         </button>
       </div>
 
-      <!-- SUB-PANEL 1: CONNECTIONS -->
       <div id="backend-panel-connections" class="backend-subpanel space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm sm:text-base font-extrabold text-sky-300">📡 สถานะการเชื่อมต่อระบบและ Cloud API</h3>
@@ -504,7 +485,6 @@
           </div>
         </div>
 
-        <!-- Gemini API Key Setup -->
         <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <label for="backend-gemini-key" class="text-xs sm:text-sm font-extrabold text-amber-300">🧠 Google Gemini Technical AI API Key (ไม่บังคับ)</label>
@@ -518,7 +498,6 @@
           </div>
         </div>
 
-        <!-- Quick Cloud Webhook Sync in Backend -->
         <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
           <h4 class="text-xs sm:text-sm font-extrabold text-emerald-300">☁️ ตั้งค่าด่วน: Google Sheets / LINE / Telegram</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -545,7 +524,6 @@
         </div>
       </div>
 
-      <!-- SUB-PANEL 2: SECURITY & PASSWORD -->
       <div id="backend-panel-security" class="hidden backend-subpanel space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-sm sm:text-base font-extrabold text-amber-300">🔐 ตั้งค่ารหัสผ่านเข้าสู่ระบบหลังบ้าน (SHA-256 Encryption)</h3>
@@ -578,7 +556,6 @@
         </div>
       </div>
 
-      <!-- SUB-PANEL 3: TECHNICAL AI & MULTI-SOURCE FETCHER -->
       <div id="backend-panel-techai" class="hidden backend-subpanel space-y-4">
         <h3 class="text-sm sm:text-base font-extrabold text-sky-300">🤖 ดึงข้อมูล AI API &amp; ฐานข้อมูลทางเทคนิคจากแหล่งต่างๆ</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -621,7 +598,6 @@
         </div>
       </div>
 
-      <!-- SUB-PANEL 4: PWA INSTALL -->
       <div id="backend-panel-install" class="hidden backend-subpanel space-y-4">
         <div class="bg-slate-950 border border-emerald-700/50 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -647,7 +623,6 @@
         </div>
       </div>
 
-      <!-- SUB-PANEL 5: MASTER RESET -->
       <div id="backend-panel-reset" class="hidden backend-subpanel space-y-4">
         <div class="bg-rose-950/30 border border-rose-700/60 rounded-2xl p-4 sm:p-5 space-y-3">
           <h3 class="text-sm sm:text-base font-extrabold text-rose-300">🧹 รีเซ็ตข้อมูลค่าทั้งหมด (Master Reset All Data)</h3>
@@ -671,10 +646,9 @@
   </div>
 
   <!-- ======================================================================= -->
-  <!-- 5. MAIN APPLICATION WORKSPACE (ระบบวิเคราะห์หลัก 5 แท็บ)                -->
+  <!-- 5. MAIN APPLICATION WORKSPACE                                          -->
   <!-- ======================================================================= -->
   <main id="main-app-workspace" class="hidden min-h-screen flex flex-col bg-[#0b1120]">
-    <!-- Sticky Top Workspace Header -->
     <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 sm:px-5 py-2.5 shadow-lg">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -761,7 +735,7 @@
         </select>
       </div>
 
-      <!-- 5 Main Navigation Tabs -->
+      <!-- 6 Main Navigation Tabs Ordered 1..6 in Same Row (#4 and #6 swapped) -->
       <nav class="max-w-6xl mx-auto mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-1">
         <button type="button" onclick="switchTab('symptoms')" id="nav-tab-symptoms" class="tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-600 text-white shadow">
           🩺 1. วิเคราะห์อาการ &amp; AI <span id="badge-symptom-count" class="ml-1 px-1.5 py-0.2 rounded-full bg-slate-950/60 text-[11px]">0</span>
@@ -775,18 +749,18 @@
         <button type="button" onclick="switchTab('electrical')" id="nav-tab-electrical" class="tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
           ⚡ 4. ระบบไฟฟ้า V / A
         </button>
+        <button type="button" onclick="switchTab('checklist')" id="nav-tab-checklist" class="tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
+          🛠️ 5. ขั้นตอนตรวจเช็ก
+        </button>
         <button type="button" onclick="switchTab('online')" id="nav-tab-online" class="tab-nav-btn shrink-0 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800">
-          🌐 5. ออนไลน์ &amp; ส่งรายงาน
+          🌐 6. ออนไลน์ &amp; ส่งรายงาน
         </button>
       </nav>
     </header>
 
-    <!-- Tab Panels Container -->
     <div class="max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 flex-1 space-y-5">
 
-      <!-- =================================================================== -->
-      <!-- TAB 1: SYMPTOMS & AI DIAGNOSTICS                                    -->
-      <!-- =================================================================== -->
+      <!-- TAB 1: SYMPTOMS -->
       <section id="tab-symptoms" class="tab-panel space-y-5">
         <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -805,7 +779,6 @@
             </div>
           </div>
 
-          <!-- Category 1: Indoor Unit -->
           <div class="space-y-2">
             <h3 class="text-xs sm:text-sm font-extrabold text-sky-300">❄️ หมวดที่ 1: อาการฝั่งคอยล์เย็น (Indoor Unit — 8 อาการ)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -820,7 +793,6 @@
             </div>
           </div>
 
-          <!-- Category 2: Outdoor Unit -->
           <div class="space-y-2">
             <h3 class="text-xs sm:text-sm font-extrabold text-amber-300">☀️ หมวดที่ 2: อาการฝั่งคอยล์ร้อน (Outdoor Unit — 8 อาการ)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -835,7 +807,6 @@
             </div>
           </div>
 
-          <!-- Category 3: Codes & Electrical -->
           <div class="space-y-2">
             <h3 class="text-xs sm:text-sm font-extrabold text-rose-300">🚨 หมวดที่ 3: โค้ดผิดปกติ &amp; ระบบไฟฟ้า (6 อาการ)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
@@ -849,7 +820,6 @@
           </div>
         </div>
 
-        <!-- Error Code & Blink Counter -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
             <h3 class="text-sm sm:text-base font-extrabold text-white">🔢 ระบุรหัส Error Code &amp; ยี่ห้อแอร์</h3>
@@ -896,32 +866,51 @@
             </div>
           </div>
 
-          <!-- LED Blink Counter -->
           <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
             <div class="flex items-center justify-between">
               <h3 class="text-sm sm:text-base font-extrabold text-white">💡 ตัวนับจังหวะไฟกระพริบ (LED Blink Counter)</h3>
               <button type="button" onclick="resetBlinkCounters()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">รีเซ็ตตัวนับ</button>
             </div>
-            <div class="grid grid-cols-2 gap-3">
-              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-center space-y-2">
-                <span class="text-xs font-bold text-sky-300 block">ไฟคอยล์เย็น (Indoor LED)</span>
-                <div id="indoor-blink-display" class="text-3xl font-extrabold text-white">0 <span class="text-xs text-slate-400">ครั้ง</span></div>
-                <button type="button" onclick="tapBlink('indoor')" class="w-full py-2.5 rounded-xl bg-sky-700 hover:bg-sky-600 active:scale-95 text-xs font-extrabold text-white">
-                  👆 แตะนับจังหวะไฟเย็น
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="bg-slate-950 border border-sky-900/70 rounded-2xl p-3 text-center space-y-2">
+                <span class="text-[11px] font-bold text-sky-300 block">ไฟคอยล์เย็น ดวงที่ 1</span>
+                <div class="text-xs font-extrabold text-white">Operation</div>
+                <div id="indoor-blink-display" class="text-2xl font-extrabold text-white">0 <span class="text-xs text-slate-400">ครั้ง</span></div>
+                <button type="button" onclick="tapBlink('indoor')" class="w-full py-2 rounded-xl bg-sky-700 hover:bg-sky-600 active:scale-95 text-xs font-extrabold text-white">
+                  👆 นับดวง 1
                 </button>
               </div>
-              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-center space-y-2">
-                <span class="text-xs font-bold text-amber-300 block">ไฟบอร์ดคอยล์ร้อน (Outdoor LED)</span>
-                <div id="outdoor-blink-display" class="text-3xl font-extrabold text-white">0 <span class="text-xs text-slate-400">ครั้ง</span></div>
-                <button type="button" onclick="tapBlink('outdoor')" class="w-full py-2.5 rounded-xl bg-amber-700 hover:bg-amber-600 active:scale-95 text-xs font-extrabold text-white">
-                  👆 แตะนับจังหวะไฟร้อน
+
+              <div class="bg-slate-950 border border-cyan-900/70 rounded-2xl p-3 text-center space-y-2">
+                <span class="text-[11px] font-bold text-cyan-300 block">ไฟคอยล์เย็น ดวงที่ 2</span>
+                <div class="text-xs font-extrabold text-white">Timer</div>
+                <div id="indoor2-blink-display" class="text-2xl font-extrabold text-white">0 <span class="text-xs text-slate-400">ครั้ง</span></div>
+                <button type="button" onclick="tapBlink('indoor2')" class="w-full py-2 rounded-xl bg-cyan-700 hover:bg-cyan-600 active:scale-95 text-xs font-extrabold text-white">
+                  👆 นับดวง 2
+                </button>
+              </div>
+
+              <div class="bg-slate-950 border border-indigo-900/70 rounded-2xl p-3 text-center space-y-2">
+                <span class="text-[11px] font-bold text-indigo-300 block">ไฟคอยล์เย็น ดวงที่ 3</span>
+                <div class="text-xs font-extrabold text-white">Defrost / Pre-heat</div>
+                <div id="indoor3-blink-display" class="text-2xl font-extrabold text-white">0 <span class="text-xs text-slate-400">ครั้ง</span></div>
+                <button type="button" onclick="tapBlink('indoor3')" class="w-full py-2 rounded-xl bg-indigo-700 hover:bg-indigo-600 active:scale-95 text-xs font-extrabold text-white">
+                  👆 นับดวง 3
+                </button>
+              </div>
+
+              <div class="bg-slate-950 border border-amber-900/70 rounded-2xl p-3 text-center space-y-2">
+                <span class="text-[11px] font-bold text-amber-300 block">ไฟบอร์ดคอยล์ร้อน</span>
+                <div class="text-xs font-extrabold text-white">Outdoor LED</div>
+                <div id="outdoor-blink-display" class="text-2xl font-extrabold text-white">0 <span class="text-xs text-slate-400">ครั้ง</span></div>
+                <button type="button" onclick="tapBlink('outdoor')" class="w-full py-2 rounded-xl bg-amber-700 hover:bg-amber-600 active:scale-95 text-xs font-extrabold text-white">
+                  👆 นับไฟร้อน
                 </button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Run Analysis Button & Output -->
         <div class="bg-slate-900/90 border border-sky-800/60 rounded-3xl p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-base font-extrabold text-sky-300">🧠 ผลการวิเคราะห์สาเหตุและแนวทางแก้ไข</h3>
@@ -933,9 +922,86 @@
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 2: REFRIGERANT & MANIFOLD GAUGE                                 -->
-      <!-- =================================================================== -->
+      <!-- TAB 5: CHECKLIST PROCEDURE -->
+      <section id="tab-checklist" class="hidden tab-panel space-y-5">
+        <div id="front-inspection-steps-card" class="bg-slate-900/95 border border-sky-600/60 rounded-3xl p-4 sm:p-6 space-y-4 shadow-xl">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-sky-300">🛠️ ขั้นตอนตรวจเช็กบอร์ดร้อน/เย็น • วัดมอเตอร์ • วัด IPM • สายสัญญาณ</h2>
+              <p class="text-xs text-slate-400">เช็กไฟเลี้ยงบอร์ด มอเตอร์ โมดูล IPM วาล์ว 4 ทาง สายสัญญาณ และ NTC พร้อมข้อมูลเพิ่มเติม</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="toggleFrontStepsBody()" id="btn-toggle-front-steps" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-200">
+                ย่อ/ขยายขั้นตอน
+              </button>
+              <button type="button" onclick="copyFrontStepsText()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
+                📋 คัดลอกขั้นตอน
+              </button>
+              <button type="button" onclick="attachFrontStepsToReport()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white">
+                ➕ แนบขั้นตอนลงใบรายงาน
+              </button>
+            </div>
+          </div>
+
+          <div id="front-inspection-steps-body" class="space-y-4">
+            <div class="p-3 rounded-2xl bg-amber-950/40 border border-amber-600/50 text-xs text-amber-200">
+              ⚠️ <strong>ความปลอดภัยก่อนวัดไฟ:</strong> ตัดเบรกเกอร์หลัก รอ 3–5 นาที และวัดคายประจุ DC Bus ให้เหลือต่ำกว่า <strong>10V DC</strong> ก่อนแตะแผงวงจรหรือถอดสาย U-V-W ห้ามสลับขั้วไฟเมนกับสายสัญญาณ
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
+                <div class="font-extrabold text-sky-300">1. แผงบอร์ดคอยล์เย็น &amp; คอยล์ร้อน</div>
+                <p class="text-slate-300">ตรวจฟิวส์ บริดจ์ไดโอด คาปาซิเตอร์บวม/นูน คราบไหม้/ความชื้น จุดบัดกรีร้าว และวัดไฟเลี้ยง 12V / 15V / 5V DC หลังภาคจ่ายไฟ</p>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
+                <div class="font-extrabold text-emerald-300">2. การวัดค่ามอเตอร์พัดลม (AC &amp; BLDC / DC)</div>
+                <p class="text-slate-300">หมุนใบพัดเช็กความลื่นไหล วัดขดลวด/ฉนวน (AC) หรือตรวจไฟ VM (~280-340V DC) / VCC (15V) / GND และสัญญาณ Vsp / FG (DC/BLDC)</p>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
+                <div class="font-extrabold text-purple-300">3. การวัดค่าโมดูล IPM &amp; คอมเพรสเซอร์</div>
+                <p class="text-slate-300">คายประจุ DC Bus (&lt;10V) ถอดสาย U-V-W วัดไดโอด 6 จุด (P/N เทียบ U, V, W ~0.35-0.65V) และวัดขดลวด/ฉนวนคอมฯ</p>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
+                <div class="font-extrabold text-amber-300">4. สายสัญญาณ COMM • วาล์ว 4 ทาง • NTC</div>
+                <p class="text-slate-300">เช็กสายสื่อสาร N-S ไม่สลับขั้ว/ไม่ขาด วัดคอยล์วาล์ว 4 ทาง (VALVE) และเทียบค่าความต้านทาน kΩ / ไฟ DC ของ NTC ตามสเปก</p>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
+                <div class="font-extrabold text-cyan-300">5. ข้อมูลเพิ่มเติม: วาล์วขยาย EEV &amp; ระบบน้ำยา</div>
+                <p class="text-slate-300">เช็กคอยล์ EEV / Pulse หรือความต้านทานขดลวด 4-6 เส้น ฟังเสียงเปิด-ปิดวาล์ว และเทียบแรงดัน Low/High PSI กับ Superheat/Subcooling</p>
+              </div>
+              <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1.5">
+                <div class="font-extrabold text-rose-300">6. ข้อมูลเพิ่มเติม: กราวด์ รีเลย์ &amp; ทดสอบเดินเครื่อง</div>
+                <p class="text-slate-300">ตรวจไฟรั่วลงโครง/กราวด์ (L-G, N-G) รีเลย์จ่ายไฟคอมฯ ทดลองเดินเครื่องจริง 15 นาที และบันทึกกระแสแอมป์เทียบเนมเพลท</p>
+              </div>
+            </div>
+
+            <div class="space-y-2 text-xs">
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                <input type="checkbox" class="front-step-chk mt-0.5 w-4 h-4 accent-sky-500" value="ขั้นที่ 1: ตรวจบอร์ดร้อน/เย็น (ฟิวส์/คาปา/ไฟเลี้ยง 12V/15V/5V DC และจุดบัดกรี)" onchange="updateLiveReport()" />
+                <span><strong>ขั้นที่ 1:</strong> ตรวจแผงบอร์ดร้อน/เย็น ฟิวส์ คาปาซิเตอร์ จุดบัดกรี และไฟเลี้ยง DC</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                <input type="checkbox" class="front-step-chk mt-0.5 w-4 h-4 accent-sky-500" value="ขั้นที่ 2: วัดมอเตอร์พัดลม (เช็กการหมุน ขดลวด/ฉนวน AC หรือไฟ VM/VCC/Vsp/FG ของ DC)" onchange="updateLiveReport()" />
+                <span><strong>ขั้นที่ 2:</strong> วัดมอเตอร์พัดลมคอยล์เย็น/คอยล์ร้อนและเช็กการหมุน</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                <input type="checkbox" class="front-step-chk mt-0.5 w-4 h-4 accent-sky-500" value="ขั้นที่ 3: คายประจุ DC Bus (<10V) แล้ววัดไดโอด IPM 6 จุดเทียบ U-V-W และขดลวดคอมเพรสเซอร์" onchange="updateLiveReport()" />
+                <span><strong>ขั้นที่ 3:</strong> คายประจุ DC Bus (&lt;10V) วัดไดโอด IPM 6 จุดเทียบ U-V-W และคอมเพรสเซอร์</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                <input type="checkbox" class="front-step-chk mt-0.5 w-4 h-4 accent-sky-500" value="ขั้นที่ 4: ตรวจสายสัญญาณ COMM วาล์ว 4 ทาง (VALVE) เซนเซอร์ NTC และทดลองเดินเครื่องวัดค่าจริง" onchange="updateLiveReport()" />
+                <span><strong>ขั้นที่ 4:</strong> ตรวจสายสัญญาณ COMM วาล์ว 4 ทาง เซนเซอร์ NTC และทดสอบเดินเครื่องจริง</span>
+              </label>
+              <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
+                <input type="checkbox" class="front-step-chk mt-0.5 w-4 h-4 accent-sky-500" value="ข้อมูลเพิ่มเติม: ตรวจวาล์วขยาย EEV / ระบบน้ำยา และเช็กไฟรั่วกราวด์ / รีเลย์ / กระแสแอมป์จริง" onchange="updateLiveReport()" />
+                <span><strong>ข้อมูลเพิ่มเติม:</strong> ตรวจวาล์วขยาย EEV ระบบน้ำยา ไฟรั่วกราวด์ รีเลย์ และกระแสแอมป์จริง</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GAUGES -->
       <section id="tab-gauges" class="hidden tab-panel space-y-5">
         <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -946,7 +1012,6 @@
             <span id="gauge-overall-badge" class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-600 text-xs font-extrabold text-emerald-300">● แรงดันอยู่ในเกณฑ์ปกติ</span>
           </div>
 
-          <!-- Static / Standing Pressure -->
           <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
             <h3 class="text-xs sm:text-sm font-extrabold text-amber-300">⏸️ 1. แรงดันขณะคอมเพรสเซอร์ไม่เดินเครื่อง (Static / Standing Pressure)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -962,7 +1027,6 @@
             <p id="static-eval-text" class="text-xs text-slate-400">กรอกค่าแรงดันขณะพักเครื่องเพื่อเช็กปริมาณน้ำยาเริ่มต้นหรืออาการวาล์วรั่ว</p>
           </div>
 
-          <!-- Running Pressure & Temperatures -->
           <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
             <h3 class="text-xs sm:text-sm font-extrabold text-cyan-300">▶️ 2. แรงดันและอุณหภูมิขณะเดินเครื่องเต็มกำลัง (Running Pressure &amp; Temp)</h3>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -992,7 +1056,6 @@
               </div>
             </div>
 
-            <!-- Calculated Metrics -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               <div class="bg-slate-900 border border-slate-800 rounded-xl p-3">
                 <span class="text-xs text-slate-400 block">Delta-T (ลมกลับ - ลมจ่าย)</span>
@@ -1012,9 +1075,7 @@
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 3: NTC TEMPERATURE SENSORS                                      -->
-      <!-- =================================================================== -->
+      <!-- TAB 3: SENSORS -->
       <section id="tab-sensors" class="hidden tab-panel space-y-5">
         <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -1026,14 +1087,11 @@
               ⚡ ตั้งค่ามาตรฐานตามยี่ห้อที่เลือก
             </button>
           </div>
-
           <div id="ntc-sensors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 4: ELECTRICAL V / A & INVERTER IPM                              -->
-      <!-- =================================================================== -->
+      <!-- TAB 4: ELECTRICAL + CAMERA -->
       <section id="tab-electrical" class="hidden tab-panel space-y-5">
         <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
@@ -1044,7 +1102,6 @@
             <span id="elec-overall-badge" class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-600 text-xs font-extrabold text-emerald-300">● ระบบไฟฟ้าปกติ</span>
           </div>
 
-          <!-- Main Voltage & Amps -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-950/90 border border-slate-800 rounded-2xl p-4">
             <div>
               <label for="volt-ln" class="block text-xs font-bold text-slate-300 mb-1">ไฟเมน L-N (VAC)</label>
@@ -1068,7 +1125,6 @@
             </div>
           </div>
 
-          <!-- Fixed Speed Capacitor & Windings + Inverter IPM -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
               <h3 class="text-xs sm:text-sm font-extrabold text-sky-300">🔋 แคปาซิเตอร์ &amp; ขดลวดคอมเพรสเซอร์ (Fixed Speed)</h3>
@@ -1128,14 +1184,90 @@
           </div>
           <p id="elec-diagnosis-summary" class="text-xs sm:text-sm font-bold text-emerald-300">✅ แรงดันไฟเมนและกระแสคอมเพรสเซอร์อยู่ในเกณฑ์ปกติ</p>
         </div>
+
+        <div id="live-camera-inspection-card" class="bg-slate-900/90 border border-sky-700/60 rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-base sm:text-lg font-extrabold text-sky-300">📷 ระบบถ่ายรูปตรวจสอบแผงบอร์ด / สายไฟ / จุดเสียหน้างาน</h3>
+              <p class="text-xs text-slate-400">เปิดกล้องถ่ายรูปสดได้ทันที หรือเลือกรูปจากเครื่อง เพื่อเทียบจุดตรวจเช็กบอร์ดร้อน/เย็น มอเตอร์ IPM วาล์ว และสายสัญญาณ</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-start-camera" onclick="startLiveInspectionCamera()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">
+                🎥 เปิดกล้องถ่ายรูปสด
+              </button>
+              <button type="button" id="btn-switch-camera" onclick="switchInspectionCameraFacing()" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300">
+                🔄 สลับกล้องหน้า/หลัง
+              </button>
+              <button type="button" id="btn-stop-camera" onclick="stopLiveInspectionCamera()" class="hidden px-3 py-2 rounded-xl bg-rose-900 hover:bg-rose-800 text-xs font-bold text-rose-200">
+                ⏹️ ปิดกล้อง
+              </button>
+              <label class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold cursor-pointer">
+                🖼️ เลือกรูปจากเครื่อง
+                <input type="file" id="camera-file-picker" accept="image/*" capture="environment" onchange="handleInspectionImageFile(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
+          <div id="camera-stream-container" class="hidden bg-slate-950 border border-sky-800/70 rounded-2xl p-3.5 space-y-3">
+            <div class="relative overflow-hidden rounded-2xl bg-black border border-slate-800">
+              <video id="camera-video-feed" autoplay playsinline muted class="w-full max-h-[380px] object-contain mx-auto block"></video>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="camera-status-label" class="text-xs font-bold text-emerald-300">● กล้องพร้อมใช้งาน — จัดระยะให้เห็นตัวอักษรและจุดบัดกรีชัดเจน</span>
+              <button type="button" onclick="captureInspectionPhoto()" class="px-5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-extrabold shadow-lg">
+                📸 กดถ่ายรูปตรวจสอบ
+              </button>
+            </div>
+          </div>
+
+          <div id="inspection-photo-result-wrap" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-white">🖼️ ภาพถ่ายสำหรับตรวจสอบ</span>
+                <span id="inspection-photo-meta" class="text-[11px] text-slate-400">-</span>
+              </div>
+              <img id="inspection-photo-preview" alt="ภาพถ่ายตรวจสอบแผงบอร์ดและจุดเสีย" class="w-full max-h-72 object-contain rounded-xl border border-slate-800 bg-slate-900 p-1" />
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="attachInspectionPhotoNoteToReport()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+                  ➕ แนบผลตรวจรูปลงใบรายงาน
+                </button>
+                <button type="button" onclick="downloadCapturedInspectionPhoto()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300">
+                  💾 บันทึกรูปลงเครื่อง
+                </button>
+                <button type="button" onclick="clearInspectionPhoto()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-rose-800 text-xs font-bold text-rose-200">
+                  🗑️ ลบรูป
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <h4 class="text-xs sm:text-sm font-extrabold text-amber-300">🔎 หัวข้อตรวจเช็กจากภาพถ่ายบอร์ด / สายไฟ / มอเตอร์ / IPM / วาล์ว</h4>
+              <div class="space-y-1.5 text-xs">
+                <label class="flex items-start gap-2 p-2 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input type="checkbox" class="photo-check-item mt-0.5 w-4 h-4 accent-sky-500" value="ตรวจไฟเข้า & ฟิวส์ (AC-L / AC-N / PE / Fuse): เช็กคราบไหม้ ฟิวส์ขาด และขั้วสายไฟ" onchange="updatePhotoInspectionGuide()" />
+                  <span><strong>1. ไฟเข้า &amp; ฟิวส์:</strong> ตรวจขั้ว AC-L / AC-N / PE ฟิวส์ และร่องรอยไหม้หรือสายหลวม</span>
+                </label>
+                <label class="flex items-start gap-2 p-2 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input type="checkbox" class="photo-check-item mt-0.5 w-4 h-4 accent-sky-500" value="ตรวจคาปาซิเตอร์ & ภาคจ่ายไฟบอร์ด: สังเกตหัวคาปาซิเตอร์บวม/นูน คราบน้ำ หรือจุดบัดกรีร้าวด้านหลังบอร์ด" onchange="updatePhotoInspectionGuide()" />
+                  <span><strong>2. ภาคจ่ายไฟ &amp; คาปาซิเตอร์:</strong> ดูคาปาซิเตอร์บวม/นูน คราบน้ำ และจุดบัดกรีด้านหลังบอร์ด</span>
+                </label>
+                <label class="flex items-start gap-2 p-2 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input type="checkbox" class="photo-check-item mt-0.5 w-4 h-4 accent-sky-500" value="ตรวจโมดูล IPM & คอมเพรสเซอร์ (U / V / W): คายประจุ DC Bus (<10V) แล้ววัดไดโอด 6 จุดและขดลวดคอมฯ" onchange="updatePhotoInspectionGuide()" />
+                  <span><strong>3. โมดูล IPM &amp; ขา U-V-W:</strong> คายประจุ DC Bus (&lt;10V) วัดไดโอด 6 จุด และเช็กขดลวดคอมเพรสเซอร์</span>
+                </label>
+                <label class="flex items-start gap-2 p-2 rounded-xl bg-slate-900 border border-slate-800 cursor-pointer">
+                  <input type="checkbox" class="photo-check-item mt-0.5 w-4 h-4 accent-sky-500" value="ตรวจสายสัญญาณ COMM / มอเตอร์ / วาล์ว 4 ทาง & NTC: เช็กขั้วต่อไม่สลับขั้ว วัดไฟ/ความต้านทานตามสเปก" onchange="updatePhotoInspectionGuide()" />
+                  <span><strong>4. สายสัญญาณ COMM / มอเตอร์ / วาล์ว &amp; NTC:</strong> เช็กสายสัญญาณ วัดไฟ/ขดลวดมอเตอร์-วาล์ว และค่า NTC</span>
+                </label>
+              </div>
+              <pre id="photo-inspection-notes-box" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs font-sans text-slate-200 whitespace-pre-wrap leading-relaxed">เลือกจุดที่สังเกตเห็นจากภาพถ่ายเพื่อดูคำแนะนำการวัดและซ่อม</pre>
+            </div>
+          </div>
+        </div>
       </section>
 
-      <!-- =================================================================== -->
-      <!-- TAB 5: ONLINE INTEGRATIONS (GOOGLE SHEETS + LINE + TELEGRAM)        -->
-      <!-- =================================================================== -->
+      <!-- TAB 6: ONLINE -->
       <section id="tab-online" class="hidden tab-panel space-y-5">
-
-        <!-- ALL-IN-ONE BROADCAST BANNER -->
         <div class="bg-gradient-to-r from-slate-900 via-sky-950/60 to-emerald-950/60 border border-sky-500/40 rounded-3xl p-4 sm:p-6 shadow-xl space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -1150,7 +1282,6 @@
             </button>
           </div>
 
-          <!-- Real-Time Delivery Status Badges -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
             <div class="bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 flex items-center justify-between">
               <span class="font-bold text-slate-200">📊 Google Sheets:</span>
@@ -1167,10 +1298,7 @@
           </div>
         </div>
 
-        <!-- 3 INTEGRATION CARDS GRID -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-
-          <!-- CARD 1: GOOGLE SHEETS AUTO-SAVE -->
           <div class="bg-slate-900/90 border border-emerald-800/60 rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
@@ -1178,18 +1306,15 @@
                 <span class="px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 text-[10px] font-bold">Apps Script</span>
               </div>
               <p class="text-xs text-slate-400">วางลิงก์ Web App URL จาก Google Apps Script เพื่อส่งข้อมูลลูกค้า อาการ และค่าที่วัดได้ไปเก็บเป็นแถวใน Google Sheets</p>
-
               <div>
                 <label for="gsheet-webapp-url" class="block text-xs font-bold text-slate-300 mb-1">Google Apps Script Web App URL</label>
                 <input type="url" id="gsheet-webapp-url" oninput="syncCloudInputs('tab5')" placeholder="https://script.google.com/macros/s/.../exec" />
               </div>
-
               <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-200 cursor-pointer">
                 <input type="checkbox" id="gsheet-autosync-chk" onchange="saveCloudIntegrationsConfig()" class="w-4 h-4 accent-emerald-500" />
                 <span>บันทึกเข้า Google Sheets อัตโนมัติเมื่อกดวิเคราะห์อาการ</span>
               </label>
             </div>
-
             <div class="space-y-2 pt-2">
               <button type="button" onclick="sendToGoogleSheets(false)" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
                 📤 บันทึกลง Google Sheets ทันที
@@ -1200,7 +1325,6 @@
             </div>
           </div>
 
-          <!-- CARD 2: LINE GROUP SHARE & WEBHOOK -->
           <div class="bg-slate-900/90 border border-green-800/60 rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
@@ -1208,7 +1332,6 @@
                 <span class="px-2 py-0.5 rounded bg-green-950 text-green-300 text-[10px] font-bold">LINE API</span>
               </div>
               <p class="text-xs text-slate-400">กดปุ่มแชร์เข้าแอป LINE ได้ทันทีโดยไม่ต้องตั้งค่า หรือใส่ Webhook / Messaging API เพื่อยิงเข้ากลุ่มอัตโนมัติ</p>
-
               <div>
                 <label for="line-webhook-url" class="block text-xs font-bold text-slate-300 mb-1">LINE Webhook / Apps Script Proxy URL</label>
                 <input type="url" id="line-webhook-url" oninput="syncCloudInputs('tab5')" placeholder="https://..." />
@@ -1224,7 +1347,6 @@
                 </div>
               </div>
             </div>
-
             <div class="space-y-2 pt-2">
               <button type="button" onclick="shareToLineAppInstant()" class="w-full py-2.5 px-4 rounded-xl bg-green-600 hover:bg-green-500 text-white text-xs font-extrabold">
                 📱 แชร์เข้าแอป LINE ทันที (ไม่ต้องใช้ Token)
@@ -1235,7 +1357,6 @@
             </div>
           </div>
 
-          <!-- CARD 3: TELEGRAM BOT API -->
           <div class="bg-slate-900/90 border border-sky-800/60 rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
             <div class="space-y-3">
               <div class="flex items-center justify-between">
@@ -1243,7 +1364,6 @@
                 <span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 text-[10px] font-bold">Direct API</span>
               </div>
               <p class="text-xs text-slate-400">ส่งรายงานสรุปผลการตรวจเช็กเข้ากลุ่มทีมช่างบน Telegram โดยตรงผ่าน BotFather Token และ Chat ID</p>
-
               <div>
                 <label for="tg-bot-token" class="block text-xs font-bold text-slate-300 mb-1">Telegram Bot Token</label>
                 <input type="password" id="tg-bot-token" autocomplete="new-password" oninput="syncCloudInputs('tab5')" placeholder="123456789:AAH..." />
@@ -1253,7 +1373,6 @@
                 <input type="text" id="tg-chat-id" oninput="syncCloudInputs('tab5')" placeholder="-1001234567890" />
               </div>
             </div>
-
             <div class="space-y-2 pt-2">
               <button type="button" onclick="sendToTelegramGroup(false)" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">
                 ✈️ ส่งรายงานเข้ากลุ่ม Telegram ทันที
@@ -1265,7 +1384,6 @@
           </div>
         </div>
 
-        <!-- COLLAPSIBLE GOOGLE APPS SCRIPT GUIDE -->
         <div id="apps-script-guide-box" class="hidden bg-slate-950 border border-emerald-700/60 rounded-3xl p-4 sm:p-5 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="text-xs sm:text-sm font-extrabold text-emerald-300">📜 โค้ด Google Apps Script (วางใน Extensions &gt; Apps Script แล้ว Deploy เป็น Web App)</h4>
@@ -1317,7 +1435,6 @@
 }</pre>
         </div>
 
-        <!-- WEATHER API & GITHUB SYNC -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-5 space-y-3">
             <h3 class="text-sm sm:text-base font-extrabold text-amber-300">🌤️ สภาพอากาศภายนอก (Open-Meteo API)</h3>
@@ -1356,7 +1473,6 @@
           </div>
         </div>
 
-        <!-- DIAGNOSTIC REPORT PREVIEW & COPY -->
         <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-sm sm:text-base font-extrabold text-white">📄 ใบสรุปรายงานผลการตรวจเช็ก (Diagnostic Report)</h3>
@@ -1376,9 +1492,6 @@
     </div>
   </main>
 
-  <!-- ======================================================================= -->
-  <!-- 6. COMPLETE JAVASCRIPT APPLICATION LOGIC                                -->
-  <!-- ======================================================================= -->
   <script>
     const appState = {
       activeTab: 'symptoms',
@@ -1386,6 +1499,8 @@
       navHistory: ['landing'],
       selectedSymptoms: [],
       indoorBlinks: 0,
+      indoor2Blinks: 0,
+      indoor3Blinks: 0,
       outdoorBlinks: 0,
       outdoorWeather: 'กรุงเทพมหานคร 32.5°C (ความชื้น 58%)',
       lastDiagnosisText: '',
@@ -1453,6 +1568,11 @@
     const GEMINI_MODEL_NAME = 'gemini-3.5-flash-lite';
     const BACKEND_PASS_STORAGE_KEY = 'purong_smartdiag_admin_hash_v4';
     const DEFAULT_BACKEND_PASSCODE = '1234';
+
+    let inspectionCameraStream = null;
+    let inspectionFacingMode = 'environment';
+    let inspectionCurrentPhotoUrl = '';
+    let inspectionCurrentPhotoLabel = '';
 
     function pureJsSha256(ascii) {
       function rightRotate(value, amount) {
@@ -1571,9 +1691,7 @@
     function updateSecurityHintUI() {
       const hintBox = document.getElementById('default-pin-hint-box');
       const statusPill = document.getElementById('security-status-pill');
-      if (hintBox) {
-        hintBox.classList.toggle('hidden', appState.hasCustomPass);
-      }
+      if (hintBox) hintBox.classList.toggle('hidden', appState.hasCustomPass);
       if (statusPill) {
         if (appState.hasCustomPass) {
           statusPill.className = 'px-3 py-1 rounded-full bg-emerald-950 border border-emerald-600 text-xs font-bold text-emerald-300';
@@ -1619,12 +1737,13 @@
           name: 'PUROnG SmartDiag — AI HVAC Diagnostic',
           short_name: 'PUROnG AI',
           start_url: './',
+          scope: './',
           display: 'standalone',
           background_color: '#0b1120',
           theme_color: '#0b1120',
           icons: [
-            { src: appState.logoPng192Url, sizes: '192x192', type: 'image/png' },
-            { src: appState.logoPng512Url, sizes: '512x512', type: 'image/png' }
+            { src: './icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: './icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
           ]
         };
         const manBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
@@ -1692,11 +1811,11 @@
       }
       const a = document.createElement('a');
       a.href = appState.logoPng512Url;
-      a.download = 'PUROnG-SmartDiag-Logo-512.png';
+      a.download = 'icon-512.png';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('🎨 ดาวน์โหลดไอคอนโลโก้ PUROnG-SmartDiag-Logo-512.png เรียบร้อย', 'success');
+      showToast('🎨 ดาวน์โหลดไอคอนโลโก้ icon-512.png เรียบร้อย', 'success');
     }
 
     function downloadStandaloneAppPackage() {
@@ -1705,12 +1824,12 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'PUROnG-SmartDiag.html';
+      a.download = 'index.html';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('💾 ดาวน์โหลดไฟล์แอป PUROnG-SmartDiag.html ลงเครื่องเรียบร้อย', 'success');
+      showToast('💾 ดาวน์โหลดไฟล์แอป index.html ลงเครื่องเรียบร้อย', 'success');
     }
 
     async function executeDirectPwaInstall() {
@@ -1805,13 +1924,12 @@
       renderNtcSensors();
       evaluateGauges();
       evaluateElectrical();
+      updatePhotoInspectionGuide();
       updateLiveReport();
       updateBackendMonitorDisplay();
     });
 
-    function syncLandingInputs() {
-      updateLiveReport();
-    }
+    function syncLandingInputs() { updateLiveReport(); }
 
     function syncBrandSelect(source) {
       const landBrand = document.getElementById('landing-brand');
@@ -1880,6 +1998,7 @@
     }
 
     function backToLanding() {
+      stopLiveInspectionCamera(true);
       const land = document.getElementById('landing-screen');
       const main = document.getElementById('main-app-workspace');
       if (main) main.classList.add('hidden');
@@ -1889,6 +2008,7 @@
     }
 
     function switchTab(tabName, recordHistory = true) {
+      if (tabName !== 'electrical') stopLiveInspectionCamera(true);
       appState.activeTab = tabName;
       appState.lastWorkspaceTab = tabName;
       if (recordHistory) appState.navHistory.push('workspace:' + tabName);
@@ -1914,6 +2034,7 @@
         appState.navHistory.pop();
         const prev = appState.navHistory[appState.navHistory.length - 1];
         if (prev === 'landing') {
+          stopLiveInspectionCamera(true);
           const land = document.getElementById('landing-screen');
           const main = document.getElementById('main-app-workspace');
           if (main) main.classList.add('hidden');
@@ -1944,6 +2065,7 @@
       evaluateGauges();
       evaluateAllSensors();
       evaluateElectrical();
+      updatePhotoInspectionGuide();
       updateLiveReport();
       showToast('🔄 รีเฟรชและคำนวณค่าทั้งหมดใหม่เรียบร้อย', 'success');
     }
@@ -2267,6 +2389,7 @@
 
     function executeMasterResetAll() {
       resetAllSymptoms();
+      clearInspectionPhoto();
       ['landing-tech-name', 'landing-customer-name', 'landing-site-location', 'static-low-psi', 'static-high-psi', 'cap-spec', 'cap-measured', 'ohm-cr', 'ohm-cs', 'ohm-sr', 'inv-volt-uv', 'inv-volt-vw', 'inv-volt-wu'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
@@ -2586,6 +2709,8 @@
     function resetAllSymptoms() {
       appState.selectedSymptoms = [];
       appState.indoorBlinks = 0;
+      appState.indoor2Blinks = 0;
+      appState.indoor3Blinks = 0;
       appState.outdoorBlinks = 0;
       document.querySelectorAll('.symptom-btn').forEach(b => b.classList.remove('active'));
       const chkAll = document.getElementById('chk-select-all-symptoms');
@@ -2606,6 +2731,8 @@
 
     function tapBlink(side) {
       if (side === 'indoor') appState.indoorBlinks++;
+      else if (side === 'indoor2') appState.indoor2Blinks++;
+      else if (side === 'indoor3') appState.indoor3Blinks++;
       else appState.outdoorBlinks++;
       updateBlinkDisplay();
       updateLiveReport();
@@ -2613,6 +2740,8 @@
 
     function resetBlinkCounters() {
       appState.indoorBlinks = 0;
+      appState.indoor2Blinks = 0;
+      appState.indoor3Blinks = 0;
       appState.outdoorBlinks = 0;
       updateBlinkDisplay();
       updateLiveReport();
@@ -2620,8 +2749,12 @@
 
     function updateBlinkDisplay() {
       const inEl = document.getElementById('indoor-blink-display');
+      const in2El = document.getElementById('indoor2-blink-display');
+      const in3El = document.getElementById('indoor3-blink-display');
       const outEl = document.getElementById('outdoor-blink-display');
       if (inEl) inEl.innerHTML = `${appState.indoorBlinks} <span class="text-xs text-slate-400">ครั้ง</span>`;
+      if (in2El) in2El.innerHTML = `${appState.indoor2Blinks} <span class="text-xs text-slate-400">ครั้ง</span>`;
+      if (in3El) in3El.innerHTML = `${appState.indoor3Blinks} <span class="text-xs text-slate-400">ครั้ง</span>`;
       if (outEl) outEl.innerHTML = `${appState.outdoorBlinks} <span class="text-xs text-slate-400">ครั้ง</span>`;
     }
 
@@ -2782,6 +2915,167 @@
       updateLiveReport();
     }
 
+    async function startLiveInspectionCamera() {
+      const wrap = document.getElementById('camera-stream-container');
+      const video = document.getElementById('camera-video-feed');
+      const btnStart = document.getElementById('btn-start-camera');
+      const btnSwitch = document.getElementById('btn-switch-camera');
+      const btnStop = document.getElementById('btn-stop-camera');
+      const statusLbl = document.getElementById('camera-status-label');
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('⚠️ อุปกรณ์นี้ไม่รองรับกล้องสดในหน้าเว็บ กรุณากด "เลือกรูปจากเครื่อง"', 'warning');
+        return;
+      }
+
+      stopLiveInspectionCamera(true);
+      try {
+        inspectionCameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: inspectionFacingMode } },
+          audio: false
+        });
+        if (video) {
+          video.srcObject = inspectionCameraStream;
+          await video.play();
+        }
+        if (wrap) wrap.classList.remove('hidden');
+        if (btnStart) btnStart.classList.add('hidden');
+        if (btnSwitch) btnSwitch.classList.remove('hidden');
+        if (btnStop) btnStop.classList.remove('hidden');
+        if (statusLbl) {
+          statusLbl.textContent = `● เปิดกล้องแล้ว (${inspectionFacingMode === 'environment' ? 'กล้องหลัง' : 'กล้องหน้า'}) — กด "ถ่ายรูปตรวจสอบ" เพื่อเก็บภาพ`;
+        }
+        showToast('🎥 เปิดกล้องถ่ายรูปตรวจสอบเรียบร้อย', 'success');
+      } catch (err) {
+        showToast('⚠️ ไม่สามารถเปิดกล้องได้: กรุณาอนุญาตสิทธิ์กล้อง หรือกด "เลือกรูปจากเครื่อง"', 'warning');
+      }
+    }
+
+    function stopLiveInspectionCamera(silent = false) {
+      if (inspectionCameraStream) {
+        inspectionCameraStream.getTracks().forEach(track => track.stop());
+        inspectionCameraStream = null;
+      }
+      const video = document.getElementById('camera-video-feed');
+      if (video) video.srcObject = null;
+      const wrap = document.getElementById('camera-stream-container');
+      const btnStart = document.getElementById('btn-start-camera');
+      const btnSwitch = document.getElementById('btn-switch-camera');
+      const btnStop = document.getElementById('btn-stop-camera');
+      if (wrap) wrap.classList.add('hidden');
+      if (btnStart) btnStart.classList.remove('hidden');
+      if (btnSwitch) btnSwitch.classList.add('hidden');
+      if (btnStop) btnStop.classList.add('hidden');
+      if (!silent) showToast('⏹️ ปิดกล้องเรียบร้อย', 'info');
+    }
+
+    async function switchInspectionCameraFacing() {
+      inspectionFacingMode = inspectionFacingMode === 'environment' ? 'user' : 'environment';
+      await startLiveInspectionCamera();
+    }
+
+    function captureInspectionPhoto() {
+      const video = document.getElementById('camera-video-feed');
+      if (!video || !video.videoWidth || !video.videoHeight) {
+        showToast('⚠️ ภาพจากกล้องยังไม่พร้อม ลองใหม่อีกครั้ง', 'warning');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      const stamp = new Date().toLocaleTimeString('th-TH');
+      displayInspectionPhoto(dataUrl, `ภาพถ่ายสด (${canvas.width}x${canvas.height}) • ${stamp}`);
+      stopLiveInspectionCamera(true);
+      showToast('📸 ถ่ายรูปตรวจสอบเรียบร้อยแล้ว', 'success');
+    }
+
+    function handleInspectionImageFile(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const res = e.target?.result || '';
+        if (res) {
+          displayInspectionPhoto(res, `${file.name} (${Math.round(file.size / 1024)} KB)`);
+          showToast('🖼️ โหลดรูปภาพสำหรับตรวจสอบเรียบร้อย', 'success');
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function displayInspectionPhoto(dataUrl, metaText) {
+      inspectionCurrentPhotoUrl = dataUrl;
+      inspectionCurrentPhotoLabel = metaText;
+      const wrap = document.getElementById('inspection-photo-result-wrap');
+      const img = document.getElementById('inspection-photo-preview');
+      const meta = document.getElementById('inspection-photo-meta');
+      if (img) img.src = dataUrl;
+      if (meta) meta.textContent = metaText;
+      if (wrap) wrap.classList.remove('hidden');
+      updatePhotoInspectionGuide();
+    }
+
+    function updatePhotoInspectionGuide() {
+      const checked = Array.from(document.querySelectorAll('.photo-check-item:checked')).map(el => el.value);
+      const box = document.getElementById('photo-inspection-notes-box');
+      if (!box) return;
+      if (!checked.length) {
+        box.textContent = '• ตรวจหาจุดไหม้/คราบเขม่าดำรอบ AC-L/N, ฟิวส์, บริดจ์ไดโอด หรือขา U-V-W\n• ดูคาปาซิเตอร์ว่าหัวบวม/นูน และเช็กจุดบัดกรีด้านหลังบอร์ด\n• ติ๊กหัวข้อที่พบจากภาพด้านบนเพื่อสรุปจุดตรวจวัดและแนวทางซ่อม';
+        return;
+      }
+      box.textContent = '📌 รายการที่เลือกตรวจจากภาพ:\n' + checked.map((c, idx) => `${idx + 1}. ${c}`).join('\n');
+    }
+
+    function attachInspectionPhotoNoteToReport() {
+      if (!inspectionCurrentPhotoUrl) {
+        showToast('⚠️ กรุณาถ่ายรูปหรือเลือกรูปภาพก่อนแนบรายงาน', 'warning');
+        return;
+      }
+      const checked = Array.from(document.querySelectorAll('.photo-check-item:checked')).map(el => '✓ ' + el.value);
+      const guideText = document.getElementById('photo-inspection-notes-box')?.textContent?.trim() || '';
+      const block = [
+        `📷 บันทึกการถ่ายรูปตรวจสอบ: ${inspectionCurrentPhotoLabel || 'แนบรูปหน้างาน'}`,
+        checked.length ? checked.join('\n') : guideText
+      ].join('\n');
+
+      appState.lastTechKnowledgeText = appState.lastTechKnowledgeText
+        ? appState.lastTechKnowledgeText + '\n\n' + block
+        : block;
+      updateLiveReport();
+      showToast('➕ แนบผลตรวจรูปภาพลงในใบรายงานเรียบร้อย', 'success');
+    }
+
+    function downloadCapturedInspectionPhoto() {
+      if (!inspectionCurrentPhotoUrl) {
+        showToast('⚠️ ยังไม่มีรูปภาพให้ดาวน์โหลด', 'warning');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = inspectionCurrentPhotoUrl;
+      a.download = `PUROnG-Inspect-${Date.now()}.jpg`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('💾 บันทึกรูปภาพตรวจสอบลงเครื่องเรียบร้อย', 'success');
+    }
+
+    function clearInspectionPhoto() {
+      inspectionCurrentPhotoUrl = '';
+      inspectionCurrentPhotoLabel = '';
+      const wrap = document.getElementById('inspection-photo-result-wrap');
+      const img = document.getElementById('inspection-photo-preview');
+      const picker = document.getElementById('camera-file-picker');
+      if (img) img.src = '';
+      if (picker) picker.value = '';
+      if (wrap) wrap.classList.add('hidden');
+      document.querySelectorAll('.photo-check-item').forEach(c => { c.checked = false; });
+      updatePhotoInspectionGuide();
+      showToast('🗑️ ลบรูปภาพตรวจสอบเรียบร้อย', 'info');
+    }
+
     async function runSmartDiagnosis() {
       const brand = document.getElementById('spec-brand')?.value || 'ไม่ระบุยี่ห้อ';
       const sysType = document.getElementById('spec-system')?.value || 'Inverter';
@@ -2794,7 +3088,7 @@
       const lines = [
         `📋 สรุปวิเคราะห์เบื้องต้น (${brand} | ${sysType} | น้ำยา ${ref})`,
         `• อาการที่พบ (${appState.selectedSymptoms.length} รายการ): ${appState.selectedSymptoms.length ? appState.selectedSymptoms.join(', ') : 'ไม่ได้เลือกอาการ'}`,
-        `• โค้ด / ไฟกระพริบ: Code=${code} | ไฟคอยล์เย็น=${appState.indoorBlinks} ครั้ง | ไฟคอยล์ร้อน=${appState.outdoorBlinks} ครั้ง`,
+        `• โค้ด / ไฟกระพริบ: Code=${code} | ไฟเย็นดวง1(Operation)=${appState.indoorBlinks} | ดวง2(Timer)=${appState.indoor2Blinks} | ดวง3(Defrost)=${appState.indoor3Blinks} | ไฟร้อน=${appState.outdoorBlinks} ครั้ง`,
         `• ผลประเมินเกจน้ำยา: ${gaugeMsg}`,
         `• ผลประเมินระบบไฟฟ้า: ${elecMsg}`,
         notes !== '-' ? `• บันทึกหน้างาน: ${notes}` : ''
@@ -2804,7 +3098,7 @@
         lines.push('👉 แนวทางแก้ไขหลัก: ตรวจหารอยรั่วตามแฟร์นัท คอยล์เย็น/คอยล์ร้อน แวคคั่มและเติมน้ำยาตามน้ำหนักสเปก');
       } else if (appState.selectedSymptoms.some(s => s.includes('น้ำหยด'))) {
         lines.push('👉 แนวทางแก้ไขหลัก: ล้างทำความสะอาดถาดน้ำทิ้ง ท่อน้ำทิ้งอุดตัน และเช็กฉนวนหุ้มท่อน้ำยา');
-      } else if (code !== '-' || appState.indoorBlinks > 0 || appState.outdoorBlinks > 0) {
+      } else if (code !== '-' || appState.indoorBlinks > 0 || appState.indoor2Blinks > 0 || appState.indoor3Blinks > 0 || appState.outdoorBlinks > 0) {
         lines.push('👉 แนวทางแก้ไขหลัก: ตรวจสอบสายสื่อสาร N-S, เซนเซอร์ NTC 5 จุด และแรงดันไฟ DC Bus / โมดูล IPM');
       } else {
         lines.push('👉 แนวทางแก้ไขหลัก: ตรวจล้างแผงคอยล์ เช็กกระแสแอมป์เทียบเนมเพลท และทดสอบการทำงานต่อเนื่อง 15 นาที');
@@ -2899,6 +3193,7 @@
       const vLn = document.getElementById('volt-ln')?.value || '-';
       const aMeas = document.getElementById('amp-measured')?.value || '-';
       const aRated = document.getElementById('amp-rated')?.value || '-';
+      const blinkSummary = `ไฟเย็นดวง1(Operation): ${appState.indoorBlinks} | ดวง2(Timer): ${appState.indoor2Blinks} | ดวง3(Defrost): ${appState.indoor3Blinks} | ไฟร้อน: ${appState.outdoorBlinks} ครั้ง`;
       const diag = appState.lastDiagnosisText || 'ยังไม่ได้กดวิเคราะห์อาการ';
 
       const report = [
@@ -2910,6 +3205,7 @@
         `🌤️ อากาศภายนอก: ${appState.outdoorWeather}`,
         `--------------------------------------------------`,
         `🩺 อาการที่พบ: ${appState.selectedSymptoms.length ? appState.selectedSymptoms.join(', ') : 'ปกติ / ไม่ได้ระบุ'}`,
+        `💡 ไฟกระพริบ: ${blinkSummary}`,
         `🌡️ เกจน้ำยา: Low ${lowPsi} PSI | High ${highPsi} PSI | Delta-T: ${deltaT}`,
         `⚡ ระบบไฟฟ้า: ไฟเมน ${vLn}V | กระแส ${aMeas}A (เนมเพลท ${aRated}A)`,
         `--------------------------------------------------`,
@@ -2943,6 +3239,38 @@
       document.body.removeChild(textarea);
     }
 
+    function toggleFrontStepsBody() {
+      const body = document.getElementById('front-inspection-steps-body');
+      if (body) body.classList.toggle('hidden');
+    }
+
+    function getFrontStepsSummaryText() {
+      const checked = Array.from(document.querySelectorAll('.front-step-chk:checked')).map(c => '✓ ' + c.value);
+      if (checked.length) {
+        return '🛠️ ขั้นตอนตรวจเช็กที่ดำเนินการแล้ว:\n' + checked.join('\n');
+      }
+      return [
+        '🛠️ ขั้นตอนตรวจเช็กบอร์ดร้อน/เย็น • วัดมอเตอร์ • วัด IPM • สายสัญญาณ:',
+        '1. แผงบอร์ดร้อน/เย็น: เช็กฟิวส์ บริดจ์ไดโอด คาปาซิเตอร์ จุดบัดกรี และไฟเลี้ยง 12V/15V/5V DC',
+        '2. มอเตอร์พัดลม: เช็กการหมุน วัดขดลวด/ฉนวน (AC) หรือไฟ VM/VCC/Vsp/FG (DC)',
+        '3. โมดูล IPM & คอมเพรสเซอร์: คายประจุ DC Bus (<10V) แล้ววัดไดโอด 6 จุดเทียบ U-V-W และขดลวดคอมฯ',
+        '4. สายสัญญาณ COMM / วาล์ว 4 ทาง / NTC: ตรวจสายสื่อสาร คอยล์วาล์ว และค่า NTC ตามสเปก'
+      ].join('\n');
+    }
+
+    function copyFrontStepsText() {
+      copyTextValue(getFrontStepsSummaryText(), '📋 คัดลอกขั้นตอนตรวจเช็กเรียบร้อยแล้ว');
+    }
+
+    function attachFrontStepsToReport() {
+      const txt = getFrontStepsSummaryText();
+      appState.lastTechKnowledgeText = appState.lastTechKnowledgeText
+        ? appState.lastTechKnowledgeText + '\n\n' + txt
+        : txt;
+      updateLiveReport();
+      showToast('➕ แนบขั้นตอนตรวจเช็กและรายการที่ติ๊กไว้ลงใบรายงานเรียบร้อย', 'success');
+    }
+
     function downloadErrorCodeTemplate() {
       const templateData = {
         system: 'PUROnG SmartDiag',
@@ -2966,7 +3294,6 @@
     }
   </script>
 
-  <!-- ลงทะเบียน Service Worker สำหรับ GitHub Pages -->
   <script>
     if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
       window.addEventListener('load', () => {
