@@ -1,0 +1,25 @@
+{
+  "name": "PUROnG SmartDiag - ระบบวิเคราะห์อาการเสียแอร์",
+  "short_name": "PUROnG Diag",
+  "description": "ระบบผู้ช่วยวิเคราะห์อาการเสียเครื่องปรับอากาศ ตรวจเช็กเกจน้ำยา เซนเซอร์ NTC ระบบไฟ Inverter และสร้างใบรายงานผลสำหรับช่างแอร์มืออาชีพ",
+  "start_url": "/PUROnG-SmartDiag/index.html",
+  "scope": "/PUROnG-SmartDiag/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090d16",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
