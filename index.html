@@ -1445,7 +1445,7 @@
     };
 
     const GEMINI_MODEL_NAME = 'gemini-3.5-flash-lite';
-    const BACKEND_PASS_STORAGE_KEY = 'purong_smartdiag_admin_hash_v3';
+    const BACKEND_PASS_STORAGE_KEY = 'purong_smartdiag_admin_hash_v4';
     const DEFAULT_BACKEND_PASSCODE = '1234';
 
     // =========================================================================
@@ -1531,6 +1531,8 @@
       try {
         localStorage.removeItem('purong_hvac_backend_sha256_v1');
         localStorage.removeItem('purong_hvac_backend_sha256_v2');
+        localStorage.removeItem('purong_smartdiag_admin_hash_v2');
+        localStorage.removeItem('purong_smartdiag_admin_hash_v3');
       } catch (e) {}
 
       let storedHash = '';
@@ -1550,6 +1552,8 @@
         localStorage.removeItem(BACKEND_PASS_STORAGE_KEY);
         localStorage.removeItem('purong_hvac_backend_sha256_v1');
         localStorage.removeItem('purong_hvac_backend_sha256_v2');
+        localStorage.removeItem('purong_smartdiag_admin_hash_v2');
+        localStorage.removeItem('purong_smartdiag_admin_hash_v3');
       } catch (e) {}
       appState.backendPassHash = computeSha256Hex(DEFAULT_BACKEND_PASSCODE);
       appState.hasCustomPass = false;
@@ -1706,7 +1710,6 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showToast('💾 ดาวน์โหลดไฟล์แอป PUROnG-SmartDiag.html ลงเครื่องเรียบร้อย', 'success');
     }
 
     async function executeDirectPwaInstall() {
@@ -1741,38 +1744,7 @@
           appState.deferredInstallPrompt = null;
         }
       }
-      openInstallAppModal();
-    }
 
-    function downloadStandaloneAppPackage() {
-      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'PUROnG-SmartDiag.html';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    async function triggerPwaInstall() {
-      if (appState.deferredInstallPrompt) {
-        try {
-          appState.deferredInstallPrompt.prompt();
-          const choice = await appState.deferredInstallPrompt.userChoice;
-          appState.deferredInstallPrompt = null;
-          if (choice && choice.outcome === 'accepted') {
-            showToast('✅ ติดตั้งแอป PUROnG SmartDiag ลงหน้าจอเรียบร้อย', 'success');
-            return;
-          }
-        } catch (err) {
-          appState.deferredInstallPrompt = null;
-        }
-      }
-
-      // Direct immediate install/download flow when native prompt is unavailable (e.g. iOS Safari / iframe / desktop)
       downloadStandaloneAppPackage();
       openInstallAppModal();
       showToast('📲 เริ่มดาวน์โหลดตัวติดตั้ง PUROnG-SmartDiag.html ลงเครื่องทันที', 'success');
@@ -1997,7 +1969,6 @@
         updateBackendMonitorDisplay();
         return;
       }
-      // Show Security PIN Gate first
       const lockModal = document.getElementById('backend-lock-modal');
       const lockInput = document.getElementById('backend-lock-input');
       const errEl = document.getElementById('backend-lock-error');
@@ -2076,7 +2047,6 @@
     function closeBackendSettings() {
       const modal = document.getElementById('backend-settings-modal');
       if (modal) modal.classList.add('hidden');
-      // Auto-lock on close for security
       appState.isBackendUnlocked = false;
       cancelMasterReset();
     }
@@ -2249,7 +2219,6 @@
           appState.lastTechKnowledgeText = text;
           if (resBox) resBox.textContent = text.substring(0, 3500);
         } else {
-          // Gemini AI Technical Manual (gemini-3.5-flash-lite)
           if (lblBox) lblBox.textContent = `ผลลัพธ์จาก: Gemini Technical AI Engine (${GEMINI_MODEL_NAME})`;
           if (appState.geminiApiKey) {
             const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
@@ -2866,7 +2835,6 @@
       const box = document.getElementById('diagnosis-result-box');
       if (box) box.textContent = resultText;
 
-      // If personal Gemini API Key is configured, enrich with gemini-3.5-flash-lite analysis
       if (appState.geminiApiKey) {
         if (box) box.textContent = resultText + `\n\n⏳ กำลังขอคำแนะนำเชิงลึกเพิ่มเติมจาก Gemini AI (${GEMINI_MODEL_NAME})...`;
         try {
