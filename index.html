@@ -417,6 +417,250 @@
   </div>
 
   <!-- ======================================================================= -->
+  <!-- 4. BACKEND CONTROL PANEL MODAL (หน้าต่างตั้งค่าระบบหลังบ้านครบวงจร)    -->
+  <!-- ======================================================================= -->
+  <div id="backend-settings-modal" class="hidden modal-backdrop z-[65]">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-5">
+      <!-- Modal Header -->
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <img id="modal-logo-preview" alt="Logo" class="w-10 h-10 rounded-xl border border-sky-500/50 bg-slate-950 p-0.5" />
+          <div>
+            <h2 class="text-base sm:text-xl font-extrabold text-white">⚙️ ตั้งค่าระบบหลังบ้าน (Backend Control Panel)</h2>
+            <p class="text-xs text-slate-400">จัดการการเชื่อมต่อ Cloud API ความปลอดภัยรหัสผ่าน ดึงข้อมูล AI และรีเซ็ตระบบ</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="lockBackendNow()" class="px-3 py-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-600/70 text-xs font-bold text-amber-200">
+            🔒 ล็อกหน้าจอ
+          </button>
+          <button type="button" onclick="closeBackendSettings()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs font-bold text-slate-200">
+            ✕ ปิดหน้าต่าง
+          </button>
+        </div>
+      </div>
+
+      <!-- Sub-Navigation Tabs -->
+      <div class="flex flex-wrap gap-1.5 border-b border-slate-800 pb-3">
+        <button type="button" onclick="switchBackendSubTab('connections')" id="backend-tab-btn-connections" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow">
+          📡 ข้อมูลการเชื่อมต่อระบบ
+        </button>
+        <button type="button" onclick="switchBackendSubTab('security')" id="backend-tab-btn-security" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-amber-300 border border-slate-800">
+          🔐 ความปลอดภัย &amp; รหัสผ่าน
+        </button>
+        <button type="button" onclick="switchBackendSubTab('techai')" id="backend-tab-btn-techai" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-300 border border-slate-800">
+          🤖 ดึงข้อมูล AI API ทางเทคนิค
+        </button>
+        <button type="button" onclick="switchBackendSubTab('install')" id="backend-tab-btn-install" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-emerald-300 border border-slate-800">
+          📲 ติดตั้งแอปลงมือถือ
+        </button>
+        <button type="button" onclick="switchBackendSubTab('reset')" id="backend-tab-btn-reset" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-rose-300 border border-slate-800">
+          🧹 รีเซ็ตข้อมูลทั้งหมด
+        </button>
+      </div>
+
+      <!-- SUB-PANEL 1: CONNECTIONS -->
+      <div id="backend-panel-connections" class="backend-subpanel space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-extrabold text-sky-300">📡 สถานะการเชื่อมต่อระบบและ Cloud API</h3>
+          <button type="button" onclick="checkAllBackendConnections()" class="px-3.5 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-xs font-extrabold text-white">
+            🔄 ทดสอบการเชื่อมต่อทั้งหมด
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-white">🐙 GitHub Repository &amp; Pages</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 text-[11px] font-bold">● ออนไลน์</span>
+            </div>
+            <p class="text-slate-400 break-all">https://purongair-app.github.io/PUROnG-SmartDiag/</p>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-white">🌤️ Open-Meteo Weather API</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 text-[11px] font-bold">● เชื่อมต่อแล้ว</span>
+            </div>
+            <p id="conn-weather-summary" class="text-slate-400">ค่าปัจจุบัน: กรุงเทพมหานคร 32.5°C (ความชื้น 58%)</p>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-white">📊 Google Sheets Auto-Save</span>
+              <span id="conn-badge-gsheet" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[11px] font-bold">● ยังไม่ตั้งค่า</span>
+            </div>
+            <p class="text-slate-400">บันทึกประวัติงานซ่อมอัตโนมัติผ่าน Apps Script Web App</p>
+          </div>
+
+          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-white">💬 LINE &amp; ✈️ Telegram Messaging</span>
+              <span class="px-2 py-0.5 rounded-full bg-sky-950 text-sky-300 text-[11px] font-bold">● พร้อมใช้งาน</span>
+            </div>
+            <p id="conn-msg-detail" class="text-slate-400">LINE Share พร้อม • Telegram รอตั้งค่า</p>
+          </div>
+        </div>
+
+        <!-- Gemini API Key Setup -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="backend-gemini-key" class="text-xs sm:text-sm font-extrabold text-amber-300">🧠 Google Gemini Technical AI API Key (ไม่บังคับ)</label>
+            <span id="gemini-key-badge" class="text-xs font-bold text-emerald-400">● พร้อมใช้งาน</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input type="password" id="backend-gemini-key" autocomplete="new-password" placeholder="วาง Gemini API Key (AIzaSy...) เพื่อวิเคราะห์เชิงลึก" />
+            <button type="button" onclick="saveBackendGeminiKey()" class="shrink-0 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">
+              💾 บันทึก Key
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Cloud Webhook Sync in Backend -->
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <h4 class="text-xs sm:text-sm font-extrabold text-emerald-300">☁️ ตั้งค่าด่วน: Google Sheets / LINE / Telegram</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Google Apps Script Web App URL</label>
+              <input type="url" id="backend-gsheet-url" oninput="syncCloudInputs('backend')" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">LINE Webhook / Apps Script URL</label>
+              <input type="url" id="backend-line-webhook" oninput="syncCloudInputs('backend')" placeholder="https://..." />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Telegram Bot Token</label>
+              <input type="password" id="backend-tg-token" autocomplete="new-password" oninput="syncCloudInputs('backend')" placeholder="123456789:AAH..." />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-300 mb-1">Telegram Chat ID</label>
+              <input type="text" id="backend-tg-chatid" oninput="syncCloudInputs('backend')" placeholder="-1001234567890" />
+            </div>
+          </div>
+          <button type="button" onclick="saveCloudIntegrationsConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+            💾 บันทึกการตั้งค่าคลาวด์ทั้งหมด
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 2: SECURITY & PASSWORD -->
+      <div id="backend-panel-security" class="hidden backend-subpanel space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-extrabold text-amber-300">🔐 ตั้งค่ารหัสผ่านเข้าสู่ระบบหลังบ้าน (SHA-256 Encryption)</h3>
+          <span id="security-status-pill" class="px-3 py-1 rounded-full bg-amber-950 border border-amber-600 text-xs font-bold text-amber-200">ใช้รหัสเริ่มต้น (1234)</span>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
+          <div>
+            <label for="sec-old-pass" class="block text-xs font-bold text-slate-300 mb-1">รหัสผ่านเดิม (หากยังไม่เคยเปลี่ยน ให้กรอก 1234)</label>
+            <input type="password" id="sec-old-pass" autocomplete="new-password" placeholder="กรอกรหัสผ่านเดิม..." />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="sec-new-pass" class="block text-xs font-bold text-slate-300 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
+              <input type="password" id="sec-new-pass" autocomplete="new-password" placeholder="ตั้งรหัสผ่านใหม่..." />
+            </div>
+            <div>
+              <label for="sec-confirm-pass" class="block text-xs font-bold text-slate-300 mb-1">ยืนยันรหัสผ่านใหม่อีกครั้ง</label>
+              <input type="password" id="sec-confirm-pass" autocomplete="new-password" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง..." />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <button type="button" onclick="changeBackendPasscode()" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-extrabold">
+              🔐 บันทึกรหัสผ่านใหม่
+            </button>
+            <button type="button" onclick="resetBackendPassToDefault()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+              🔄 คืนค่ารหัสเริ่มต้น (1234)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 3: TECHNICAL AI & MULTI-SOURCE FETCHER -->
+      <div id="backend-panel-techai" class="hidden backend-subpanel space-y-4">
+        <h3 class="text-sm sm:text-base font-extrabold text-sky-300">🤖 ดึงข้อมูล AI API &amp; ฐานข้อมูลทางเทคนิคจากแหล่งต่างๆ</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="tech-source-select" class="block text-xs font-bold text-slate-300 mb-1">แหล่งข้อมูลเทคนิค</label>
+            <select id="tech-source-select">
+              <option value="ai_manual">1. คู่มือซ่อม &amp; Error Code (Gemini AI)</option>
+              <option value="pt_chart">2. ตารางน้ำยา PT Chart &amp; SH/SC</option>
+              <option value="inverter_circuit">3. วงจร Inverter / IPM / NTC</option>
+              <option value="github_json">4. ฐานข้อมูล GitHub Raw JSON</option>
+              <option value="custom_api">5. Custom REST API ภายนอก</option>
+            </select>
+          </div>
+          <div class="sm:col-span-2">
+            <label for="tech-query-input" class="block text-xs font-bold text-slate-300 mb-1">คำค้นหาทางเทคนิค / รุ่นแอร์ / รหัสโค้ด</label>
+            <div class="flex gap-2">
+              <input type="text" id="tech-query-input" placeholder="เช่น Daikin U4 วิธีวัดไฟสื่อสาร, ค่า NTC 25C..." />
+              <button type="button" id="btn-fetch-tech-ai" onclick="fetchTechnicalKnowledge()" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">
+                🔍 ดึงข้อมูล
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="setTechQuickQuery('pt_chart', 'ตารางแรงดันน้ำยา R32 R410A R22')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 font-bold">📊 ตาราง PT Chart</button>
+          <button type="button" onclick="setTechQuickQuery('inverter_circuit', 'วิธีเช็กบอร์ด Inverter และโมดูล IPM')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-purple-300 font-bold">🎛️ วิธีวัด IPM Inverter</button>
+          <button type="button" onclick="setTechQuickQuery('github_json', 'ซิงก์ข้อมูลจาก GitHub')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 font-bold">🐙 ดึงจาก GitHub JSON</button>
+        </div>
+
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="tech-ai-source-label" class="text-xs font-bold text-slate-400">ผลลัพธ์ข้อมูลทางเทคนิค:</span>
+            <div class="flex gap-2">
+              <button type="button" onclick="copyTechAiResult()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">📋 คัดลอก</button>
+              <button type="button" onclick="appendTechResultToReport()" class="px-3 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white">➕ แนบลงใบรายงาน</button>
+            </div>
+          </div>
+          <pre id="tech-ai-result-body" class="text-xs sm:text-sm font-sans text-slate-200 whitespace-pre-wrap leading-relaxed min-h-[100px]">เลือกแหล่งข้อมูลและกดปุ่ม "🔍 ดึงข้อมูล" เพื่อแสดงรายละเอียดทางเทคนิค</pre>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 4: PWA INSTALL -->
+      <div id="backend-panel-install" class="hidden backend-subpanel space-y-4">
+        <div class="bg-slate-950 border border-emerald-700/50 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="pwa-device-badge" class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-500/60 text-xs font-extrabold text-emerald-300">📲 พร้อมติดตั้งลงหน้าจอ</span>
+            <button type="button" onclick="copyAppLiveUrl()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300">
+              🔗 คัดลอกลิงก์แอป
+            </button>
+          </div>
+          <p id="pwa-device-instruction" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+            ติดตั้งเป็นแอปพลิเคชันแบบเต็มหน้าจอ (Standalone PWA) พร้อมโลโก้ประจำระบบ ใช้งานหน้างานได้รวดเร็ว
+          </p>
+          <button type="button" onclick="executeDirectPwaInstall()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg">
+            📲 ติดตั้งลงหน้าจอทันที
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-PANEL 5: MASTER RESET -->
+      <div id="backend-panel-reset" class="hidden backend-subpanel space-y-4">
+        <div class="bg-rose-950/30 border border-rose-700/60 rounded-2xl p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm sm:text-base font-extrabold text-rose-300">🧹 รีเซ็ตข้อมูลค่าทั้งหมด (Master Reset All Data)</h3>
+          <p class="text-xs sm:text-sm text-slate-300">ล้างข้อมูลลูกค้า อาการเสียที่เลือก รหัสโค้ด ตัวนับไฟกระพริบ ค่าเกจน้ำยา ค่าเซนเซอร์ NTC และค่าไฟฟ้าทั้งหมดกลับสู่ค่าเริ่มต้น (รหัสผ่านหลังบ้านและการตั้งค่า API จะยังคงอยู่)</p>
+          <div id="reset-step-1">
+            <button type="button" onclick="armMasterReset()" class="px-5 py-3 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs sm:text-sm font-extrabold">
+              ⚠️ เริ่มขั้นตอนรีเซ็ตข้อมูลทั้งหมด
+            </button>
+          </div>
+          <div id="reset-step-2" class="hidden flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" onclick="executeMasterResetAll()" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-lg">
+              ✅ ยืนยันล้างข้อมูลทั้งหมดเดี๋ยวนี้
+            </button>
+            <button type="button" onclick="cancelMasterReset()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+              ยกเลิก
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
   <!-- 5. MAIN APPLICATION WORKSPACE (ระบบวิเคราะห์หลัก 5 แท็บ)                -->
   <!-- ======================================================================= -->
   <main id="main-app-workspace" class="hidden min-h-screen flex flex-col bg-[#0b1120]">
@@ -928,118 +1172,104 @@
               <div>
                 <label for="gsheet-webapp-url" class="block text-xs font-bold text-slate-300 mb-1">Google Apps Script Web App URL</label>
                 <input type="url" id="gsheet-webapp-url" oninput="syncCloudInputs('tab5')" placeholder="https://script.google.com/macros/s/.../exec" />
-    const BACKEND_PASS_STORAGE_KEY = 'purong_hvac_backend_sha256_v2';
-    const DEFAULT_BACKEND_PASSCODE = '1234';
+              </div>
 
-    // =========================================================================
-    // PURE JAVASCRIPT SHA-256 CRYPTOGRAPHIC HASHING (FIPS 180-4 STANDARD)
-    // =========================================================================
-    function pureJsSha256(ascii) {
-      function rightRotate(value, amount) {
-        return (value >>> amount) | (value << (32 - amount));
-      }
-      const mathPow = Math.pow;
-      const maxWord = mathPow(2, 32);
-      let result = '';
-      const words = [];
-      const asciiBitLength = ascii.length * 8;
-      const hash = [
-        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
-      ];
-      const k = [
-        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
-      ];
+              <label class="inline-flex items-center gap-2 text-xs font-bold text-emerald-200 cursor-pointer">
+                <input type="checkbox" id="gsheet-autosync-chk" onchange="saveCloudIntegrationsConfig()" class="w-4 h-4 accent-emerald-500" />
+                <span>บันทึกเข้า Google Sheets อัตโนมัติเมื่อกดวิเคราะห์อาการ</span>
+              </label>
+            </div>
 
-      ascii += '\x80';
-      while ((ascii.length % 64) - 56) ascii += '\x00';
-      for (let i = 0; i < ascii.length; i++) {
-        const j = ascii.charCodeAt(i);
-        words[i >> 2] |= j << (((3 - i) % 4) * 8);
-      }
-      words[words.length] = (asciiBitLength / maxWord) | 0;
-      words[words.length] = asciiBitLength;
+            <div class="space-y-2 pt-2">
+              <button type="button" onclick="sendToGoogleSheets(false)" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+                📤 บันทึกลง Google Sheets ทันที
+              </button>
+              <button type="button" onclick="toggleAppsScriptGuide()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                📋 ดู &amp; คัดลอกโค้ด Google Apps Script (Code.gs)
+              </button>
+            </div>
+          </div>
 
-      for (let j = 0; j < words.length; ) {
-        const w = words.slice(j, (j += 16));
-        const oldHash = hash.slice(0);
-        for (let i = 0; i < 64; i++) {
-          const w15 = w[i - 15], w2 = w[i - 2];
-          const a = hash[0], e = hash[4];
-          const temp1 = hash[7] +
-            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
-            ((e & hash[5]) ^ (~e & hash[6])) +
-            k[i] +
-            (w[i] = i < 16 ? w[i] : (
-              w[i - 16] +
-              (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
-              w[i - 7] +
-              (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
-            ) | 0);
-          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
-            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-          hash.unshift((temp1 + temp2) | 0);
-          hash[4] = (hash[4] + temp1) | 0;
-          hash.pop();
-        }
-        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-      }
-      for (let i = 0; i < 8; i++) {
-        for (let j = 3; j + 1; j--) {
-          const b = (hash[i] >> (j * 8)) & 255;
-          result += (b < 16 ? '0' : '') + b.toString(16);
-        }
-      }
-      return result;
+          <!-- CARD 2: LINE GROUP SHARE & WEBHOOK -->
+          <div class="bg-slate-900/90 border border-green-800/60 rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-extrabold text-green-300">💬 2. LINE Group (แชร์ &amp; Webhook)</h3>
+                <span class="px-2 py-0.5 rounded bg-green-950 text-green-300 text-[10px] font-bold">LINE API</span>
+              </div>
+              <p class="text-xs text-slate-400">กดปุ่มแชร์เข้าแอป LINE ได้ทันทีโดยไม่ต้องตั้งค่า หรือใส่ Webhook / Messaging API เพื่อยิงเข้ากลุ่มอัตโนมัติ</p>
+
+              <div>
+                <label for="line-webhook-url" class="block text-xs font-bold text-slate-300 mb-1">LINE Webhook / Apps Script Proxy URL</label>
+                <input type="url" id="line-webhook-url" oninput="syncCloudInputs('tab5')" placeholder="https://..." />
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label for="line-channel-token" class="block text-[11px] font-bold text-slate-400 mb-1">Channel Access Token</label>
+                  <input type="password" id="line-channel-token" autocomplete="new-password" oninput="saveCloudIntegrationsConfig()" placeholder="Bearer Token" class="text-xs py-1.5" />
+                </div>
+                <div>
+                  <label for="line-group-id" class="block text-[11px] font-bold text-slate-400 mb-1">LINE Group ID</label>
+                  <input type="text" id="line-group-id" oninput="saveCloudIntegrationsConfig()" placeholder="Cxxxxxxxx..." class="text-xs py-1.5" />
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <button type="button" onclick="shareToLineAppInstant()" class="w-full py-2.5 px-4 rounded-xl bg-green-600 hover:bg-green-500 text-white text-xs font-extrabold">
+                📱 แชร์เข้าแอป LINE ทันที (ไม่ต้องใช้ Token)
+              </button>
+              <button type="button" onclick="sendToLineWebhook(false)" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-green-300 text-xs font-bold">
+                🤖 ส่งผ่าน LINE Webhook / Messaging API
+              </button>
+            </div>
+          </div>
+
+          <!-- CARD 3: TELEGRAM BOT API -->
+          <div class="bg-slate-900/90 border border-sky-800/60 rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm sm:text-base font-extrabold text-sky-300">✈️ 3. Telegram Group (Bot API)</h3>
+                <span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 text-[10px] font-bold">Direct API</span>
+              </div>
+              <p class="text-xs text-slate-400">ส่งรายงานสรุปผลการตรวจเช็กเข้ากลุ่มทีมช่างบน Telegram โดยตรงผ่าน BotFather Token และ Chat ID</p>
+
+              <div>
+                <label for="tg-bot-token" class="block text-xs font-bold text-slate-300 mb-1">Telegram Bot Token</label>
+                <input type="password" id="tg-bot-token" autocomplete="new-password" oninput="syncCloudInputs('tab5')" placeholder="123456789:AAH..." />
+              </div>
+              <div>
+                <label for="tg-chat-id" class="block text-xs font-bold text-slate-300 mb-1">Telegram Group Chat ID</label>
+                <input type="text" id="tg-chat-id" oninput="syncCloudInputs('tab5')" placeholder="-1001234567890" />
+              </div>
+            </div>
+
+            <div class="space-y-2 pt-2">
+              <button type="button" onclick="sendToTelegramGroup(false)" class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-extrabold">
+                ✈️ ส่งรายงานเข้ากลุ่ม Telegram ทันที
+              </button>
+              <button type="button" onclick="saveCloudIntegrationsConfig()" class="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                💾 บันทึก Token &amp; Chat ID
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- COLLAPSIBLE GOOGLE APPS SCRIPT GUIDE -->
+        <div id="apps-script-guide-box" class="hidden bg-slate-950 border border-emerald-700/60 rounded-3xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs sm:text-sm font-extrabold text-emerald-300">📜 โค้ด Google Apps Script (วางใน Extensions &gt; Apps Script แล้ว Deploy เป็น Web App)</h4>
+            <button type="button" onclick="copyAppsScriptCode()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+              📋 คัดลอกโค้ด Code.gs
+            </button>
+          </div>
+          <pre id="apps-script-code-content" class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-xs text-emerald-200 overflow-x-auto leading-relaxed">function doPost(e) {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow(['วันที่/เวลา', 'รหัสงาน', 'ช่างผู้ตรวจ', 'ลูกค้า', 'สถานที่', 'ยี่ห้อแอร์', 'ระบบ', 'น้ำยา', 'BTU', 'อาการที่พบ', 'เกจวัด PSI', 'เซนเซอร์ NTC', 'ระบบไฟฟ้า', 'ผลวิเคราะห์', 'รายงานฉบับเต็ม']);
     }
-
-    function utf8ToBinaryString(str) {
-      return unescape(encodeURIComponent(str));
-    }
-
-    function computeSha256Hex(plainText) {
-      const normalized = String(plainText || '').trim();
-      const salted = 'PUROnG_SALT::' + normalized;
-      return pureJsSha256(utf8ToBinaryString(salted));
-    }
-
-    function initBackendSecurity() {
-      // Remove legacy broken hash key if present
-      try { localStorage.removeItem('purong_hvac_backend_sha256_v1'); } catch (e) {}
-
-      let storedHash = '';
-      try { storedHash = localStorage.getItem(BACKEND_PASS_STORAGE_KEY) || ''; } catch (e) {}
-      if (storedHash && /^[a-f0-9]{64}$/i.test(storedHash)) {
-        appState.backendPassHash = storedHash.toLowerCase();
-        appState.hasCustomPass = true;
-      } else {
-        appState.backendPassHash = computeSha256Hex(DEFAULT_BACKEND_PASSCODE);
-        appState.hasCustomPass = false;
-      }
-      updateSecurityHintUI();
-    }
-
-    function resetBackendPassToDefault() {
-      try {
-        localStorage.removeItem(BACKEND_PASS_STORAGE_KEY);
-        localStorage.removeItem('purong_hvac_backend_sha256_v1');
-      } catch (e) {}
-      appState.backendPassHash = computeSha256Hex(DEFAULT_BACKEND_PASSCODE);
-      appState.hasCustomPass = false;
-      const inp = document.getElementById('backend-lock-input');
-      const errEl = document.getElementById('backend-lock-error');
-      if (inp) inp.value = DEFAULT_BACKEND_PASSCODE;
-      if (errEl) errEl.classList.add('hidden');
-      updateSecurityHintUI();
-      showToast('🔄 รีเซ็ตรหัสผ่านเริ่มต้นเป็น 1234 เรียบร้อย กดปลดล็อกได้เลย', 'success');
-    }
+    var data = JSON.parse(e.postData.contents);
     sheet.appendRow([
       data.timestamp || new Date().toLocaleString('th-TH'),
       data.jobId || '',
@@ -1178,37 +1408,11 @@
       R22:   { staticMin: 130, staticMax: 165, lowMin: 65,  lowMax: 80,  highMin: 240, highMax: 295, evapSat: 4.5, condSat: 43.0 }
     };
 
-    const ntcSensorPoints = [
-      { id: 'room',      name: '1. เซนเซอร์อุณหภูมิห้อง (Room / Intake Air)', defaultK: 10, defaultV: 2.50 },
-      { id: 'coil_in',   name: '2. เซนเซอร์น้ำแข็งคอยล์เย็น (Indoor Pipe / Coil)', defaultK: 10, defaultV: 2.45 },
-      { id: 'ambient',   name: '3. เซนเซอร์อากาศภายนอก (Outdoor Ambient)', defaultK: 10, defaultV: 2.50 },
-      { id: 'coil_out',  name: '4. เซนเซอร์แผงคอยล์ร้อน (Outdoor Condenser)', defaultK: 10, defaultV: 2.35 },
-      { id: 'discharge', name: '5. เซนเซอร์ท่ออัดคอมฯ (Compressor Discharge)', defaultK: 50, defaultV: 1.85 }
-    ];
-
-    const brandNtcMap = {
-      'Daikin (ไดกิ้น)': 5,
-      'Carrier (แคเรียร์)': 5,
-      'LG (แอลจี)': 5,
-      'Toshiba (โตชิบา)': 5,
-      'Mitsubishi Electric Mr.Slim (มิตซูบิชิ อีเล็คทริค)': 10,
-      'Mitsubishi Heavy Duty (มิตซูบิชิ เฮฟวี่ดิวตี้)': 10,
-      'Samsung (ซัมซุง)': 10,
-      'Haier (ไฮเออร์)': 10,
-      'TCL (ทีซีแอล)': 10,
-      'Gree (กรี)': 15,
-      'Midea (ไมเดีย)': 10,
-      'Hisense (ไฮเซ่นส์)': 10,
-      'Panasonic (พานาโซนิค)': 15,
-      'Sharp (ชาร์ป)': 10,
-      'Hitachi (ฮิตาชิ)': 10
-    };
-
-    const BACKEND_PASS_STORAGE_KEY = 'purong_hvac_backend_sha256_v1';
+    const BACKEND_PASS_STORAGE_KEY = 'purong_smartdiag_admin_hash_v3';
     const DEFAULT_BACKEND_PASSCODE = '1234';
 
     // =========================================================================
-    // PURE JAVASCRIPT SHA-256 CRYPTOGRAPHIC HASHING (WORKS IN ALL ENVIRONMENTS)
+    // PURE JAVASCRIPT SHA-256 CRYPTOGRAPHIC HASHING (VERIFIED FIPS 180-4)
     // =========================================================================
     function pureJsSha256(ascii) {
       function rightRotate(value, amount) {
@@ -1219,17 +1423,21 @@
       let result = '';
       const words = [];
       const asciiBitLength = ascii.length * 8;
-      const hash = pureJsSha256.h = pureJsSha256.h || [];
-      const k = pureJsSha256.k = pureJsSha256.k || [];
-      let primeCounter = k.length;
-      const isComposite = {};
-      for (let candidate = 2; primeCounter < 64; candidate++) {
-        if (!isComposite[candidate]) {
-          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
-        }
-      }
+      const hash = [
+        0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+        0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+      ];
+      const k = [
+        0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+        0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+        0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+        0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+        0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+        0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+        0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+        0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+      ];
+
       ascii += '\x80';
       while ((ascii.length % 64) - 56) ascii += '\x00';
       for (let i = 0; i < ascii.length; i++) {
@@ -1277,21 +1485,43 @@
     }
 
     function computeSha256Hex(plainText) {
-      const salted = 'PUROnG_SALT::' + String(plainText);
+      const normalized = String(plainText || '').trim();
+      const salted = 'PUROnG_SALT::' + normalized;
       return pureJsSha256(utf8ToBinaryString(salted));
     }
 
     function initBackendSecurity() {
+      try {
+        localStorage.removeItem('purong_hvac_backend_sha256_v1');
+        localStorage.removeItem('purong_hvac_backend_sha256_v2');
+      } catch (e) {}
+
       let storedHash = '';
       try { storedHash = localStorage.getItem(BACKEND_PASS_STORAGE_KEY) || ''; } catch (e) {}
-      if (storedHash) {
-        appState.backendPassHash = storedHash;
+      if (storedHash && /^[a-f0-9]{64}$/i.test(storedHash)) {
+        appState.backendPassHash = storedHash.toLowerCase();
         appState.hasCustomPass = true;
       } else {
         appState.backendPassHash = computeSha256Hex(DEFAULT_BACKEND_PASSCODE);
         appState.hasCustomPass = false;
       }
       updateSecurityHintUI();
+    }
+
+    function resetBackendPassToDefault() {
+      try {
+        localStorage.removeItem(BACKEND_PASS_STORAGE_KEY);
+        localStorage.removeItem('purong_hvac_backend_sha256_v1');
+        localStorage.removeItem('purong_hvac_backend_sha256_v2');
+      } catch (e) {}
+      appState.backendPassHash = computeSha256Hex(DEFAULT_BACKEND_PASSCODE);
+      appState.hasCustomPass = false;
+      const inp = document.getElementById('backend-lock-input');
+      const errEl = document.getElementById('backend-lock-error');
+      if (inp) inp.value = DEFAULT_BACKEND_PASSCODE;
+      if (errEl) errEl.classList.add('hidden');
+      updateSecurityHintUI();
+      showToast('🔄 รีเซ็ตรหัสผ่านเริ่มต้นเป็น 1234 เรียบร้อย กดปลดล็อกได้เลย', 'success');
     }
 
     function updateSecurityHintUI() {
