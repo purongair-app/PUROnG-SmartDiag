@@ -1204,8 +1204,8 @@
           k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
         }
       }
-      ascii += '€';
-      while (ascii.length % 64 - 56) ascii += ' ';
+      ascii += '\x80';
+      while (ascii.length % 64 - 56) ascii += '\x00';
       for (i = 0; i < ascii.length; i++) {
         j = ascii.charCodeAt(i);
         words[i >> 2] |= j << ((3 - i) % 4) * 8;
@@ -1571,14 +1571,12 @@
     }
     function copyLocalTechDbItem(id) {
       const item = appState.localTechKb.find(x => x.id === id);
-      if (item) copyTextValue(`${item.title}
-${item.content}`, '📋 คัดลอกข้อมูลเรียบร้อย');
+      if (item) copyTextValue(`${item.title}\n${item.content}`, '📋 คัดลอกข้อมูลเรียบร้อย');
     }
     function attachLocalTechDbItem(id) {
       const item = appState.localTechKb.find(x => x.id === id);
       if (item) {
-        appState.lastTechKnowledgeText = `[${item.title}]
-${item.content}`;
+        appState.lastTechKnowledgeText = `[${item.title}]\n${item.content}`;
         updateLiveReport();
         showToast('➕ แนบข้อมูลลงใบรายงานเรียบร้อย', 'success');
       }
@@ -1784,8 +1782,7 @@ ${item.content}`;
     }
     function copyAppLiveUrl() { copyTextValue('https://purongair-app.github.io/PUROnG-SmartDiag/', '🔗 คัดลอกลิงก์แอปเรียบร้อย'); }
     function downloadStandaloneAppHtml() {
-      const fullHtml = '<!DOCTYPE html>
-' + document.documentElement.outerHTML;
+      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([fullHtml], { type: 'text/html;charset=utf-8' }));
       a.download = 'index.html';
@@ -1941,8 +1938,7 @@ ${item.content}`;
         '4. วัดขดลวดคอมเพรสเซอร์ U-V, V-W, W-U (0.7–3.5 Ω) และฉนวนลงกราวด์ (> 2 MΩ)',
         '5. ตรวจสอบไฟเลี้ยงเกตไดรเวอร์ +15V DC และไฟเลี้ยง MCU 5V / 3.3V',
         '6. ทาซิลิโคนระบายความร้อน IPM ประกอบซิงก์ และวัดสมดุลกระแส 3 เฟส U-V-W'
-      ].join('
-');
+      ].join('\n');
     }
     function copyIpmProcedure() { copyTextValue(getIpmProcedureText(), '📋 คัดลอกขั้นตอนซ่อม IPM 6 ขั้นตอนแล้ว'); }
     function saveIpmProcedureToLocalKb() {
@@ -1955,12 +1951,9 @@ ${item.content}`;
       const box = document.getElementById('diagnosis-result-box');
       const report = updateLiveReport();
       if (!appState.geminiApiKey) {
-        box.textContent = '📋 สรุปการวิเคราะห์เบื้องต้น (โหมดออฟไลน์):
-' +
-          '• ตรวจสอบแรงดันน้ำยาและกระแสแอมป์เทียบเนมเพลต
-' +
-          '• ตรวจเช็กเซนเซอร์ NTC ทั้ง 5 จุด และไฟสื่อสาร S-N
-' +
+        box.textContent = '📋 สรุปการวิเคราะห์เบื้องต้น (โหมดออฟไลน์):\n' +
+          '• ตรวจสอบแรงดันน้ำยาและกระแสแอมป์เทียบเนมเพลต\n' +
+          '• ตรวจเช็กเซนเซอร์ NTC ทั้ง 5 จุด และไฟสื่อสาร S-N\n' +
           '• หากต้องการวิเคราะห์เชิงลึกด้วย Gemini AI กรุณาใส่ API Key ในเมนู ⚙️ ตั้งค่าหลังบ้าน';
         appState.lastDiagnosisText = box.textContent;
         updateLiveReport();
@@ -1971,9 +1964,7 @@ ${item.content}`;
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: `วิเคราะห์อาการเสียเครื่องปรับอากาศและลำดับจุดตรวจซ่อมจากข้อมูลหน้างานนี้:
-
-${report}` }] }] })
+          body: JSON.stringify({ contents: [{ parts: [{ text: `วิเคราะห์อาการเสียเครื่องปรับอากาศและลำดับจุดตรวจซ่อมจากข้อมูลหน้างานนี้:\n\n${report}` }] }] })
         });
         const d = await res.json();
         if (d.error) throw new Error(d.error.message);
@@ -1997,19 +1988,11 @@ ${report}` }] }] })
         `Error Code: ${document.getElementById('error-code-input')?.value || '-'} | ไฟกระพริบ Indoor: ${appState.indoorBlinks} / Outdoor: ${appState.outdoorBlinks}`,
         `เกจน้ำยา: Low ${document.getElementById('run-low-psi')?.value || '-'} PSI / High ${document.getElementById('run-high-psi')?.value || '-'} PSI | Delta-T: ${document.getElementById('calc-deltat')?.textContent || '-'}`,
         `ระบบไฟฟ้า: L-N ${document.getElementById('volt-ln')?.value || '-'}V | กระแส ${document.getElementById('amp-measured')?.value || '-'}A (พิกัด ${document.getElementById('amp-rated')?.value || '-'}A) | DC Link ${document.getElementById('inv-dcbus')?.value || '-'}V`,
-        ipmChecked.length ? '
-รายการตรวจเช็ก IPM:
-' + ipmChecked.join('
-') : '',
-        appState.lastDiagnosisText ? '
-ผลวิเคราะห์ AI:
-' + appState.lastDiagnosisText : '',
-        appState.lastTechKnowledgeText ? '
-ข้อมูลเทคนิคแนบท้าย:
-' + appState.lastTechKnowledgeText : ''
+        ipmChecked.length ? '\nรายการตรวจเช็ก IPM:\n' + ipmChecked.join('\n') : '',
+        appState.lastDiagnosisText ? '\nผลวิเคราะห์ AI:\n' + appState.lastDiagnosisText : '',
+        appState.lastTechKnowledgeText ? '\nข้อมูลเทคนิคแนบท้าย:\n' + appState.lastTechKnowledgeText : ''
       ].filter(Boolean);
-      const fullText = lines.join('
-');
+      const fullText = lines.join('\n');
       const ta = document.getElementById('final-report-textarea');
       if (ta) ta.value = fullText;
       return fullText;
