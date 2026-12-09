@@ -1408,6 +1408,43 @@
       R22:   { staticMin: 130, staticMax: 165, lowMin: 65,  lowMax: 80,  highMin: 240, highMax: 295, evapSat: 4.5, condSat: 43.0 }
     };
 
+    const ntcSensorPoints = [
+      { id: 'room',      name: '1. เซนเซอร์อุณหภูมิห้อง (Room Temp)',          defaultK: 10, defaultV: 2.5 },
+      { id: 'indoCoil',  name: '2. เซนเซอร์ท่อคอยล์เย็น (Indoor Pipe/Coil)',  defaultK: 10, defaultV: 2.5 },
+      { id: 'ambOut',    name: '3. เซนเซอร์อากาศคอยล์ร้อน (Outdoor Ambient)',  defaultK: 10, defaultV: 2.4 },
+      { id: 'outCoil',   name: '4. เซนเซอร์แผงคอยล์ร้อน (Outdoor Condenser)',  defaultK: 10, defaultV: 2.4 },
+      { id: 'discharge', name: '5. เซนเซอร์ท่ออัดคอมฯ (Discharge Temp)',      defaultK: 50, defaultV: 1.8 }
+    ];
+
+    const brandNtcMap = {
+      'Daikin (ไดกิ้น)': 20,
+      'Mitsubishi Electric Mr.Slim (มิตซูบิชิ อีเล็คทริค)': 10,
+      'Mitsubishi Heavy Duty (มิตซูบิชิ เฮฟวี่ดิวตี้)': 5,
+      'Carrier (แคเรียร์)': 10,
+      'LG (แอลจี)': 10,
+      'Samsung (ซัมซุง)': 10,
+      'Haier (ไฮเออร์)': 10,
+      'TCL (ทีซีแอล)': 10,
+      'Gree (กรี)': 15,
+      'Midea (ไมเดีย)': 10,
+      'Hisense (ไฮเซ่นส์)': 10,
+      'Toshiba (โตชิบา)': 10,
+      'Panasonic (พานาโซนิค)': 15,
+      'Sharp (ชาร์ป)': 10,
+      'York (ยอร์ค)': 10,
+      'Trane (เทรน)': 10,
+      'Central Air (เซ็นทรัลแอร์)': 10,
+      'Eminent (อิมิเน้นท์)': 10,
+      'Saijo Denki (ไซโจ เด็นกิ)': 10,
+      'Star-Aire (สตาร์แอร์)': 10,
+      'Amena (อามีน่า)': 10,
+      'Uni-Aire (ยูนิแอร์)': 10,
+      'Tasaki (ทาซากิ)': 10,
+      'Fujitsu (ฟูจิตสึ)': 10,
+      'Hitachi (ฮิตาชิ)': 10
+    };
+
+    const GEMINI_MODEL_NAME = 'gemini-3.5-flash-lite';
     const BACKEND_PASS_STORAGE_KEY = 'purong_smartdiag_admin_hash_v3';
     const DEFAULT_BACKEND_PASSCODE = '1234';
 
@@ -2105,7 +2142,9 @@
     function updateBackendMonitorDisplay() {
       const badge = document.getElementById('gemini-key-badge');
       if (badge) {
-        badge.textContent = appState.geminiApiKey ? '● เชื่อมต่อ API Key ส่วนตัวแล้ว' : '● พร้อมใช้งาน';
+        badge.textContent = appState.geminiApiKey
+          ? `● เชื่อมต่อ API Key ส่วนตัวแล้ว (${GEMINI_MODEL_NAME})`
+          : `● พร้อมใช้งาน (${GEMINI_MODEL_NAME})`;
       }
       updateCloudConnectionBadges();
     }
@@ -2113,6 +2152,26 @@
     async function checkAllBackendConnections() {
       showToast('🔄 กำลังทดสอบการเชื่อมต่อ API และฐานข้อมูลทั้งหมด...', 'info');
       await fetchWeatherOnline();
+      if (appState.geminiApiKey) {
+        try {
+          const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
+          const res = await fetch(testUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: 'ตอบสั้นๆ ว่า: OK' }] }]
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data?.error?.message || 'HTTP ' + res.status);
+          updateBackendMonitorDisplay();
+          showToast(`✅ เชื่อมต่อ Gemini (${GEMINI_MODEL_NAME}) และระบบทั้งหมดสำเร็จ`, 'success');
+          return;
+        } catch (err) {
+          showToast('⚠️ ทดสอบ Gemini API ไม่ผ่าน: ' + err.message, 'warning');
+          return;
+        }
+      }
       updateBackendMonitorDisplay();
       showToast('✅ ตรวจสอบการเชื่อมต่อระบบทั้งหมดเรียบร้อย', 'success');
     }
@@ -2190,10 +2249,10 @@
           appState.lastTechKnowledgeText = text;
           if (resBox) resBox.textContent = text.substring(0, 3500);
         } else {
-          // Gemini AI Technical Manual
-          if (lblBox) lblBox.textContent = 'ผลลัพธ์จาก: Gemini Technical AI Engine';
+          // Gemini AI Technical Manual (gemini-3.5-flash-lite)
+          if (lblBox) lblBox.textContent = `ผลลัพธ์จาก: Gemini Technical AI Engine (${GEMINI_MODEL_NAME})`;
           if (appState.geminiApiKey) {
-            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
             const response = await fetch(apiUrl, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
@@ -2806,6 +2865,33 @@
       appState.lastDiagnosisText = resultText;
       const box = document.getElementById('diagnosis-result-box');
       if (box) box.textContent = resultText;
+
+      // If personal Gemini API Key is configured, enrich with gemini-3.5-flash-lite analysis
+      if (appState.geminiApiKey) {
+        if (box) box.textContent = resultText + `\n\n⏳ กำลังขอคำแนะนำเชิงลึกเพิ่มเติมจาก Gemini AI (${GEMINI_MODEL_NAME})...`;
+        try {
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
+          const response = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `วิเคราะห์อาการเสียเครื่องปรับอากาศเพิ่มเติมแบบกระชับสำหรับช่างหน้างาน จากข้อมูลนี้:\n${resultText}` }] }]
+            })
+          });
+          const data = await response.json();
+          const aiExtra = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (aiExtra) {
+            const enrichedText = `${resultText}\n\n🧠 บทวิเคราะห์เชิงลึกจาก Gemini AI (${GEMINI_MODEL_NAME}):\n${aiExtra}`;
+            appState.lastDiagnosisText = enrichedText;
+            if (box) box.textContent = enrichedText;
+          } else if (box) {
+            box.textContent = resultText;
+          }
+        } catch (err) {
+          if (box) box.textContent = resultText;
+        }
+      }
+
       updateLiveReport();
       showToast('🧠 วิเคราะห์อาการและอัปเดตใบรายงานเรียบร้อย', 'success');
 
