@@ -1,2035 +1,945 @@
 <!DOCTYPE html>
-<html lang="th" class="dark font-md">
+<html lang="th">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <meta name="theme-color" content="#0b1120" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="PUROnG SmartDiag" />
-  <link rel="manifest" href="./manifest.json" />
-  <link id="dynamic-favicon" rel="icon" type="image/png" href="./icon-192.png" />
-  <link id="dynamic-apple-icon" rel="apple-touch-icon" href="./icon-192.png" />
-  <link id="dynamic-manifest" rel="manifest" />
-  <title>PUROnG SmartDiag — ผู้ช่วยวิเคราะห์อาการเสียเครื่องปรับอากาศ AI</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>PUROnG SmartDiag | ระบบวิเคราะห์อาการเสียเครื่องปรับอากาศมืออาชีพ</title>
+
+  <!-- เชื่อมต่อ PWA Manifest และไอคอนหน้าจอสำหรับ GitHub Pages -->
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PUROnG Diag">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+
   <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
+    :root {
+      --bg-main: #090d16;
+      --bg-card: #111827;
+      --bg-card-2: #1e293b;
+      --bg-input: #0b1120;
+      --border: #283548;
+      --primary: #38bdf8;
+      --primary-dark: #0284c7;
+      --accent: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+      --text-main: #f8fafc;
+      --text-sub: #94a3b8;
+      --base-font: 16px;
     }
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #0b1120;
-      color: #f1f5f9;
-      font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
-      overflow-x: hidden;
+
+    html.font-sm { --base-font: 14px; }
+    html.font-md { --base-font: 16px; }
+    html.font-lg { --base-font: 18px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #0f1c36, var(--bg-main) 55%);
+      color: var(--text-main);
+      font-size: var(--base-font);
+      line-height: 1.55;
       min-height: 100vh;
-    }
-    /* Font Scale Controls */
-    html.font-sm { font-size: 14px; }
-    html.font-md { font-size: 16px; }
-    html.font-lg { font-size: 18px; }
-
-    /* Fallback Utility Classes */
-    .hidden { display: none !important; }
-    .bg-app-dark { background-color: #0b1120; }
-    .bg-card-dark { background-color: #111827; }
-    .bg-input-dark { background-color: #0f172a; }
-    .border-subtle { border: 1px solid #1e293b; }
-
-    input[type="text"],
-    input[type="number"],
-    input[type="password"],
-    input[type="url"],
-    select,
-    textarea {
-      width: 100%;
-      max-width: 100%;
-      background-color: #0f172a;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 0.75rem;
-      padding: 0.625rem 0.875rem;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-    }
-    input:focus, select:focus, textarea:focus {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.25);
-    }
-    input:-webkit-autofill,
-    input:-webkit-autofill:hover,
-    input:-webkit-autofill:focus {
-      -webkit-text-fill-color: #f8fafc !important;
-      -webkit-box-shadow: 0 0 0px 1000px #0f172a inset !important;
-      transition: background-color 5000s ease-in-out 0s;
+      padding-bottom: 48px;
     }
 
-    /* Symptom Buttons */
-    .symptom-btn {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      width: 100%;
-      text-align: left;
-      padding: 0.75rem 0.9rem;
-      border-radius: 0.85rem;
-      background-color: #0f172a;
-      border: 1px solid #1e293b;
-      color: #e2e8f0;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .symptom-btn:hover {
-      border-color: #38bdf8;
-      background-color: #162036;
-    }
-    .symptom-btn.active {
-      background: linear-gradient(135deg, rgba(2, 132, 199, 0.35), rgba(37, 99, 235, 0.35));
-      border-color: #38bdf8;
-      color: #ffffff;
-      box-shadow: 0 0 0 1px #38bdf8;
-    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 14px; }
 
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { height: 6px; width: 6px; }
-    ::-webkit-scrollbar-track { background: #0b1120; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    /* Top Navigation Bar */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; background: rgba(17, 24, 39, 0.92); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: 14px; padding: 10px 14px;
+      margin-bottom: 16px; position: sticky; top: 8px; z-index: 90;
+    }
+    .topbar-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-    /* Modal Backdrop */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg-card-2); color: var(--text-main); font-size: 0.92rem;
+      font-weight: 600; cursor: pointer; transition: all 0.18s ease; text-decoration: none;
+    }
+    .btn:hover { filter: brightness(1.14); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: linear-gradient(135deg, #0ea5e9, #2563eb); border-color: #38bdf8; color: #fff; }
+    .btn-success { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #22c55e; color: #fff; }
+    .btn-warn { background: linear-gradient(135deg, #d97706, #b45309); border-color: #f59e0b; color: #fff; }
+    .btn-danger { background: linear-gradient(135deg, #dc2626, #991b1b); border-color: #ef4444; color: #fff; }
+    .btn-purple { background: linear-gradient(135deg, #7c3aed, #5b21b6); border-color: #a855f7; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.84rem; border-radius: 8px; }
+
+    .font-switcher {
+      display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 9px; overflow: hidden;
+    }
+    .font-switcher button {
+      background: transparent; border: none; color: var(--text-sub);
+      padding: 6px 10px; font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .font-switcher button.active { background: var(--primary-dark); color: #fff; }
+
+    /* Landing Hero Screen */
+    .landing-card {
+      background: linear-gradient(145deg, #111827, #0d1526);
+      border: 1px solid #2b3d59; border-radius: 22px; padding: 32px 24px;
+      text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      margin-top: 18px;
+    }
+    .logo-wrap {
+      width: 108px; height: 108px; margin: 0 auto 16px; border-radius: 26px;
+      background: linear-gradient(145deg, #0f294a, #091529);
+      border: 2px solid #38bdf8; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 30px rgba(56, 189, 248, 0.25);
+    }
+    .badge-pro {
+      display: inline-block; padding: 4px 12px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.45);
+      color: var(--primary); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+    .landing-title {
+      font-size: 2rem; font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, #38bdf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+    .landing-sub { color: var(--text-sub); max-width: 680px; margin: 0 auto 24px; font-size: 1rem; }
+
+    .feature-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin: 24px 0 28px; text-align: left;
+    }
+    .feature-item {
+      background: rgba(30, 41, 59, 0.55); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px;
+    }
+    .feature-item h4 { color: var(--primary); font-size: 0.96rem; margin-bottom: 4px; }
+    .feature-item p { color: var(--text-sub); font-size: 0.85rem; }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.28);
+    }
+    .card-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 14px;
+    }
+    .card-title { font-size: 1.12rem; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+
+    label { display: block; font-size: 0.86rem; font-weight: 600; color: var(--text-sub); margin-bottom: 5px; }
+    input, select, textarea {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border);
+      color: var(--text-main); border-radius: 10px; padding: 10px 12px;
+      font-size: 0.95rem; outline: none; transition: border-color 0.2s;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    /* Tabs */
+    .tabs-nav {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 768px) {
+      .tabs-nav { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tab-btn {
+      background: var(--bg-card); border: 1px solid var(--border); color: var(--text-sub);
+      padding: 12px 10px; border-radius: 12px; font-weight: 700; font-size: 0.9rem;
+      cursor: pointer; text-align: center; transition: all 0.2s;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #0284c7, #1d4ed8);
+      border-color: #38bdf8; color: #fff; box-shadow: 0 4px 16px rgba(2, 132, 199, 0.35);
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Checkboxes & Lists */
+    .check-item {
+      display: flex; align-items: flex-start; gap: 10px; background: var(--bg-input);
+      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      margin-bottom: 8px; cursor: pointer;
+    }
+    .check-item input[type="checkbox"] { width: 19px; height: 19px; margin-top: 2px; accent-color: var(--primary); }
+    .check-item span { font-size: 0.92rem; color: var(--text-main); }
+
+    /* Status Boxes */
+    .result-box {
+      background: #081224; border: 1px solid #1e3a5f; border-left: 4px solid var(--primary);
+      border-radius: 12px; padding: 14px; margin-top: 12px; white-space: pre-wrap;
+      font-size: 0.93rem; color: #e2e8f0;
+    }
+    .status-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .pill-ok { background: rgba(34, 197, 94, 0.16); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .pill-warn { background: rgba(245, 158, 11, 0.16); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .pill-err { background: rgba(239, 68, 68, 0.16); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin-top: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { border: 1px solid var(--border); padding: 9px 10px; text-align: left; }
+    th { background: #162238; color: var(--primary); font-weight: 700; }
+    tr:nth-child(even) td { background: rgba(15, 23, 42, 0.45); }
+
+    /* Modals */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background-color: rgba(2, 6, 23, 0.85);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0.75rem;
-      overflow-y: auto;
+      position: fixed; inset: 0; background: rgba(3, 7, 18, 0.84);
+      backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 999; overflow-y: auto;
     }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #0f172a; border: 1px solid #334155; border-radius: 18px;
+      width: 100%; max-width: 780px; max-height: 92vh; overflow-y: auto;
+      padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+    }
+
+    /* PIN Keypad */
+    .pin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; max-width: 280px; margin: 14px auto; }
+    .pin-key {
+      padding: 14px; font-size: 1.2rem; font-weight: 800; border-radius: 12px;
+      background: #1e293b; border: 1px solid #334155; color: #fff; cursor: pointer;
+    }
+    .pin-key:hover { background: #283548; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a;
+      border: 1px solid var(--primary); color: #fff; padding: 12px 18px;
+      border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+      z-index: 2000; display: none; font-weight: 600; font-size: 0.92rem;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
-<body class="bg-app-dark text-slate-100 antialiased selection:bg-sky-500 selection:text-white">
+<body>
 
-  <!-- Hidden SVG Template for Generating High-Res PNG Logo (192x192 & 512x512) -->
-  <svg id="brand-logo-svg-template" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" class="hidden">
-    <defs>
-      <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#0f172a" />
-        <stop offset="50%" stop-color="#0c4a6e" />
-        <stop offset="100%" stop-color="#1e1b4b" />
-      </linearGradient>
-      <linearGradient id="cyanGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="#38bdf8" />
-        <stop offset="100%" stop-color="#22d3ee" />
-      </linearGradient>
-      <linearGradient id="emeraldGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-        <stop offset="0%" stop-color="#34d399" />
-        <stop offset="100%" stop-color="#38bdf8" />
-      </linearGradient>
-    </defs>
-    <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bgGrad)" stroke="#38bdf8" stroke-width="10" />
-    <circle cx="256" cy="256" r="176" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="4" stroke-dasharray="14 10" />
-    <g stroke="url(#cyanGrad)" stroke-width="18" stroke-linecap="round">
-      <line x1="256" y1="96" x2="256" y2="416" />
-      <line x1="118" y1="176" x2="394" y2="336" />
-      <line x1="394" y1="176" x2="118" y2="336" />
-      <polyline points="224,132 256,164 288,132" fill="none" />
-      <polyline points="224,380 256,348 288,380" fill="none" />
-      <polyline points="140,218 182,213 172,172" fill="none" />
-      <polyline points="372,294 330,299 340,340" fill="none" />
-      <polyline points="340,172 330,213 372,218" fill="none" />
-      <polyline points="172,340 182,299 140,294" fill="none" />
-    </g>
-    <polygon points="256,186 316,221 316,291 256,326 196,291 196,221" fill="#0b1120" stroke="url(#emeraldGrad)" stroke-width="12" />
-    <polyline points="212,256 232,256 244,228 264,284 278,244 298,244" fill="none" stroke="#34d399" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-    <rect x="136" y="424" width="240" height="44" rx="22" fill="#0284c7" />
-    <text x="256" y="453" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-weight="800" font-size="24" letter-spacing="2">PUROnG AI</text>
-  </svg>
-
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
-
-  <!-- ======================================================================= -->
-  <!-- 1. LANDING SCREEN (หน้าหลักเดิม 100%)                                   -->
-  <!-- ======================================================================= -->
-  <section id="landing-screen" class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-slate-950 via-[#0b1120] to-slate-950">
-    <!-- Top Bar (Clean Landing Header: Settings, Install App, Font Size) -->
-    <div class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-3 sm:px-6 py-2.5">
-      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button type="button" onclick="openBackendSettings('connections')" class="px-3 py-1.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-600/70 text-xs sm:text-sm font-bold text-indigo-200">
-            ⚙️ ตั้งค่าหลังบ้าน
-          </button>
-          <button type="button" onclick="triggerPwaInstall()" class="px-3 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/70 text-xs sm:text-sm font-bold text-emerald-300">
-            📲 ติดตั้งแอป
-          </button>
+<div class="container">
+  <!-- ==================== LANDING SCREEN (หน้าหลักก่อนเข้าระบบ) ==================== -->
+  <div id="landing-view">
+    <div class="topbar">
+      <div class="topbar-group">
+        <span style="font-weight:800; color:var(--primary); font-size:1.05rem;">❄️ PUROnG SmartDiag</span>
+      </div>
+      <div class="topbar-group">
+        <div class="font-switcher" title="ปรับขนาดตัวอักษร">
+          <button type="button" onclick="setFontSize('sm')" id="fbtn-sm">เล็ก</button>
+          <button type="button" onclick="setFontSize('md')" id="fbtn-md" class="active">กลาง</button>
+          <button type="button" onclick="setFontSize('lg')" id="fbtn-lg">ใหญ่</button>
         </div>
-
-        <!-- Font Size Toggle -->
-        <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl p-1">
-          <span class="text-xs text-slate-400 px-1.5 font-bold">ตัวอักษร:</span>
-          <button type="button" onclick="setFontSize('sm')" id="btn-font-sm-land" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">เล็ก</button>
-          <button type="button" onclick="setFontSize('md')" id="btn-font-md-land" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white">กลาง</button>
-          <button type="button" onclick="setFontSize('lg')" id="btn-font-lg-land" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">ใหญ่</button>
-        </div>
+        <button type="button" class="btn btn-purple btn-sm" onclick="openBackendGate()">⚙️ ตั้งค่าหลังบ้าน</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="handleInstallClick()">📲 ติดตั้งแอป</button>
       </div>
     </div>
 
-    <!-- Center Hero & Quick Job Info -->
-    <div class="max-w-5xl w-full mx-auto px-4 py-6 sm:py-8 space-y-6">
-      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5 sm:p-8 shadow-2xl flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
-        <img id="landing-logo-preview" alt="PUROnG SmartDiag Logo" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl border-2 border-sky-400/60 shadow-lg bg-slate-950 p-1 shrink-0" />
-        <div class="text-center sm:text-left space-y-2 flex-1">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-950/90 border border-sky-500/40 text-xs font-extrabold text-sky-300">
-            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>AI DIAGNOSTICS • PRO EDITION</span>
-          </div>
-          <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">PUROnG SmartDiag</h1>
-          <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-            ระบบผู้ช่วยวิเคราะห์อาการเสียเครื่องปรับอากาศอัจฉริยะ ตรวจเช็กเกจน้ำยา PSI เซนเซอร์ NTC ระบบไฟฟ้า Inverter U-V-W และสร้างใบรายงานผลสำหรับช่างแอร์มืออาชีพ
-          </p>
-        </div>
+    <div class="landing-card">
+      <div class="logo-wrap">
+        <svg id="brand-logo-svg" width="74" height="74" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="6" width="108" height="108" rx="24" fill="#0B192C" stroke="#38BDF8" stroke-width="4"/>
+          <path d="M60 22V98M22 60H98M33 33L87 87M87 33L33 87" stroke="#0EA5E9" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="60" r="22" fill="#091526" stroke="#22C55E" stroke-width="4"/>
+          <path d="M44 60H52L56 49L63 71L68 57H76" stroke="#4ADE80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
       </div>
+      <div class="badge-pro">PRO SYSTEM • HVAC FIELD DIAGNOSTICS</div>
+      <h1 class="landing-title">PUROnG SmartDiag</h1>
+      <p class="landing-sub">
+        ระบบผู้ช่วยวิเคราะห์อาการเสียเครื่องปรับอากาศสำหรับช่างแอร์มืออาชีพ ตรวจเช็กเกจน้ำยา PSI, เซนเซอร์ NTC 25 ยี่ห้อ, ภาคกำลัง Inverter &amp; โมดูล IPM, คลังข้อมูลออฟไลน์ และส่งใบรายงานผลอัตโนมัติ
+      </p>
 
-      <!-- Quick Job Preparation Form (2 Clear Sections) -->
-      <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 sm:p-6 shadow-xl space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-          <h2 class="text-sm sm:text-base font-extrabold text-sky-300">📋 เตรียมข้อมูลงานหน้างานเบื้องต้น (ไม่บังคับกรอก — กดเข้าสู่ระบบได้ทันที)</h2>
-          <span class="text-xs text-slate-400">ซิงก์เข้าแถบสเปกและใบรายงานอัตโนมัติ</span>
-        </div>
-
-        <!-- Group 1: Technician, Customer & Site Info -->
-        <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-lg bg-sky-900/70 text-sky-300 text-xs font-extrabold">ส่วนที่ 1</span>
-            <h3 class="text-xs sm:text-sm font-extrabold text-white">👤 ข้อมูลช่างผู้ตรวจเช็ก และลูกค้า / สถานที่หน้างาน</h3>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label for="landing-tech-name" class="block text-xs font-bold text-slate-300 mb-1">ชื่อช่าง / ทีมงาน</label>
-              <input type="text" id="landing-tech-name" name="tech_team_field" autocomplete="off" oninput="syncLandingInputs()" placeholder="เช่น ช่างเอก ทีมเซอร์วิส" />
-            </div>
-            <div>
-              <label for="landing-customer-name" class="block text-xs font-bold text-slate-300 mb-1">ชื่อลูกค้า / ผู้ติดต่อ</label>
-              <input type="text" id="landing-customer-name" name="customer_contact_no_email" autocomplete="off" oninput="syncLandingInputs()" placeholder="เช่น คุณสมชาย" />
-            </div>
-            <div>
-              <label for="landing-site-location" class="block text-xs font-bold text-slate-300 mb-1">สถานที่ / จุดติดตั้ง</label>
-              <input type="text" id="landing-site-location" name="site_location_field" autocomplete="off" oninput="syncLandingInputs()" placeholder="เช่น บ้านพักอาศัย ห้องนอน 1" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Group 2: Air Conditioner Spec Info -->
-        <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl p-3.5 sm:p-4 space-y-3">
-          <div class="flex items-center gap-2">
-            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-900/70 text-emerald-300 text-xs font-extrabold">ส่วนที่ 2</span>
-            <h3 class="text-xs sm:text-sm font-extrabold text-white">❄️ ข้อมูลสเปกเครื่องปรับอากาศ</h3>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label for="landing-brand" class="block text-xs font-bold text-slate-300 mb-1">ยี่ห้อแอร์ (25 ยี่ห้อ)</label>
-              <select id="landing-brand" onchange="syncBrandSelect('landing')">
-                <option value="">-- เลือกยี่ห้อแอร์ --</option>
-                <option value="Daikin (ไดกิ้น)">Daikin (ไดกิ้น)</option>
-                <option value="Mitsubishi Electric Mr.Slim (มิตซูบิชิ อีเล็คทริค)">Mitsubishi Electric Mr.Slim</option>
-                <option value="Mitsubishi Heavy Duty (มิตซูบิชิ เฮฟวี่ดิวตี้)">Mitsubishi Heavy Duty</option>
-                <option value="Carrier (แคเรียร์)">Carrier (แคเรียร์)</option>
-                <option value="LG (แอลจี)">LG (แอลจี)</option>
-                <option value="Samsung (ซัมซุง)">Samsung (ซัมซุง)</option>
-                <option value="Haier (ไฮเออร์)">Haier (ไฮเออร์)</option>
-                <option value="TCL (ทีซีแอล)">TCL (ทีซีแอล)</option>
-                <option value="Gree (กรี)">Gree (กรี)</option>
-                <option value="Midea (ไมเดีย)">Midea (ไมเดีย)</option>
-                <option value="Hisense (ไฮเซ่นส์)">Hisense (ไฮเซ่นส์)</option>
-                <option value="Toshiba (โตชิบา)">Toshiba (โตชิบา)</option>
-                <option value="Panasonic (พานาโซนิค)">Panasonic (พานาโซนิค)</option>
-                <option value="Sharp (ชาร์ป)">Sharp (ชาร์ป)</option>
-                <option value="York (ยอร์ค)">York (ยอร์ค)</option>
-                <option value="Trane (เทรน)">Trane (เทรน)</option>
-                <option value="Central Air (เซ็นทรัลแอร์)">Central Air (เซ็นทรัลแอร์)</option>
-                <option value="Eminent (อิมิเน้นท์)">Eminent (อิมิเน้นท์)</option>
-                <option value="Saijo Denki (ไซโจ เด็นกิ)">Saijo Denki (ไซโจ เด็นกิ)</option>
-                <option value="Star-Aire (สตาร์แอร์)">Star-Aire (สตาร์แอร์)</option>
-                <option value="Amena (อามีน่า)">Amena (อามีน่า)</option>
-                <option value="Uni-Aire (ยูนิแอร์)">Uni-Aire (ยูนิแอร์)</option>
-                <option value="Tasaki (ทาซากิ)">Tasaki (ทาซากิ)</option>
-                <option value="Fujitsu (ฟูจิตสึ)">Fujitsu (ฟูจิตสึ)</option>
-                <option value="Hitachi (ฮิตาชิ)">Hitachi (ฮิตาชิ)</option>
-              </select>
-            </div>
-            <div>
-              <label for="landing-system" class="block text-xs font-bold text-slate-300 mb-1">ระบบแอร์</label>
-              <select id="landing-system" onchange="syncLandingSpec()">
-                <option value="Inverter">ระบบ Inverter</option>
-                <option value="Fixed Speed">ระบบ Fixed Speed</option>
-              </select>
-            </div>
-            <div>
-              <label for="landing-refrigerant" class="block text-xs font-bold text-slate-300 mb-1">ชนิดน้ำยา</label>
-              <select id="landing-refrigerant" onchange="syncLandingSpec()">
-                <option value="R32">น้ำยา R32</option>
-                <option value="R410A">น้ำยา R410A</option>
-                <option value="R22">น้ำยา R22</option>
-              </select>
-            </div>
-            <div>
-              <label for="landing-btu" class="block text-xs font-bold text-slate-300 mb-1">ขนาด BTU (ถ้าทราบ)</label>
-              <select id="landing-btu" onchange="syncLandingSpec()">
-                <option value="9000">9,000 BTU</option>
-                <option value="12000" selected>12,000 BTU</option>
-                <option value="18000">18,000 BTU</option>
-                <option value="24000">24,000 BTU</option>
-                <option value="30000">30,000 BTU</option>
-                <option value="36000">36,000+ BTU</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <button type="button" onclick="enterSystem('symptoms')" class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 active:scale-[0.99] text-white font-extrabold text-base sm:text-lg shadow-xl flex items-center justify-center gap-2.5">
-          <span>🚀</span>
-          <span>เข้าสู่ระบบวิเคราะห์อาการเสีย</span>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:12px;">
+        <button type="button" class="btn btn-primary" style="padding:14px 28px; font-size:1.08rem;" onclick="enterWorkspace()">
+          🚀 เริ่มต้นวิเคราะห์อาการเสียแอร์
+        </button>
+        <button type="button" class="btn btn-success" style="padding:14px 22px; font-size:1.02rem;" onclick="handleInstallClick()">
+          📲 ติดตั้งลงหน้าจอมือถือ
         </button>
       </div>
 
-      <!-- 5 Module Shortcut Cards -->
-      <div class="space-y-2.5">
-        <h3 class="text-xs sm:text-sm font-bold text-slate-400 px-1">ทางลัดเข้าสู่แต่ละหมวดหมู่โดยตรง:</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-          <button type="button" onclick="enterSystem('symptoms')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500 transition space-y-1.5">
-            <div class="text-2xl">🩺</div>
-            <div class="font-extrabold text-white text-sm">1. วิเคราะห์อาการ &amp; AI</div>
-            <p class="text-xs text-slate-400">แยก 3 หมวดอาการ ตัวนับไฟกระพริบ Error Code และ AI</p>
-          </button>
-
-          <button type="button" onclick="enterSystem('gauges')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500 transition space-y-1.5">
-            <div class="text-2xl">🌡️</div>
-            <div class="font-extrabold text-white text-sm">2. ระบบน้ำยา &amp; เกจวัด</div>
-            <p class="text-xs text-slate-400">แรงดันพัก/เดินเครื่อง Low-High PSI, Delta-T, SH/SC</p>
-          </button>
-
-          <button type="button" onclick="enterSystem('sensors')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-amber-500 transition space-y-1.5">
-            <div class="text-2xl">🔌</div>
-            <div class="font-extrabold text-white text-sm">3. ค่าเซนเซอร์ NTC</div>
-            <p class="text-xs text-slate-400">เช็กค่า kΩ และไฟ DC 5 จุด เทียบตารางมาตรฐาน 25°C</p>
-          </button>
-
-          <button type="button" onclick="enterSystem('electrical')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-purple-500 transition space-y-1.5">
-            <div class="text-2xl">⚡</div>
-            <div class="font-extrabold text-white text-sm">4. ระบบไฟฟ้า V / A</div>
-            <p class="text-xs text-slate-400">ไฟเมน แคปฯ ขดลวดคอมฯ และเฟสไฟ Inverter U-V-W</p>
-          </button>
-
-          <button type="button" onclick="enterSystem('online')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500 transition space-y-1.5">
-            <div class="text-2xl">🌐</div>
-            <div class="font-extrabold text-white text-sm">5. ออนไลน์ &amp; รายงาน</div>
-            <p class="text-xs text-slate-400">ดึงสภาพอากาศ API เชื่อม GitHub และคัดลอกใบรายงาน</p>
-          </button>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <h4>🔍 1. วิเคราะห์อาการ &amp; AI</h4>
+          <p>แยก 3 หมวดหมู่อาการเสีย ตัวนับไฟกระพริบ Indoor/Outdoor และเชื่อมต่อ Gemini AI</p>
+        </div>
+        <div class="feature-item">
+          <h4>❄️ 2. ระบบน้ำยา &amp; เกจวัด</h4>
+          <p>วิเคราะห์ R32 / R410A / R22 คำนวณ Delta-T, Superheat และ Subcooling อัตโนมัติ</p>
+        </div>
+        <div class="feature-item">
+          <h4>🌡️ 3. เซนเซอร์ NTC 25 ยี่ห้อ</h4>
+          <p>ตั้งค่ามาตรฐานตามยี่ห้อ ตรวจเช็กครบ 5 จุด ทั้งค่าความต้านทาน kΩ และแรงดัน V DC</p>
+        </div>
+        <div class="feature-item">
+          <h4>⚡ 4. ระบบไฟฟ้า &amp; โมดูล IPM</h4>
+          <p>เช็กแรงดันไฟ กระแสแอมป์ U-V-W และขั้นตอนงานตรวจซ่อมภาคกำลัง Inverter 6 ขั้นตอน</p>
         </div>
       </div>
-    </div>
-
-    <footer class="text-center py-4 px-4 border-t border-slate-900 text-xs text-slate-500">
-      PUROnG SmartDiag — AI HVAC Field Diagnostic Platform • รองรับมือถือ แท็บเล็ต และติดตั้งออฟไลน์
-    </footer>
-  </section>
-
-  <!-- ======================================================================= -->
-  <!-- 2. MAIN WORKSPACE (ระบบวิเคราะห์ 5 แท็บเดิม 100%)                        -->
-  <!-- ======================================================================= -->
-  <div id="main-app-workspace" class="hidden min-h-screen flex flex-col">
-    <!-- Top Workspace Navigation -->
-    <header class="sticky top-0 z-40 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 sm:px-6 py-2.5">
-      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button type="button" onclick="returnToLanding()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-200">
-            🏠 หน้าหลัก
-          </button>
-          <button type="button" onclick="goPreviousTab()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-slate-200">
-            ⬅️ ย้อนกลับ
-          </button>
-          <button type="button" onclick="refreshCurrentDiagnostic()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-bold text-sky-300">
-            🔄 รีเฟรช
-          </button>
-          <button type="button" onclick="openBackendSettings('connections')" class="px-3 py-1.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-600/70 text-xs sm:text-sm font-bold text-indigo-200">
-            ⚙️ ตั้งค่าหลังบ้าน
-          </button>
-          <button type="button" onclick="triggerPwaInstall()" class="px-3 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/70 text-xs sm:text-sm font-bold text-emerald-300">
-            📲 ติดตั้งแอป
-          </button>
-        </div>
-
-        <!-- Font Size Toggle -->
-        <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl p-1">
-          <span class="text-xs text-slate-400 px-1.5 font-bold">ตัวอักษร:</span>
-          <button type="button" onclick="setFontSize('sm')" id="btn-font-sm-app" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">เล็ก</button>
-          <button type="button" onclick="setFontSize('md')" id="btn-font-md-app" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white">กลาง</button>
-          <button type="button" onclick="setFontSize('lg')" id="btn-font-lg-app" class="font-size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300">ใหญ่</button>
-        </div>
-      </div>
-    </header>
-
-    <main class="max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4 flex-1">
-      <!-- Spec Bar -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div>
-          <label for="spec-brand" class="block text-xs font-bold text-slate-400 mb-1">ยี่ห้อแอร์</label>
-          <select id="spec-brand" onchange="syncBrandSelect('workspace')">
-            <option value="">-- เลือกยี่ห้อแอร์ --</option>
-            <option value="Daikin (ไดกิ้น)">Daikin (ไดกิ้น)</option>
-            <option value="Mitsubishi Electric Mr.Slim (มิตซูบิชิ อีเล็คทริค)">Mitsubishi Electric Mr.Slim</option>
-            <option value="Mitsubishi Heavy Duty (มิตซูบิชิ เฮฟวี่ดิวตี้)">Mitsubishi Heavy Duty</option>
-            <option value="Carrier (แคเรียร์)">Carrier (แคเรียร์)</option>
-            <option value="LG (แอลจี)">LG (แอลจี)</option>
-            <option value="Samsung (ซัมซุง)">Samsung (ซัมซุง)</option>
-            <option value="Haier (ไฮเออร์)">Haier (ไฮเออร์)</option>
-            <option value="TCL (ทีซีแอล)">TCL (ทีซีแอล)</option>
-            <option value="Gree (กรี)">Gree (กรี)</option>
-            <option value="Midea (ไมเดีย)">Midea (ไมเดีย)</option>
-            <option value="Hisense (ไฮเซ่นส์)">Hisense (ไฮเซ่นส์)</option>
-            <option value="Toshiba (โตชิบา)">Toshiba (โตชิบา)</option>
-            <option value="Panasonic (พานาโซนิค)">Panasonic (พานาโซนิค)</option>
-            <option value="Sharp (ชาร์ป)">Sharp (ชาร์ป)</option>
-            <option value="York (ยอร์ค)">York (ยอร์ค)</option>
-            <option value="Trane (เทรน)">Trane (เทรน)</option>
-            <option value="Central Air (เซ็นทรัลแอร์)">Central Air (เซ็นทรัลแอร์)</option>
-            <option value="Eminent (อิมิเน้นท์)">Eminent (อิมิเน้นท์)</option>
-            <option value="Saijo Denki (ไซโจ เด็นกิ)">Saijo Denki (ไซโจ เด็นกิ)</option>
-            <option value="Star-Aire (สตาร์แอร์)">Star-Aire (สตาร์แอร์)</option>
-            <option value="Amena (อามีน่า)">Amena (อามีน่า)</option>
-            <option value="Uni-Aire (ยูนิแอร์)">Uni-Aire (ยูนิแอร์)</option>
-            <option value="Tasaki (ทาซากิ)">Tasaki (ทาซากิ)</option>
-            <option value="Fujitsu (ฟูจิตสึ)">Fujitsu (ฟูจิตสึ)</option>
-            <option value="Hitachi (ฮิตาชิ)">Hitachi (ฮิตาชิ)</option>
-          </select>
-        </div>
-        <div>
-          <label for="spec-system" class="block text-xs font-bold text-slate-400 mb-1">ระบบเครื่องปรับอากาศ</label>
-          <select id="spec-system" onchange="syncWorkspaceSpec()">
-            <option value="Inverter">ระบบ Inverter</option>
-            <option value="Fixed Speed">ระบบ Fixed Speed</option>
-          </select>
-        </div>
-        <div>
-          <label for="spec-refrigerant" class="block text-xs font-bold text-slate-400 mb-1">สารทำความเย็น (น้ำยา)</label>
-          <select id="spec-refrigerant" onchange="syncWorkspaceSpec()">
-            <option value="R32">น้ำยา R32</option>
-            <option value="R410A">น้ำยา R410A</option>
-            <option value="R22">น้ำยา R22</option>
-          </select>
-        </div>
-        <div>
-          <label for="spec-btu" class="block text-xs font-bold text-slate-400 mb-1">ขนาดทำความเย็น (BTU)</label>
-          <select id="spec-btu" onchange="syncWorkspaceSpec()">
-            <option value="9000">9,000 BTU</option>
-            <option value="12000" selected>12,000 BTU</option>
-            <option value="18000">18,000 BTU</option>
-            <option value="24000">24,000 BTU</option>
-            <option value="30000">30,000 BTU</option>
-            <option value="36000">36,000+ BTU</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- 5-Tab Switcher -->
-      <nav class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-        <button type="button" onclick="switchWorkspaceTab('symptoms')" id="tab-btn-symptoms" class="ws-tab-btn px-3 py-3 rounded-2xl bg-sky-600 text-white font-extrabold text-xs sm:text-sm shadow">
-          🩺 1. วิเคราะห์อาการ &amp; AI
-        </button>
-        <button type="button" onclick="switchWorkspaceTab('gauges')" id="tab-btn-gauges" class="ws-tab-btn px-3 py-3 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 font-extrabold text-xs sm:text-sm">
-          🌡️ 2. ระบบน้ำยา &amp; เกจวัด
-        </button>
-        <button type="button" onclick="switchWorkspaceTab('sensors')" id="tab-btn-sensors" class="ws-tab-btn px-3 py-3 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 font-extrabold text-xs sm:text-sm">
-          🔌 3. เซนเซอร์ NTC
-        </button>
-        <button type="button" onclick="switchWorkspaceTab('electrical')" id="tab-btn-electrical" class="ws-tab-btn px-3 py-3 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 font-extrabold text-xs sm:text-sm">
-          ⚡ 4. ระบบไฟฟ้า V / A
-        </button>
-        <button type="button" onclick="switchWorkspaceTab('online')" id="tab-btn-online" class="ws-tab-btn col-span-2 sm:col-span-1 px-3 py-3 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 font-extrabold text-xs sm:text-sm">
-          🌐 5. ออนไลน์ &amp; รายงาน
-        </button>
-      </nav>
-
-      <!-- =================================================================== -->
-      <!-- TAB 1: SYMPTOMS & AI                                                -->
-      <!-- =================================================================== -->
-      <section id="panel-symptoms" class="ws-panel space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <div class="flex items-center gap-2">
-              <h2 class="text-base sm:text-lg font-extrabold text-white">🩺 เลือกอาการผิดปกติหน้างาน (เลือกได้หลายข้อ)</h2>
-              <span id="badge-symptom-count" class="px-2.5 py-0.5 rounded-full bg-sky-900 text-sky-300 text-xs font-extrabold">0</span>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="openOfflineKbViewerModal()" class="px-3 py-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-600/70 text-xs font-extrabold text-amber-200">
-                📚 คลังข้อมูลที่บันทึกไว้ (<span id="tab1-kb-count">0</span>)
-              </button>
-              <label class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-300 cursor-pointer bg-slate-950 px-3 py-1.5 rounded-xl border border-slate-800">
-                <input type="checkbox" id="chk-select-all-symptoms" onchange="toggleSelectAllSymptoms(this.checked)" class="rounded" />
-                <span>เลือกทั้งหมด</span>
-              </label>
-              <button type="button" onclick="resetAllSymptoms()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-900 text-xs font-bold text-slate-200">
-                ล้างอาการ
-              </button>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div class="space-y-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-400">หมวด 1: ความเย็น / ระบบน้ำยา</h3>
-              <button type="button" class="symptom-btn" data-symptom="แอร์ไม่เย็น มีแต่ลมออก" onclick="toggleSymptom(this)">❄️ แอร์ไม่เย็น มีแต่ลมออก</button>
-              <button type="button" class="symptom-btn" data-symptom="เย็นน้อย เย็นไม่ฉ่ำ สู้แดดไม่ได้" onclick="toggleSymptom(this)">🌤️ เย็นน้อย เย็นไม่ฉ่ำ สู้แดดไม่ได้</button>
-              <button type="button" class="symptom-btn" data-symptom="น้ำแข็งเกาะท่อเล็ก (Liquid) หรือคอยล์เย็น" onclick="toggleSymptom(this)">🧊 น้ำแข็งเกาะท่อเล็ก / คอยล์เย็น</button>
-              <button type="button" class="symptom-btn" data-symptom="น้ำหยดคอยล์เย็น / ท่อน้ำทิ้งตัน" onclick="toggleSymptom(this)">💧 น้ำหยดคอยล์เย็น / น้ำล้นถาด</button>
-            </div>
-
-            <div class="space-y-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400">หมวด 2: คอมเพรสเซอร์ / พัดลม / ไฟฟ้า</h3>
-              <button type="button" class="symptom-btn" data-symptom="คอยล์ร้อนไม่ทำงาน / คอมไม่สตาร์ท" onclick="toggleSymptom(this)">🔇 คอยล์ร้อนไม่ทำงาน / คอมไม่สตาร์ท</button>
-              <button type="button" class="symptom-btn" data-symptom="คอมเพรสเซอร์ทำงานแล้วตัด (Overload)" onclick="toggleSymptom(this)">🔥 คอมเพรสเซอร์ทำงานแล้วตัด</button>
-              <button type="button" class="symptom-btn" data-symptom="เบรกเกอร์ทริป / ไฟรั่วลงกราวด์" onclick="toggleSymptom(this)">⚡ เบรกเกอร์ทริป / ไฟช็อต</button>
-              <button type="button" class="symptom-btn" data-symptom="พัดลมคอยล์เย็นหรือคอยล์ร้อนไม่หมุน" onclick="toggleSymptom(this)">🌀 พัดลมคอยล์เย็น / ร้อนไม่หมุน</button>
-            </div>
-
-            <div class="space-y-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-purple-400">หมวด 3: บอร์ดควบคุม / เซนเซอร์ / Error</h3>
-              <button type="button" class="symptom-btn" data-symptom="ไฟหน้าเครื่องกระพริบ / ขึ้นรหัส Error Code" onclick="toggleSymptom(this)">🚨 ไฟกระพริบ / ขึ้นรหัส Error Code</button>
-              <button type="button" class="symptom-btn" data-symptom="สื่อสารคอยล์เย็น-ร้อนผิดพลาด (Communication)" onclick="toggleSymptom(this)">📡 สื่อสารคอยล์เย็น-ร้อนผิดพลาด</button>
-              <button type="button" class="symptom-btn" data-symptom="เปิดไม่ติด หน้าจอไม่แสดงผล (บอร์ดไม่จ่ายไฟ)" onclick="toggleSymptom(this)">🔌 เปิดไม่ติด หน้าจอไม่แสดงผล</button>
-              <button type="button" class="symptom-btn" data-symptom="คอม Inverter เร่งรอบไม่ขึ้น" onclick="toggleSymptom(this)">📉 คอม Inverter เร่งรอบไม่ขึ้น</button>
-            </div>
-          </div>
-
-          <!-- Error Code & LED Blink Counter -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-800">
-            <div>
-              <label for="error-code-input" class="block text-xs font-bold text-slate-300 mb-1">รหัส Error Code ที่แสดงหน้าเครื่อง/รีโมท</label>
-              <input type="text" id="error-code-input" oninput="updateLiveReport()" placeholder="เช่น U4, E5, H6, CH05, F0" />
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-bold text-slate-400">ไฟกระพริบ Indoor</div>
-                <div id="indoor-blink-display" class="text-lg font-extrabold text-sky-400">0 <span class="text-xs text-slate-400">ครั้ง</span></div>
-              </div>
-              <div class="flex gap-1.5">
-                <button type="button" onclick="tapBlink('indoor')" class="px-3 py-2 rounded-xl bg-sky-700 hover:bg-sky-600 text-xs font-extrabold text-white">👆 กดนับ</button>
-                <button type="button" onclick="resetBlinkCounters()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">รีเซ็ต</button>
-              </div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-xs font-bold text-slate-400">ไฟกระพริบ Outdoor</div>
-                <div id="outdoor-blink-display" class="text-lg font-extrabold text-amber-400">0 <span class="text-xs text-slate-400">ครั้ง</span></div>
-              </div>
-              <div class="flex gap-1.5">
-                <button type="button" onclick="tapBlink('outdoor')" class="px-3 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-xs font-extrabold text-white">👆 กดนับ</button>
-                <button type="button" onclick="resetBlinkCounters()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">รีเซ็ต</button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <label for="symptom-notes" class="block text-xs font-bold text-slate-300 mb-1">รายละเอียดเพิ่มเติมหน้างาน</label>
-            <input type="text" id="symptom-notes" oninput="updateLiveReport()" placeholder="เช่น เพิ่งล้างแอร์มา 2 วัน, เสียงดังบริเวณคอยล์ร้อน..." />
-          </div>
-
-          <button type="button" id="btn-run-diagnosis" onclick="runComprehensiveDiagnosis()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 text-white font-extrabold text-sm sm:text-base shadow-lg">
-            🚀 วิเคราะห์อาการทั้งหมดร่วมกับค่าที่วัดได้
-          </button>
-
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
-            <div class="text-xs font-extrabold text-sky-400">📋 ผลการวิเคราะห์สาเหตุและแนวทางตรวจซ่อม:</div>
-            <pre id="diagnosis-result-box" class="text-xs sm:text-sm font-sans text-slate-200 whitespace-pre-wrap leading-relaxed">เลือกอาการเสียหรือกรอกค่าเกจ/เซนเซอร์/ระบบไฟฟ้า แล้วกดปุ่ม "วิเคราะห์อาการทั้งหมดร่วมกับค่าที่วัดได้"</pre>
-          </div>
-        </div>
-      </section>
-
-      <!-- =================================================================== -->
-      <!-- TAB 2: REFRIGERANT & GAUGES                                         -->
-      <!-- =================================================================== -->
-      <section id="panel-gauges" class="hidden ws-panel space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <h2 class="text-base sm:text-lg font-extrabold text-white">🌡️ ระบบน้ำยา &amp; เกจวัดแรงดัน (R32 / R410A / R22)</h2>
-            <span id="gauge-overall-badge" class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-600 text-xs font-extrabold text-emerald-300">● แรงดันอยู่ในเกณฑ์ปกติ</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label for="static-low-psi" class="block text-xs font-bold text-slate-300 mb-1">แรงดันพัก Low Static (PSI)</label>
-              <input type="number" id="static-low-psi" oninput="evaluateGauges()" placeholder="เช่น 240" />
-            </div>
-            <div>
-              <label for="static-high-psi" class="block text-xs font-bold text-slate-300 mb-1">แรงดันพัก High Static (PSI)</label>
-              <input type="number" id="static-high-psi" oninput="evaluateGauges()" placeholder="เช่น 240" />
-            </div>
-            <div>
-              <label for="run-low-psi" class="block text-xs font-bold text-slate-300 mb-1">แรงดันเดินเครื่อง Low (PSI)</label>
-              <input type="number" id="run-low-psi" value="128" oninput="evaluateGauges()" />
-            </div>
-            <div>
-              <label for="run-high-psi" class="block text-xs font-bold text-slate-300 mb-1">แรงดันเดินเครื่อง High (PSI)</label>
-              <input type="number" id="run-high-psi" value="420" oninput="evaluateGauges()" />
-            </div>
-            <div>
-              <label for="temp-suction-line" class="block text-xs font-bold text-slate-300 mb-1">อุณหภูมิท่อดูด Suction (°C)</label>
-              <input type="number" step="0.1" id="temp-suction-line" value="12.5" oninput="evaluateGauges()" />
-            </div>
-            <div>
-              <label for="temp-liquid-line" class="block text-xs font-bold text-slate-300 mb-1">อุณหภูมิท่อส่ง Liquid (°C)</label>
-              <input type="number" step="0.1" id="temp-liquid-line" value="38.0" oninput="evaluateGauges()" />
-            </div>
-            <div>
-              <label for="temp-return-air" class="block text-xs font-bold text-slate-300 mb-1">อุณหภูมิลมเข้า Return (°C)</label>
-              <input type="number" step="0.1" id="temp-return-air" value="27.5" oninput="evaluateGauges()" />
-            </div>
-            <div>
-              <label for="temp-supply-air" class="block text-xs font-bold text-slate-300 mb-1">อุณหภูมิลมออก Supply (°C)</label>
-              <input type="number" step="0.1" id="temp-supply-air" value="14.0" oninput="evaluateGauges()" />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="text-xs text-slate-400 font-bold">Delta-T (ผลต่างลมเข้า-ออก)</div>
-              <div id="calc-deltat" class="text-base font-extrabold text-sky-400">13.5 °C (ปกติ)</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="text-xs text-slate-400 font-bold">Superheat (SH)</div>
-              <div id="calc-superheat" class="text-base font-extrabold text-cyan-400">8.5 K (ปกติ)</div>
-            </div>
-            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
-              <div class="text-xs text-slate-400 font-bold">Subcooling (SC)</div>
-              <div id="calc-subcooling" class="text-base font-extrabold text-emerald-400">7.0 K (ปกติ)</div>
-            </div>
-          </div>
-
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-1">
-            <p id="static-eval-text" class="text-xs text-slate-400">กรอกค่าแรงดันขณะพักเครื่องเพื่อเช็กปริมาณน้ำยาเริ่มต้นหรืออาการวาล์วรั่ว</p>
-            <p id="gauge-diagnosis-summary" class="text-xs sm:text-sm font-bold text-emerald-300 pt-1">✅ ระบบน้ำยาและการแลกเปลี่ยนความร้อนทำงานสมดุลปกติ</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- =================================================================== -->
-      <!-- TAB 3: NTC SENSORS                                                  -->
-      <!-- =================================================================== -->
-      <section id="panel-sensors" class="hidden ws-panel space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-white">🔌 ตรวจเช็กค่าเซนเซอร์ NTC 5 จุด (ค่าความต้านทาน kΩ และแรงดัน V DC)</h2>
-              <p class="text-xs text-slate-400">ค่ามาตรฐานอ้างอิงที่อุณหภูมิ 25°C (เลือกยี่ห้อแอร์ด้านบนแล้วกดปุ่มตั้งค่าอัตโนมัติได้ทันที)</p>
-            </div>
-            <button type="button" onclick="autoSetNtcByBrand()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold shadow">
-              ⚡ ตั้งค่ามาตรฐานตามยี่ห้อ
-            </button>
-          </div>
-          <div id="ntc-sensors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-      </section>
-
-      <!-- =================================================================== -->
-      <!-- TAB 4: ELECTRICAL & INVERTER IPM 6-STEP REPAIR                      -->
-      <!-- =================================================================== -->
-      <section id="panel-electrical" class="hidden ws-panel space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <h2 class="text-base sm:text-lg font-extrabold text-white">⚡ ระบบไฟฟ้า V / A และเช็ก Inverter U-V-W</h2>
-            <span id="elec-overall-badge" class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-600 text-xs font-extrabold text-emerald-300">● ระบบไฟฟ้าปกติ</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div>
-              <label for="volt-ln" class="block text-xs font-bold text-slate-300 mb-1">แรงดันไฟ L - N (V AC)</label>
-              <input type="number" id="volt-ln" value="224" oninput="evaluateElectrical()" />
-            </div>
-            <div>
-              <label for="volt-lg" class="block text-xs font-bold text-slate-300 mb-1">แรงดันไฟ L - G (V AC)</label>
-              <input type="number" id="volt-lg" value="223" oninput="evaluateElectrical()" />
-            </div>
-            <div>
-              <label for="volt-ng" class="block text-xs font-bold text-slate-300 mb-1">แรงดันไฟ N - G (V AC)</label>
-              <input type="number" step="0.1" id="volt-ng" value="0.8" oninput="evaluateElectrical()" />
-            </div>
-            <div>
-              <label for="amp-rated" class="block text-xs font-bold text-slate-300 mb-1">กระแสพิกัด RLA เนมเพลต (A)</label>
-              <input type="number" step="0.1" id="amp-rated" value="5.4" oninput="evaluateElectrical()" />
-            </div>
-            <div>
-              <label for="amp-measured" class="block text-xs font-bold text-slate-300 mb-1">กระแสที่วัดได้จริง (A)</label>
-              <input type="number" step="0.1" id="amp-measured" value="4.8" oninput="evaluateElectrical()" />
-            </div>
-            <div>
-              <label for="inv-dcbus" class="block text-xs font-bold text-slate-300 mb-1">ไฟ DC Link คาปาซิเตอร์ (V DC)</label>
-              <input type="number" id="inv-dcbus" value="315" oninput="evaluateElectrical()" />
-            </div>
-          </div>
-
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
-            <p id="elec-diagnosis-summary" class="text-xs sm:text-sm font-bold text-emerald-300">✅ แรงดันไฟเมนและกระแสคอมเพรสเซอร์อยู่ในเกณฑ์ปกติ</p>
-          </div>
-        </div>
-
-        <!-- Step-by-Step Inverter & IPM Repair Procedure (6 Steps) -->
-        <div class="bg-slate-900 border border-purple-700/50 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <div>
-              <h3 class="text-sm sm:text-base font-extrabold text-purple-300">🛠️ ขั้นตอนตรวจเช็กภาคกำลัง Inverter &amp; โมดูล IPM (6 ขั้นตอนงานตรวจซ่อม)</h3>
-              <p class="text-xs text-slate-400">ติ๊กขั้นตอนที่ตรวจเช็กแล้วเพื่อซิงก์ลงใบรายงานผลอัตโนมัติ</p>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="copyIpmProcedure()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">📋 คัดลอกขั้นตอนซ่อม IPM</button>
-              <button type="button" onclick="saveIpmProcedureToLocalKb()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-extrabold text-white">💾 บันทึกขั้นตอนซ่อมลงคลังข้อมูลในเครื่อง</button>
-            </div>
-          </div>
-
-          <div class="space-y-2 text-xs sm:text-sm">
-            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-              <input type="checkbox" class="ipm-step-chk mt-1" value="ขั้นตอน 1: ตัดเบรกเกอร์ รอ 3-5 นาที และวัดคายประจุ DC Link เหลือ < 10V DC" onchange="updateLiveReport()" />
-              <span><strong class="text-sky-300">ขั้นตอนที่ 1 (ความปลอดภัย):</strong> ตัดเบรกเกอร์หลัก รอ 3–5 นาที และวัดแรงดันค่อมคาปาซิเตอร์ตัวใหญ่ (DC Link) ต้องคายประจุเหลือ <strong class="text-white">&lt; 10V DC</strong> ก่อนแตะแผงวงจร</span>
-            </label>
-            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-              <input type="checkbox" class="ipm-step-chk mt-1" value="ขั้นตอน 2: วัดไดโอด Bridge Rectifier (~ เทียบ + / -) ค่าปกติ 0.45–0.65V" onchange="updateLiveReport()" />
-              <span><strong class="text-sky-300">ขั้นตอนที่ 2 (ภาคเรียงกระแส):</strong> ตั้งย่านวัดไดโอด วัด Bridge Rectifier ขา AC (~) เทียบขั้วบวก (+) และลบ (-) ค่าปกติ <strong class="text-white">0.45–0.65V</strong> และไม่ขึ้น 0.00V (ช็อต)</span>
-            </label>
-            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-              <input type="checkbox" class="ipm-step-chk mt-1" value="ขั้นตอน 3: ถอดสายคอม วัดไดโอดโมดูล IPM 6 จุด (P/N เทียบ U-V-W) ค่าปกติ 0.40–0.65V" onchange="updateLiveReport()" />
-              <span><strong class="text-sky-300">ขั้นตอนที่ 3 (วัดโมดูล IPM 6 จุด):</strong> ถอดสายคอมเพรสเซอร์ วัดไดโอดเทียบขา P(+) และ N(-) กับขาเอาต์พุต U, V, W ทั้ง 6 คู่ ค่าต้องเท่ากัน <strong class="text-white">0.40–0.65V</strong></span>
-            </label>
-            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-              <input type="checkbox" class="ipm-step-chk mt-1" value="ขั้นตอน 4: วัดขดลวดคอมเพรสเซอร์ U-V, V-W, W-U (0.7–3.5 Ω) และฉนวนลงกราวด์ (> 2 MΩ)" onchange="updateLiveReport()" />
-              <span><strong class="text-sky-300">ขั้นตอนที่ 4 (เช็กคอมเพรสเซอร์):</strong> วัดความต้านทานขดลวด U-V, V-W, W-U เท่ากันทุกคู่ (<strong class="text-white">0.7–3.5 Ω</strong>) และวัดเทียบท่อทองแดง/กราวด์ต้อง <strong class="text-white">&gt; 2 MΩ</strong></span>
-            </label>
-            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-              <input type="checkbox" class="ipm-step-chk mt-1" value="ขั้นตอน 5: ตรวจสอบไฟเลี้ยงเกตไดรเวอร์ +15V DC และไฟเลี้ยง MCU 5V / 3.3V" onchange="updateLiveReport()" />
-              <span><strong class="text-sky-300">ขั้นตอนที่ 5 (ภาคจ่ายไฟควบคุม):</strong> ตรวจสอบไฟเลี้ยงวงจรขับ IPM (<strong class="text-white">+15V DC</strong>) และไฟเลี้ยงซีพียู MCU (<strong class="text-white">5V / 3.3V</strong>) ต้องนิ่งไม่ตก</span>
-            </label>
-            <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer">
-              <input type="checkbox" class="ipm-step-chk mt-1" value="ขั้นตอน 6: ทาซิลิโคนระบายความร้อน IPM ประกอบซิงก์ และวัดสมดุลกระแส 3 เฟส U-V-W" onchange="updateLiveReport()" />
-              <span><strong class="text-sky-300">ขั้นตอนที่ 6 (ประกอบและทดสอบ):</strong> ทาซิลิโคนระบายความร้อนใต้โมดูล IPM ขันน็อตซิงก์ให้แน่น ประกอบสาย U-V-W และจับแอมป์ดูสมดุลทั้ง 3 เฟส</span>
-            </label>
-          </div>
-        </div>
-      </section>
-
-      <!-- =================================================================== -->
-      <!-- TAB 5: ONLINE & REPORT                                              -->
-      <!-- =================================================================== -->
-      <section id="panel-online" class="hidden ws-panel space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <h2 class="text-base sm:text-lg font-extrabold text-white">🌐 ใบสรุปรายงานผลการตรวจเช็ก &amp; ส่งข้อมูลคลาวด์</h2>
-            <div class="flex flex-wrap gap-2">
-              <button type="button" onclick="updateLiveReport()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">🔄 อัปเดตใบรายงาน</button>
-              <button type="button" onclick="copyReportToClipboard()" class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-xs font-extrabold text-white">📋 คัดลอกรายงาน</button>
-            </div>
-          </div>
-
-          <textarea id="final-report-textarea" rows="13" class="font-mono text-xs sm:text-sm leading-relaxed"></textarea>
-
-          <!-- Action Buttons: LINE / Google Sheets / Telegram / Broadcast -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
-            <button type="button" onclick="shareToLineAppInstant()" class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm">
-              📱 แชร์เข้าแอป LINE ทันที
-            </button>
-            <button type="button" onclick="sendToGoogleSheets(false)" class="py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs sm:text-sm">
-              📊 บันทึก Google Sheets
-            </button>
-            <button type="button" onclick="sendToLineWebhook(false)" class="py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-extrabold text-xs sm:text-sm">
-              💬 ส่งเข้ากลุ่ม LINE
-            </button>
-            <button type="button" onclick="sendToTelegramGroup(false)" class="py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm">
-              ✈️ ส่งเข้า Telegram
-            </button>
-            <button type="button" id="btn-broadcast-all" onclick="broadcastAllChannels()" class="py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm">
-              🚀 ส่งครบทุกช่องทาง
-            </button>
-          </div>
-
-          <!-- Status Pills -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs bg-slate-950 border border-slate-800 rounded-xl p-3">
-            <div>Google Sheets: <span id="status-pill-gsheet" class="font-extrabold text-slate-400">พร้อมส่งข้อมูล</span></div>
-            <div>LINE Messaging: <span id="status-pill-line" class="font-extrabold text-emerald-400">แชร์เข้าแอปได้ทันที</span></div>
-            <div>Telegram Bot: <span id="status-pill-tg" class="font-extrabold text-slate-400">พร้อมส่งข้อมูล</span></div>
-          </div>
-
-          <!-- Cloud Config Form -->
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h3 class="text-xs sm:text-sm font-extrabold text-sky-300">⚙️ ตั้งค่าการเชื่อมต่อ Google Sheets / LINE / Telegram</h3>
-              <button type="button" onclick="toggleAppsScriptGuide()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300">
-                📋 ดูโค้ด Google Apps Script (Code.gs)
-              </button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Google Apps Script Web App URL</label>
-                <input type="url" id="gsheet-webapp-url" oninput="syncCloudInputs('tab')" placeholder="https://script.google.com/macros/s/.../exec" />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">LINE Webhook / Apps Script URL</label>
-                <input type="url" id="line-webhook-url" oninput="syncCloudInputs('tab')" placeholder="https://..." />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Telegram Bot Token</label>
-                <input type="password" id="tg-bot-token" autocomplete="new-password" oninput="syncCloudInputs('tab')" placeholder="123456789:AAH..." />
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-slate-300 mb-1">Telegram Chat ID</label>
-                <input type="text" id="tg-chat-id" oninput="syncCloudInputs('tab')" placeholder="-1001234567890" />
-              </div>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                <input type="checkbox" id="gsheet-autosync-chk" onchange="saveCloudIntegrationsConfig()" />
-                <span>บันทึกอัตโนมัติลง Google Sheets เมื่อกดวิเคราะห์อาการ</span>
-              </label>
-              <button type="button" onclick="saveCloudIntegrationsConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
-                💾 บันทึกการตั้งค่าคลาวด์
-              </button>
-            </div>
-
-            <!-- Collapsible Apps Script Code -->
-            <div id="apps-script-guide-box" class="hidden pt-2 border-t border-slate-800 space-y-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-amber-300">คัดลอกโค้ดนี้วางใน Google Sheets &gt; ส่วนขยาย &gt; Apps Script แล้ว Deploy เป็น Web App (Anyone):</span>
-                <button type="button" onclick="copyAppsScriptCode()" class="px-3 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-xs font-bold text-white">📋 คัดลอก Code.gs</button>
-              </div>
-              <pre id="apps-script-code-content" class="bg-slate-900 border border-slate-800 rounded-xl p-3 text-xs text-slate-300 overflow-x-auto">function doPost(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(['วันที่-เวลา', 'รหัสงาน', 'ช่างผู้ตรวจ', 'ลูกค้า', 'สถานที่', 'ยี่ห้อแอร์', 'ระบบ', 'น้ำยา', 'BTU', 'อาการเสีย', 'ค่าเกจ', 'เซนเซอร์ NTC', 'ระบบไฟฟ้า', 'ผลวิเคราะห์', 'ใบรายงานเต็ม']);
-  }
-  var d = JSON.parse(e.postData.contents);
-  sheet.appendRow([d.timestamp, d.jobId, d.technician, d.customer, d.location, d.brand, d.systemType, d.refrigerant, d.btu, d.symptoms, d.gauges, d.ntcSummary, d.electricalSummary, d.diagnosis, d.fullReport]);
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok' })).setMimeType(ContentService.MimeType.JSON);
-}</pre>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <!-- ======================================================================= -->
-  <!-- 3. BACKEND SECURITY LOCK GATE MODAL (SHA-256)                           -->
-  <!-- ======================================================================= -->
-  <div id="backend-lock-modal" class="hidden modal-backdrop z-[70]">
-    <div class="bg-slate-900 border border-indigo-500/70 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-indigo-600/30 border border-indigo-400/60 flex items-center justify-center text-xl">🔐</div>
-          <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-white">ยืนยันตัวตนเข้าสู่ระบบหลังบ้าน</h2>
-            <p class="text-xs text-slate-400">ป้องกันการแก้ไขตั้งค่าระบบและรีเซ็ตข้อมูล (SHA-256)</p>
-          </div>
-        </div>
-        <button type="button" onclick="closeBackendLockModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs font-bold text-slate-200">✕ ปิด</button>
-      </div>
-
-      <div id="default-pin-hint-box" class="p-3 rounded-xl bg-amber-950/50 border border-amber-600/60 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
-        <span>🔑 รหัสผ่านเริ่มต้นครั้งแรก: <strong class="text-white text-sm tracking-widest">1234</strong></span>
-        <button type="button" onclick="resetBackendPassToDefault()" class="px-2.5 py-1 rounded-lg bg-amber-900/80 hover:bg-amber-800 border border-amber-500/60 text-[11px] font-bold text-amber-100">🔄 รีเซ็ตเป็น 1234</button>
-      </div>
-
-      <div class="space-y-1.5">
-        <label for="backend-lock-input" class="block text-xs font-bold text-slate-300">กรอกรหัสผ่านหรือกดแป้นตัวเลข (PIN / Password)</label>
-        <div class="relative flex items-center">
-          <input type="password" id="backend-lock-input" autocomplete="new-password" onkeydown="if(event.key==='Enter') verifyBackendPasscode()" placeholder="กรอกรหัสผ่าน..." class="text-center text-lg font-extrabold tracking-widest pr-12" />
-          <button type="button" onclick="toggleLockInputVisibility()" id="btn-toggle-lock-vis" class="absolute right-3 text-slate-400 hover:text-white text-sm font-bold">👁️</button>
-        </div>
-        <p id="backend-lock-error" class="hidden text-xs font-bold text-rose-400 text-center pt-1">❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</p>
-      </div>
-
-      <div class="grid grid-cols-3 gap-2 pt-1">
-        <button type="button" onclick="appendLockDigit('1')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">1</button>
-        <button type="button" onclick="appendLockDigit('2')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">2</button>
-        <button type="button" onclick="appendLockDigit('3')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">3</button>
-        <button type="button" onclick="appendLockDigit('4')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">4</button>
-        <button type="button" onclick="appendLockDigit('5')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">5</button>
-        <button type="button" onclick="appendLockDigit('6')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">6</button>
-        <button type="button" onclick="appendLockDigit('7')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">7</button>
-        <button type="button" onclick="appendLockDigit('8')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">8</button>
-        <button type="button" onclick="appendLockDigit('9')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">9</button>
-        <button type="button" onclick="clearLockDigits()" class="py-3 rounded-xl bg-rose-950/70 hover:bg-rose-900 border border-rose-800/70 text-xs font-extrabold text-rose-200">ล้างค่า</button>
-        <button type="button" onclick="appendLockDigit('0')" class="py-3 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 text-base font-extrabold text-white">0</button>
-        <button type="button" onclick="backspaceLockDigit()" class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-extrabold text-amber-300">⌫ ลบ</button>
-      </div>
-
-      <button type="button" onclick="verifyBackendPasscode()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white font-extrabold text-sm sm:text-base shadow-lg">
-        🔓 ปลดล็อกเข้าสู่เมนูหลังบ้าน
-      </button>
     </div>
   </div>
 
-  <!-- ======================================================================= -->
-  <!-- 4. BACKEND CONTROL PANEL MODAL                                          -->
-  <!-- ======================================================================= -->
-  <div id="backend-settings-modal" class="hidden modal-backdrop z-[65]">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-3">
-          <img id="modal-logo-preview" alt="Logo" class="w-10 h-10 rounded-xl border border-sky-500/50 bg-slate-950 p-0.5" />
+  <!-- ==================== MAIN DIAGNOSTIC WORKSPACE ==================== -->
+  <div id="workspace-view" class="hidden">
+    <div class="topbar">
+      <div class="topbar-group">
+        <button type="button" class="btn btn-sm" onclick="goHome()">🏠 หน้าหลัก</button>
+        <button type="button" class="btn btn-sm" onclick="prevTab()">⬅️ ย้อนกลับ</button>
+        <button type="button" class="btn btn-sm" onclick="resetCurrentJobForm()">🔄 รีเฟรช</button>
+      </div>
+      <div class="topbar-group">
+        <div class="font-switcher">
+          <button type="button" onclick="setFontSize('sm')" id="wfbtn-sm">เล็ก</button>
+          <button type="button" onclick="setFontSize('md')" id="wfbtn-md" class="active">กลาง</button>
+          <button type="button" onclick="setFontSize('lg')" id="wfbtn-lg">ใหญ่</button>
+        </div>
+        <button type="button" class="btn btn-purple btn-sm" onclick="openBackendGate()">⚙️ ตั้งค่าหลังบ้าน</button>
+        <button type="button" class="btn btn-success btn-sm" onclick="handleInstallClick()">📲 ติดตั้งแอป</button>
+      </div>
+    </div>
+
+    <!-- Job & Customer Form (2 Sections) -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 ข้อมูลหน้างานและเครื่องปรับอากาศ</div>
+        <span class="status-pill pill-ok" id="pwa-status-badge">พร้อมใช้งานหน้างาน</span>
+      </div>
+      <div class="grid-2">
+        <div style="background:rgba(15,23,42,0.55); border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-weight:700; color:var(--primary); margin-bottom:8px;">ส่วนที่ 1: ข้อมูลลูกค้า / สถานที่</div>
+          <div class="grid-2">
+            <div>
+              <label>ชื่อลูกค้า / หน่วยงาน</label>
+              <input type="text" id="cust-name" placeholder="เช่น คุณสมชาย / ห้องประชุม 2" oninput="syncReport()">
+            </div>
+            <div>
+              <label>เบอร์โทรศัพท์</label>
+              <input type="tel" id="cust-phone" placeholder="08x-xxx-xxxx" oninput="syncReport()">
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label>สถานที่ติดตั้ง / อาคาร / ห้อง</label>
+            <input type="text" id="cust-location" placeholder="เช่น บ้านเลขที่ 99 หมู่ 2 ต.บางนาค" oninput="syncReport()">
+          </div>
+        </div>
+
+        <div style="background:rgba(15,23,42,0.55); border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <div style="font-weight:700; color:var(--accent); margin-bottom:8px;">ส่วนที่ 2: ข้อมูลเครื่องปรับอากาศ</div>
+          <div class="grid-2">
+            <div>
+              <label>ยี่ห้อแอร์ (25 ยี่ห้อ)</label>
+              <select id="ac-brand" onchange="onBrandChange()"></select>
+            </div>
+            <div>
+              <label>รุ่น / ขนาด BTU</label>
+              <input type="text" id="ac-model" placeholder="เช่น FTKQ12UV2S / 12,000 BTU" oninput="syncReport()">
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              <label>ระบบคอมเพรสเซอร์</label>
+              <select id="ac-type" onchange="syncReport()">
+                <option value="Inverter">Inverter (อินเวอร์เตอร์)</option>
+                <option value="Fixed Speed">Fixed Speed (ธรรมดา)</option>
+              </select>
+            </div>
+            <div>
+              <label>สารทำความเย็น (น้ำยา)</label>
+              <select id="ac-ref" onchange="updateRefStandard(); syncReport();">
+                <option value="R32">R32</option>
+                <option value="R410A">R410A</option>
+                <option value="R22">R22</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 Main Navigation Tabs -->
+    <div class="tabs-nav">
+      <button type="button" class="tab-btn active" onclick="switchTab(1)" id="tab-btn-1">🔍 1. วิเคราะห์อาการ &amp; AI</button>
+      <button type="button" class="tab-btn" onclick="switchTab(2)" id="tab-btn-2">❄️ 2. ระบบน้ำยา &amp; เกจวัด</button>
+      <button type="button" class="tab-btn" onclick="switchTab(3)" id="tab-btn-3">🌡️ 3. เซนเซอร์ NTC</button>
+      <button type="button" class="tab-btn" onclick="switchTab(4)" id="tab-btn-4">⚡ 4. ระบบไฟฟ้า &amp; IPM</button>
+      <button type="button" class="tab-btn" onclick="switchTab(5)" id="tab-btn-5">🌐 5. ออนไลน์ &amp; รายงาน</button>
+    </div>
+
+    <!-- ==================== TAB 1: SYMPTOMS & AI ==================== -->
+    <div id="tab-pane-1" class="tab-pane active">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔍 วิเคราะห์อาการเสีย 3 หมวดหมู่หลัก</div>
+          <button type="button" class="btn btn-purple btn-sm" onclick="openPublicKbModal()">📚 คลังข้อมูลที่บันทึกไว้ (<span id="kb-count-badge">0</span>)</button>
+        </div>
+
+        <div class="grid-3">
           <div>
-            <h2 class="text-base sm:text-xl font-extrabold text-white">⚙️ ตั้งค่าระบบหลังบ้าน (Backend Control Panel)</h2>
-            <p class="text-xs text-slate-400">จัดการการเชื่อมต่อ Cloud API ความปลอดภัยรหัสผ่าน ดึงข้อมูล AI และรีเซ็ตระบบ</p>
+            <div style="font-weight:700; color:var(--primary); margin-bottom:8px;">หมวด 1: ความเย็น / ระบบน้ำยา</div>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="แอร์ไม่เย็น มีแต่ลมออก" onchange="analyzeSymptoms()"><span>แอร์ไม่เย็น มีแต่ลมออก</span></label>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="เย็นน้อย เย็นไม่ฉ่ำ สู้แดดไม่ได้" onchange="analyzeSymptoms()"><span>เย็นน้อย เย็นไม่ฉ่ำ สู้แดดไม่ได้</span></label>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="น้ำแข็งเกาะท่อเล็ก (Liquid) / แผงคอยล์เย็น" onchange="analyzeSymptoms()"><span>น้ำแข็งเกาะท่อเล็ก / แผงคอยล์เย็น</span></label>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="น้ำหยดคอยล์เย็น / ท่อน้ำทิ้งตัน" onchange="analyzeSymptoms()"><span>น้ำหยดคอยล์เย็น / ท่อน้ำทิ้งตัน</span></label>
           </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="lockBackendNow()" class="px-3 py-1.5 rounded-xl bg-amber-950/90 hover:bg-amber-900 border border-amber-600/70 text-xs font-bold text-amber-200">🔒 ล็อกหน้าจอ</button>
-          <button type="button" onclick="closeBackendSettings()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs font-bold text-slate-200">✕ ปิดหน้าต่าง</button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap gap-1.5 border-b border-slate-800 pb-3">
-        <button type="button" onclick="switchBackendSubTab('connections')" id="backend-tab-btn-connections" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow">📡 ข้อมูลการเชื่อมต่อระบบ</button>
-        <button type="button" onclick="switchBackendSubTab('security')" id="backend-tab-btn-security" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-amber-300 border border-slate-800">🔐 ความปลอดภัย &amp; รหัสผ่าน</button>
-        <button type="button" onclick="switchBackendSubTab('techai')" id="backend-tab-btn-techai" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-300 border border-slate-800">🤖 ดึงข้อมูล AI API ทางเทคนิค</button>
-        <button type="button" onclick="switchBackendSubTab('reset')" id="backend-tab-btn-reset" class="backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-rose-300 border border-slate-800">🧹 รีเซ็ตข้อมูลทั้งหมด</button>
-      </div>
-
-      <!-- SUB-PANEL 1: CONNECTIONS -->
-      <div id="backend-panel-connections" class="backend-subpanel space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm sm:text-base font-extrabold text-sky-300">📡 สถานะการเชื่อมต่อระบบและ Cloud API</h3>
-          <button type="button" onclick="checkAllBackendConnections()" class="px-3.5 py-1.5 rounded-xl bg-sky-700 hover:bg-sky-600 text-xs font-extrabold text-white">🔄 ทดสอบการเชื่อมต่อทั้งหมด</button>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-white">🐙 GitHub Repository &amp; Pages</span>
-              <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 text-[11px] font-bold">● ออนไลน์</span>
-            </div>
-            <p class="text-slate-400 break-all">https://purongair-app.github.io/PUROnG-SmartDiag/</p>
-          </div>
-          <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-extrabold text-white">📊 Google Sheets Auto-Save</span>
-              <span id="conn-badge-gsheet" class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[11px] font-bold">● ยังไม่ตั้งค่า</span>
-            </div>
-            <p class="text-slate-400">บันทึกประวัติงานซ่อมอัตโนมัติผ่าน Apps Script Web App</p>
-          </div>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label for="backend-gemini-key" class="text-xs sm:text-sm font-extrabold text-amber-300">🧠 Google Gemini Technical AI API Key (ไม่บังคับ)</label>
-            <span id="gemini-key-badge" class="text-xs font-bold text-slate-400">ยังไม่เชื่อมต่อคีย์</span>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="password" id="backend-gemini-key" autocomplete="new-password" placeholder="วาง Gemini API Key (AIzaSy...) เพื่อวิเคราะห์เชิงลึก" />
-            <button type="button" onclick="saveBackendGeminiKey()" class="shrink-0 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-extrabold">💾 บันทึก Key</button>
-          </div>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
-          <h4 class="text-xs sm:text-sm font-extrabold text-emerald-300">☁️ ตั้งค่าด่วน: Google Sheets / LINE / Telegram</h4>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Google Apps Script Web App URL</label>
-              <input type="url" id="backend-gsheet-url" oninput="syncCloudInputs('backend')" placeholder="https://script.google.com/macros/s/.../exec" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">LINE Webhook / Apps Script URL</label>
-              <input type="url" id="backend-line-webhook" oninput="syncCloudInputs('backend')" placeholder="https://..." />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Telegram Bot Token</label>
-              <input type="password" id="backend-tg-token" autocomplete="new-password" oninput="syncCloudInputs('backend')" placeholder="123456789:AAH..." />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-300 mb-1">Telegram Chat ID</label>
-              <input type="text" id="backend-tg-chatid" oninput="syncCloudInputs('backend')" placeholder="-1001234567890" />
-            </div>
-          </div>
-          <button type="button" onclick="saveCloudIntegrationsConfig()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">💾 บันทึกการตั้งค่าคลาวด์ทั้งหมด</button>
-        </div>
-      </div>
-
-      <!-- SUB-PANEL 2: SECURITY -->
-      <div id="backend-panel-security" class="hidden backend-subpanel space-y-4">
-        <h3 class="text-sm sm:text-base font-extrabold text-amber-300">🔐 ตั้งค่ารหัสผ่านเข้าสู่ระบบหลังบ้าน (SHA-256 Encryption)</h3>
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3">
           <div>
-            <label for="sec-old-pass" class="block text-xs font-bold text-slate-300 mb-1">รหัสผ่านเดิม (ค่าเริ่มต้นคือ 1234)</label>
-            <input type="password" id="sec-old-pass" autocomplete="new-password" placeholder="กรอกรหัสผ่านเดิม..." />
+            <div style="font-weight:700; color:var(--warn); margin-bottom:8px;">หมวด 2: คอมเพรสเซอร์ / พัดลม / ไฟฟ้า</div>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="คอยล์ร้อนไม่ทำงาน / คอมไม่สตาร์ท" onchange="analyzeSymptoms()"><span>คอยล์ร้อนไม่ทำงาน / คอมไม่สตาร์ท</span></label>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="คอมเพรสเซอร์ทำงานแล้วตัด (Overload / กระแสเกิน)" onchange="analyzeSymptoms()"><span>คอมทำงานแล้วตัด (Overload / กระแสเกิน)</span></label>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="เปิดแอร์แล้วเบรกเกอร์ทริป / ไฟช็อต" onchange="analyzeSymptoms()"><span>เปิดแอร์แล้วเบรกเกอร์ทริป / ไฟช็อต</span></label>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="พัดลมคอยล์เย็นหรือคอยล์ร้อนไม่หมุน / หมุนช้า" onchange="analyzeSymptoms()"><span>พัดลมคอยล์เย็น/คอยล์ร้อนไม่หมุน</span></label>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="sec-new-pass" class="block text-xs font-bold text-slate-300 mb-1">รหัสผ่านใหม่ (อย่างน้อย 4 ตัวอักษร)</label>
-              <input type="password" id="sec-new-pass" autocomplete="new-password" placeholder="ตั้งรหัสผ่านใหม่..." />
-            </div>
-            <div>
-              <label for="sec-confirm-pass" class="block text-xs font-bold text-slate-300 mb-1">ยืนยันรหัสผ่านใหม่อีกครั้ง</label>
-              <input type="password" id="sec-confirm-pass" autocomplete="new-password" placeholder="กรอกรหัสผ่านใหม่อีกครั้ง..." />
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="changeBackendPasscode()" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-extrabold">🔐 บันทึกรหัสผ่านใหม่</button>
-            <button type="button" onclick="resetBackendPassToDefault()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">🔄 คืนค่ารหัสเริ่มต้น (1234)</button>
+          <div>
+            <div style="font-weight:700; color:var(--accent); margin-bottom:8px;">หมวด 3: บอร์ดควบคุม / เซนเซอร์ / Error</div>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="ไฟหน้าเครื่องกระพริบ / ขึ้นรหัส Error Code" onchange="analyzeSymptoms()"><span>ไฟหน้าเครื่องกระพริบ / ขึ้น Error Code</span></label>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="สื่อสารระหว่างคอยล์เย็น-คอยล์ร้อนผิดพลาด (Communication)" onchange="analyzeSymptoms()"><span>สื่อสารคอยล์เย็น-ร้อนผิดพลาด (Comm)</span></label>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="เปิดไม่ติด หน้าจอไม่แสดงผล (ภาคจ่ายไฟบอร์ด)" onchange="analyzeSymptoms()"><span>เปิดไม่ติด หน้าจอไม่แสดงผล</span></label>
+            <label class="check-item"><input type="checkbox" class="sym-chk" value="คอมเพรสเซอร์เร่งรอบไม่ขึ้น (Inverter IPM / เซนเซอร์เพี้ยน)" onchange="analyzeSymptoms()"><span>คอมเร่งรอบไม่ขึ้น (Inverter / เซนเซอร์เพี้ยน)</span></label>
           </div>
         </div>
-      </div>
 
-      <!-- SUB-PANEL 3: TECHNICAL AI & LOCAL OFFLINE KB -->
-      <div id="backend-panel-techai" class="hidden backend-subpanel space-y-4">
-        <h3 class="text-sm sm:text-base font-extrabold text-sky-300">🤖 ดึงข้อมูล AI API &amp; ฐานข้อมูลทางเทคนิคจากแหล่งต่างๆ</h3>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="grid-3" style="margin-top:12px;">
           <div>
-            <label for="tech-source-select" class="block text-xs font-bold text-slate-300 mb-1">แหล่งข้อมูลเทคนิค</label>
-            <select id="tech-source-select">
-              <option value="ai_manual">1. คู่มือซ่อม &amp; Error Code (Gemini AI)</option>
-              <option value="pt_chart">2. ตารางน้ำยา PT Chart &amp; SH/SC</option>
-              <option value="inverter_circuit">3. วงจร Inverter / IPM / NTC</option>
-              <option value="github_json">4. ฐานข้อมูล GitHub Raw JSON</option>
+            <label>รหัส Error Code ที่หน้าจอ / รีโมท</label>
+            <input type="text" id="err-code-input" placeholder="เช่น E5, U4, H6, CH05, F0" oninput="analyzeSymptoms()">
+          </div>
+          <div>
+            <label>ตัวนับไฟกระพริบ Indoor (คอยล์เย็น)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="blink-indoor" value="0" min="0" oninput="analyzeSymptoms()">
+              <button type="button" class="btn btn-primary btn-sm" onclick="tapBlink('blink-indoor')">👆 กดนับ</button>
+              <button type="button" class="btn btn-sm" onclick="resetBlink('blink-indoor')">รีเซ็ต</button>
+            </div>
+          </div>
+          <div>
+            <label>ตัวนับไฟกระพริบ Outdoor (คอยล์ร้อน)</label>
+            <div style="display:flex; gap:6px;">
+              <input type="number" id="blink-outdoor" value="0" min="0" oninput="analyzeSymptoms()">
+              <button type="button" class="btn btn-warn btn-sm" onclick="tapBlink('blink-outdoor')">👆 กดนับ</button>
+              <button type="button" class="btn btn-sm" onclick="resetBlink('blink-outdoor')">รีเซ็ต</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="symptom-diagnosis-box" class="result-box">เลือกอาการเสียด้านบน หรือกรอกรหัส Error Code เพื่อแสดงแนวทางตรวจเช็กเบื้องต้น...</div>
+
+        <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="btn btn-primary" onclick="runDeepAiDiagnosis()">🚀 วิเคราะห์อาการทั้งหมดร่วมกับค่าที่วัดได้ (AI / Smart Engine)</button>
+        </div>
+        <div id="ai-deep-result" class="result-box hidden"></div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: REFRIGERANT & GAUGE ==================== -->
+    <div id="tab-pane-2" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">❄️ ระบบสารทำความเย็น เกจวัดแรงดัน และ Superheat / Subcooling</div>
+          <span class="status-pill pill-ok" id="ref-std-label">มาตรฐาน R32</span>
+        </div>
+
+        <div id="ref-reference-box" class="result-box" style="margin-top:0; margin-bottom:14px;"></div>
+
+        <div class="grid-4">
+          <div>
+            <label>แรงดันขณะปิดเครื่อง Static (PSI)</label>
+            <input type="number" id="psi-static" placeholder="เช่น 240" oninput="calcRefrigerant()">
+          </div>
+          <div>
+            <label>แรงดันด้านดูด Low Side (PSI)</label>
+            <input type="number" id="psi-low" placeholder="เช่น 125" oninput="calcRefrigerant()">
+          </div>
+          <div>
+            <label>แรงดันด้านอัด High Side (PSI)</label>
+            <input type="number" id="psi-high" placeholder="เช่น 410" oninput="calcRefrigerant()">
+          </div>
+          <div>
+            <label>อุณหภูมิท่อดูด Suction (°C)</label>
+            <input type="number" id="temp-suction" placeholder="เช่น 10" oninput="calcRefrigerant()">
+          </div>
+          <div>
+            <label>อุณหภูมิท่อส่ง Liquid (°C)</label>
+            <input type="number" id="temp-liquid" placeholder="เช่น 38" oninput="calcRefrigerant()">
+          </div>
+          <div>
+            <label>อุณหภูมิลมเข้า Return Air (°C)</label>
+            <input type="number" id="temp-return" placeholder="เช่น 28" oninput="calcRefrigerant()">
+          </div>
+          <div>
+            <label>อุณหภูมิลมออก Supply Air (°C)</label>
+            <input type="number" id="temp-supply" placeholder="เช่น 14" oninput="calcRefrigerant()">
+          </div>
+        </div>
+
+        <div id="ref-calc-result" class="result-box">กรอกค่าแรงดัน PSI หรืออุณหภูมิ เพื่อคำนวณ Delta-T, Superheat, Subcooling และประเมินสถานะน้ำยา...</div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: NTC SENSORS (25 BRANDS) ==================== -->
+    <div id="tab-pane-3" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🌡️ ตรวจเช็กเซนเซอร์ NTC 5 จุด (รองรับ 25 ยี่ห้อ)</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="applyBrandNtcDefaults()">⚡ โหลดค่ามาตรฐานตามยี่ห้อที่เลือก</button>
+        </div>
+        <p style="color:var(--text-sub); font-size:0.88rem; margin-bottom:10px;">
+          ค่าอ้างอิงที่อุณหภูมิ 25°C (วัดแบบถอดปลั๊กจะได้ค่า kΩ / วัดขณะเสียบปลั๊กเปิดเครื่องจะได้แรงดัน V DC ประมาณ 1.5V – 3.5V)
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>จุดตรวจวัดเซนเซอร์</th>
+                <th>ค่ามาตรฐาน (kΩ @25°C)</th>
+                <th>ค่าที่วัดได้ (kΩ)</th>
+                <th>แรงดันไฟ (V DC)</th>
+                <th>ผลการประเมิน</th>
+              </tr>
+            </thead>
+            <tbody id="ntc-table-body"></tbody>
+          </table>
+        </div>
+        <div id="ntc-summary-box" class="result-box">กรอกค่าที่วัดได้ในตารางเพื่อตรวจสอบความผิดปกติของเซนเซอร์ NTC ทั้ง 5 จุด...</div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: ELECTRICAL & INVERTER IPM ==================== -->
+    <div id="tab-pane-4" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">⚡ ระบบไฟฟ้า V / A และเช็ก Inverter U-V-W</div>
+        </div>
+        <div class="grid-4">
+          <div>
+            <label>แรงดันไฟ L - N (V AC)</label>
+            <input type="number" id="elec-ln" placeholder="220 - 230" oninput="calcElectrical()">
+          </div>
+          <div>
+            <label>แรงดันไฟ L - G (V AC)</label>
+            <input type="number" id="elec-lg" placeholder="220 - 230" oninput="calcElectrical()">
+          </div>
+          <div>
+            <label>แรงดันไฟ N - G (V AC)</label>
+            <input type="number" id="elec-ng" placeholder="0 - 2" oninput="calcElectrical()">
+          </div>
+          <div>
+            <label>กระแสแอมป์ที่วัดได้ (A)</label>
+            <input type="number" step="0.1" id="elec-amp" placeholder="เช่น 5.4" oninput="calcElectrical()">
+          </div>
+          <div>
+            <label>กระแสพิกัดเนมเพลต RLA (A)</label>
+            <input type="number" step="0.1" id="elec-rla" placeholder="เช่น 6.2" oninput="calcElectrical()">
+          </div>
+          <div>
+            <label>ไฟ DC Link คาปาซิเตอร์ (V DC)</label>
+            <input type="number" id="elec-dclink" placeholder="310 - 380V" oninput="calcElectrical()">
+          </div>
+          <div>
+            <label>สมดุลขดลวด/กระแส U-V-W</label>
+            <select id="elec-uvw" onchange="calcElectrical()">
+              <option value="ปกติ สมดุลทั้ง 3 เฟส">ปกติ สมดุลทั้ง 3 เฟส</option>
+              <option value="ไม่สมดุล / เฟสขาด">ไม่สมดุล / เฟสขาด</option>
+              <option value="ช็อตลงกราวด์ (โครงคอม)">ช็อตลงกราวด์ (โครงคอม)</option>
             </select>
           </div>
-          <div class="sm:col-span-2">
-            <label for="tech-query-input" class="block text-xs font-bold text-slate-300 mb-1">คำค้นหาทางเทคนิค / รุ่นแอร์ / รหัสโค้ด</label>
-            <div class="flex gap-2">
-              <input type="text" id="tech-query-input" placeholder="เช่น Daikin U4 วิธีวัดไฟสื่อสาร, ค่า NTC 25C..." />
-              <button type="button" id="btn-fetch-tech-ai" onclick="fetchTechnicalKnowledge()" class="shrink-0 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold">🔍 ดึงข้อมูล</button>
-            </div>
-          </div>
         </div>
-
-        <div class="flex flex-wrap gap-1.5">
-          <button type="button" onclick="setTechQuickQuery('pt_chart', 'ตารางแรงดันน้ำยา R32 R410A R22')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-cyan-300 font-bold">📊 ตาราง PT Chart</button>
-          <button type="button" onclick="setTechQuickQuery('inverter_circuit', 'วิธีเช็กบอร์ด Inverter และโมดูล IPM')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-purple-300 font-bold">🎛️ วิธีวัด IPM Inverter</button>
-          <button type="button" onclick="setTechQuickQuery('github_json', 'ซิงก์ข้อมูลจาก GitHub')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-sky-300 font-bold">🐙 ดึงจาก GitHub JSON</button>
-        </div>
-
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="tech-ai-source-label" class="text-xs font-bold text-slate-400">ผลลัพธ์ข้อมูลทางเทคนิค:</span>
-            <div class="flex flex-wrap gap-1.5 sm:gap-2">
-              <button type="button" onclick="saveCurrentTechResultToLocalDb()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-extrabold text-white shadow">💾 บันทึกลงฐานข้อมูลในเครื่อง</button>
-              <button type="button" onclick="copyTechAiResult()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">📋 คัดลอก</button>
-              <button type="button" onclick="appendTechResultToReport()" class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-xs font-bold text-white">➕ แนบลงใบรายงาน</button>
-            </div>
-          </div>
-          <pre id="tech-ai-result-body" class="text-xs sm:text-sm font-sans text-slate-200 whitespace-pre-wrap leading-relaxed min-h-[100px]">เลือกแหล่งข้อมูลและกดปุ่ม "🔍 ดึงข้อมูล" เพื่อแสดงรายละเอียดทางเทคนิค</pre>
-        </div>
-
-        <div class="bg-slate-950 border border-amber-700/50 rounded-2xl p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
-            <div>
-              <h4 class="text-xs sm:text-sm font-extrabold text-amber-300">📚 คลังข้อมูลทางเทคนิคที่บันทึกไว้ในเครื่อง (<span id="local-kb-count-badge" class="text-emerald-400">0 รายการ</span>)</h4>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="exportLocalTechDbJson()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-sky-300">📤 ส่งออก (.json)</button>
-              <label class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-emerald-300 cursor-pointer">
-                📥 นำเข้า (.json)
-                <input type="file" id="import-local-kb-file" accept=".json,application/json" onchange="importLocalTechDbJson(event)" class="hidden" />
-              </label>
-            </div>
-          </div>
-          <input type="text" id="local-kb-search-input" oninput="renderLocalTechDbList()" placeholder="🔍 ค้นหาในคลังข้อมูลที่บันทึกไว้..." class="text-xs py-2" />
-          <div id="local-kb-items-container" class="space-y-2.5 max-h-[260px] overflow-y-auto pr-1"></div>
-        </div>
+        <div id="elec-result-box" class="result-box">กรอกค่าแรงดันและกระแสไฟฟ้าเพื่อวิเคราะห์ระบบกำลัง...</div>
       </div>
 
-      <!-- SUB-PANEL 4: RESET -->
-      <div id="backend-panel-reset" class="hidden backend-subpanel space-y-4">
-        <div class="bg-rose-950/30 border border-rose-700/60 rounded-2xl p-4 sm:p-5 space-y-3">
-          <h3 class="text-sm sm:text-base font-extrabold text-rose-300">🧹 รีเซ็ตข้อมูลค่าทั้งหมด (Master Reset All Data)</h3>
-          <p class="text-xs sm:text-sm text-slate-300">ล้างข้อมูลลูกค้า อาการเสีย รหัสโค้ด ค่าเกจ เซนเซอร์ และค่าไฟฟ้าทั้งหมดกลับสู่ค่าเริ่มต้น</p>
-          <div id="reset-step-1">
-            <button type="button" onclick="armMasterReset()" class="px-5 py-3 rounded-xl bg-rose-700 hover:bg-rose-600 text-white text-xs sm:text-sm font-extrabold">⚠️ เริ่มขั้นตอนรีเซ็ตข้อมูลทั้งหมด</button>
+      <!-- IPM 6-Step Repair Procedure -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🛠️ ขั้นตอนตรวจเช็กภาคกำลัง Inverter &amp; โมดูล IPM (6 ขั้นตอนงานตรวจซ่อม)</div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="copyIpmProcedure()">📋 คัดลอกขั้นตอนซ่อม IPM</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="saveIpmToLocalKb()">💾 บันทึกขั้นตอนซ่อมลงคลังข้อมูลในเครื่อง</button>
           </div>
-          <div id="reset-step-2" class="hidden flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" onclick="executeMasterResetAll()" class="px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold shadow-lg">✅ ยืนยันล้างข้อมูลทั้งหมดเดี๋ยวนี้</button>
-            <button type="button" onclick="cancelMasterReset()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">ยกเลิก</button>
-          </div>
+        </div>
+
+        <div id="ipm-checklist">
+          <label class="check-item"><input type="checkbox" class="ipm-step" value="ขั้นตอน 1: ตัดเบรกเกอร์ รอ 3-5 นาที และวัดคายประจุ DC Link เหลือ < 10V DC" onchange="syncReport()"><span><strong>ขั้นตอนที่ 1 (ความปลอดภัย):</strong> ตัดเบรกเกอร์หลัก รอ 3–5 นาที แล้วใช้มิเตอร์วัดไฟค่อมขั้ว C ตัวใหญ่ (DC Link) ต้องเหลือน้อยกว่า 10V DC ก่อนจับแผงวงจร</span></label>
+          <label class="check-item"><input type="checkbox" class="ipm-step" value="ขั้นตอน 2: วัดไดโอด Bridge Rectifier (~ / + / -) ค่าปกติ 0.45–0.65V ไม่ช็อต" onchange="syncReport()"><span><strong>ขั้นตอนที่ 2 (ภาคเรียงกระแส):</strong> ตั้งย่านวัดไดโอด วัด Bridge Rectifier ขา AC (~) เทียบขั้วบวก (+) และลบ (-) ค่าปกติอยู่ที่ 0.45–0.65V และต้องไม่ขึ้น 0.00V (ช็อต)</span></label>
+          <label class="check-item"><input type="checkbox" class="ipm-step" value="ขั้นตอน 3: วัดไดโอดภายในโมดูล IPM 6 จุด (P/N เทียบ U-V-W) ค่าปกติ 0.40–0.65V" onchange="syncReport()"><span><strong>ขั้นตอนที่ 3 (วัดโมดูล IPM 6 จุด):</strong> ถอดสายคอมเพรสเซอร์ วัดย่านไดโอดเทียบขา P(+) และ N(-) กับขาเอาต์พุต U, V, W ทั้ง 6 คู่ ค่าต้องใกล้เคียงกัน 0.40–0.65V ไม่ช็อตหรือขาด</span></label>
+          <label class="check-item"><input type="checkbox" class="ipm-step" value="ขั้นตอน 4: วัดขดลวดคอมเพรสเซอร์ U-V, V-W, W-U (0.7–3.5 Ω) และฉนวนลงกราวด์ (> 2 MΩ)" onchange="syncReport()"><span><strong>ขั้นตอนที่ 4 (เช็กคอมเพรสเซอร์):</strong> วัดความต้านทานขดลวด U-V, V-W, W-U ต้องเท่ากันทุกคู่ (ประมาณ 0.7–3.5 Ω) และวัดเทียบท่อทองแดง/กราวด์ต้องมากกว่า 2 MΩ</span></label>
+          <label class="check-item"><input type="checkbox" class="ipm-step" value="ขั้นตอน 5: ตรวจสอบไฟเลี้ยงเกตไดรเวอร์ +15V DC และไฟเลี้ยง MCU 5V / 3.3V" onchange="syncReport()"><span><strong>ขั้นตอนที่ 5 (ภาคจ่ายไฟควบคุม):</strong> จ่ายไฟตรวจเช็กแรงดันไฟเลี้ยงวงจรขับ IPM (+15V DC) และไฟเลี้ยงซีพียู MCU (5V / 3.3V) ต้องนิ่งไม่ตก</span></label>
+          <label class="check-item"><input type="checkbox" class="ipm-step" value="ขั้นตอน 6: ทาซิลิโคนระบายความร้อน IPM ประกอบซิงก์ และวัดสมดุลกระแส 3 เฟสขณะรัน" onchange="syncReport()"><span><strong>ขั้นตอนที่ 6 (ประกอบและทดสอบ):</strong> ทำความสะอาดและทาซิลิโคนระบายความร้อนใต้โมดูล IPM ขันน็อตซิงก์ให้แน่น ประกอบสาย U-V-W ตามสีเดิม และจับแอมป์ดูสมดุลทั้ง 3 เฟส</span></label>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>จุดวัดบนบอร์ด Inverter</th>
+                <th>ย่านวัดมิเตอร์</th>
+                <th>ค่ามาตรฐานปกติ</th>
+                <th>อาการเมื่อเสีย</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>ขั้ว DC Link (P กับ N)</td><td>V DC / Ω</td><td>310–380V DC (ขณะรัน)</td><td>ฟิวส์ขาด / บริดจ์ช็อต / ไฟไม่เข้าบอร์ด</td></tr>
+              <tr><td>IPM (P/N เทียบ U, V, W)</td><td>Diode (ไดโอด)</td><td>0.40 – 0.65V เท่ากัน 6 จุด</td><td>ขึ้น 0.00V (ช็อต) หรือ OL (ขาด) แจ้ง Error IPM</td></tr>
+              <tr><td>ไฟเลี้ยง Gate Drive</td><td>V DC</td><td>+14.5V ถึง +15.5V DC</td><td>คอมออกตัวกระตุกแล้วตัด / แจ้ง Overcurrent</td></tr>
+              <tr><td>ขดลวดคอมเทียบโครง</td><td>MΩ (เมกะโอห์ม)</td><td>&gt; 2 MΩ (ไม่รั่วลงกราวด์)</td><td>เบรกเกอร์กันดูด (ELCB/RCBO) ตัดทันที</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- ======================================================================= -->
-  <!-- 5. USER-FACING PWA INSTALL MODAL (แยกขาดจากหลังบ้าน 100%)               -->
-  <!-- ======================================================================= -->
-  <div id="user-pwa-install-modal" class="hidden modal-backdrop z-[66]">
-    <div class="bg-slate-900 border border-emerald-600/70 rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div class="flex items-center gap-3">
-          <img id="user-install-logo-preview" alt="PUROnG SmartDiag Logo" class="w-11 h-11 rounded-2xl border border-emerald-400/60 bg-slate-950 p-0.5 shrink-0" />
+    <!-- ==================== TAB 5: ONLINE & REPORT ==================== -->
+    <div id="tab-pane-5" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📄 ใบสรุปรายงานผลการตรวจเช็กเครื่องปรับอากาศ</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="syncReport()">🔄 อัปเดตใบรายงาน</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyReport()">📋 คัดลอกรายงาน</button>
+          </div>
+        </div>
+        <textarea id="final-report-text" rows="13"></textarea>
+
+        <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="btn btn-success" onclick="shareLineDirect()">📱 แชร์เข้าแอป LINE ทันที</button>
+          <button type="button" class="btn btn-primary" onclick="sendToGoogleSheets()">📊 บันทึกลง Google Sheets</button>
+          <button type="button" class="btn btn-warn" onclick="sendToLineApi()">💬 ส่งเข้ากลุ่ม LINE (Webhook/API)</button>
+          <button type="button" class="btn btn-purple" onclick="sendToTelegram()">✈️ ส่งเข้ากลุ่ม Telegram</button>
+          <button type="button" class="btn btn-danger" onclick="sendAllChannels()">🚀 ส่งรายงานครบทุกช่องทาง</button>
+        </div>
+        <div id="online-send-status" class="result-box hidden"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🔗 ตั้งค่าการเชื่อมต่อด่วน (Google Sheets / LINE / Telegram)</div>
+          <button type="button" class="btn btn-sm" onclick="openCodeGsModal()">📋 ดู &amp; คัดลอกโค้ด Google Apps Script (Code.gs)</button>
+        </div>
+        <div class="grid-3">
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-white">📲 ติดตั้งแอป PUROnG SmartDiag</h2>
-            <p class="text-xs text-emerald-300">ใช้งานเต็มหน้าจอพร้อมไอคอนแอปและระบบออฟไลน์</p>
+            <label>Google Apps Script Web App URL</label>
+            <input type="url" id="quick-gs-url" placeholder="https://script.google.com/macros/s/.../exec" onchange="saveIntegrationSettings()">
           </div>
-        </div>
-        <button type="button" onclick="closeUserPwaInstallModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs font-bold text-slate-200">✕ ปิด</button>
-      </div>
-
-      <div class="bg-slate-950 border border-emerald-700/50 rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span id="user-pwa-device-badge" class="px-3 py-1 rounded-full bg-emerald-950 border border-emerald-500/60 text-xs font-extrabold text-emerald-300">📲 พร้อมติดตั้งลงเครื่อง</span>
-          <button type="button" onclick="copyAppLiveUrl()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-sky-300">🔗 คัดลอกลิงก์แอป</button>
-        </div>
-        <p id="user-pwa-device-instruction" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          กดปุ่มด้านล่างเพื่อติดตั้งแอปลงหน้าจอโฮม หรือดาวน์โหลดไฟล์แอปและโลโก้เก็บไว้ใช้งานได้ทันที
-        </p>
-        <button type="button" onclick="executeDirectPwaInstall()" class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg">
-          📲 ติดตั้งลงหน้าจอทันที
-        </button>
-      </div>
-
-      <div class="bg-slate-950/90 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 text-xs text-slate-300">
-        <div class="font-extrabold text-sky-300">💡 วิธีเพิ่มไอคอนแอปลงหน้าจอโฮม:</div>
-        <ul class="space-y-1.5 pl-4 list-disc text-slate-300">
-          <li><strong class="text-white">Android (Chrome / Edge):</strong> กดจุด 3 จุดมุมขวาบน &gt; เลือก <strong class="text-emerald-300">"ติดตั้งแอป"</strong></li>
-          <li><strong class="text-white">iPhone / iPad (Safari):</strong> กดปุ่ม <strong class="text-sky-300">แชร์ (Share ⬆️)</strong> ด้านล่าง &gt; เลือก <strong class="text-emerald-300">"เพิ่มไปยังหน้าจอโฮม"</strong></li>
-        </ul>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-slate-800/80">
-          <button type="button" onclick="downloadStandaloneAppHtml()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white">
-            💾 ดาวน์โหลดไฟล์แอป (index.html)
-          </button>
-          <button type="button" onclick="downloadAppLogoPng()" class="py-2.5 px-3 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-700/60 text-xs font-bold text-sky-200">
-            🎨 ดาวน์โหลดโลโก้ (PNG 512px)
-          </button>
+          <div>
+            <label>LINE Webhook / Proxy URL</label>
+            <input type="url" id="quick-line-url" placeholder="https://..." onchange="saveIntegrationSettings()">
+          </div>
+          <div>
+            <label>Telegram Bot Token &amp; Chat ID (คั่นด้วย | )</label>
+            <input type="text" id="quick-tg-config" placeholder="123456:ABCdef...|-100123456789" onchange="saveIntegrationSettings()">
+          </div>
         </div>
       </div>
     </div>
   </div>
+</div>
 
-  <!-- ======================================================================= -->
-  <!-- 6. OFFLINE TECHNICAL KNOWLEDGE BASE VIEWER MODAL                        -->
-  <!-- ======================================================================= -->
-  <div id="offline-kb-viewer-modal" class="hidden modal-backdrop z-[68]">
-    <div class="bg-slate-900 border border-amber-600/60 rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-4 sm:p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+<!-- ==================== MODAL 1: USER PWA INSTALL (แยกขาดจากหลังบ้าน) ==================== -->
+<div id="user-pwa-install-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:560px;">
+    <div class="card-header">
+      <div class="card-title">📲 ติดตั้งแอป PUROnG SmartDiag ลงหน้าจอ</div>
+      <button type="button" class="btn btn-sm" onclick="closeModal('user-pwa-install-modal')">✕ ปิด</button>
+    </div>
+
+    <div style="text-align:center; padding:10px 0 16px;">
+      <p style="color:var(--text-sub); margin-bottom:14px;">
+        ติดตั้งเป็นแอปพลิเคชันบนมือถือหรือแท็บเล็ต เพื่อเปิดใช้งานเต็มจอได้ทันทีและใช้งานคลังข้อมูลออฟไลน์หน้างาน
+      </p>
+      <button type="button" class="btn btn-success" style="width:100%; padding:13px; font-size:1.02rem;" onclick="triggerNativeInstall()">
+        📲 ติดตั้งลงหน้าจอทันที
+      </button>
+    </div>
+
+    <div class="result-box" style="margin-top:4px; font-size:0.88rem;">
+      <strong>วิธีติดตั้งบนมือถือแต่ละระบบ:</strong><br>
+      • <strong>Android (Chrome):</strong> กดปุ่ม "📲 ติดตั้งลงหน้าจอทันที" ด้านบน หรือกดจุด 3 จุดมุมขวาบน &gt; <strong>ติดตั้งแอป (Install app)</strong><br>
+      • <strong>iPhone / iPad (Safari):</strong> กดปุ่ม <strong>แชร์ (Share ⬆️)</strong> ด้านล่าง &gt; เลือก <strong>เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)</strong><br>
+      • <strong>เปิดจาก LINE / Facebook:</strong> ให้กดจุด 3 จุดแล้วเลือก <strong>เปิดในเบราว์เซอร์ (Chrome / Safari)</strong> ก่อนติดตั้ง
+    </div>
+
+    <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+      <div style="font-weight:700; color:var(--primary); margin-bottom:10px;">📦 เครื่องมือดาวน์โหลดไฟล์และลิงก์แอป</div>
+      <div class="grid-2">
+        <button type="button" class="btn btn-primary btn-sm" onclick="downloadCurrentHtml()">💾 ดาวน์โหลดไฟล์แอป (index.html)</button>
+        <button type="button" class="btn btn-sm" onclick="copyAppUrl()">🔗 คัดลอกลิงก์แอป</button>
+        <button type="button" class="btn btn-warn btn-sm" onclick="downloadAppLogoPng(512)">🎨 ดาวน์โหลดโลโก้ (icon-512.png)</button>
+        <button type="button" class="btn btn-warn btn-sm" onclick="downloadAppLogoPng(192)">🎨 ดาวน์โหลดโลโก้ (icon-192.png)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 2: BACKEND PIN GATE (SHA-256) ==================== -->
+<div id="backend-pin-modal" class="modal-backdrop">
+  <div class="modal-box" style="max-width:420px; text-align:center;">
+    <div class="card-header">
+      <div class="card-title">🔐 ยืนยันตัวตนเข้าสู่ระบบหลังบ้าน</div>
+      <button type="button" class="btn btn-sm" onclick="closeModal('backend-pin-modal')">✕ ปิด</button>
+    </div>
+    <p style="color:var(--text-sub); font-size:0.88rem; margin-bottom:10px;">
+      ป้องกันการแก้ไขตั้งค่าระบบและรีเซ็ตข้อมูล (เข้ารหัส SHA-256)<br>
+      <span style="color:var(--warn);">รหัสผ่านเริ่มต้นครั้งแรก: <strong>1234</strong></span>
+    </p>
+
+    <div style="display:flex; gap:6px; max-width:280px; margin:0 auto;">
+      <input type="password" id="admin-pin-input" placeholder="กรอกรหัสผ่าน..." style="text-align:center; font-size:1.15rem; letter-spacing:3px;" onkeydown="if(event.key==='Enter') verifyAdminPin()">
+      <button type="button" class="btn btn-sm" onclick="togglePinVisibility()">👁️</button>
+    </div>
+    <div id="pin-error-msg" style="color:var(--danger); font-size:0.86rem; font-weight:700; margin-top:8px; display:none;">
+      ❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+    </div>
+
+    <div class="pin-grid">
+      <button type="button" class="pin-key" onclick="appendPin('1')">1</button>
+      <button type="button" class="pin-key" onclick="appendPin('2')">2</button>
+      <button type="button" class="pin-key" onclick="appendPin('3')">3</button>
+      <button type="button" class="pin-key" onclick="appendPin('4')">4</button>
+      <button type="button" class="pin-key" onclick="appendPin('5')">5</button>
+      <button type="button" class="pin-key" onclick="appendPin('6')">6</button>
+      <button type="button" class="pin-key" onclick="appendPin('7')">7</button>
+      <button type="button" class="pin-key" onclick="appendPin('8')">8</button>
+      <button type="button" class="pin-key" onclick="appendPin('9')">9</button>
+      <button type="button" class="pin-key" style="background:#451a1a; font-size:0.9rem;" onclick="clearPin()">ล้างค่า</button>
+      <button type="button" class="pin-key" onclick="appendPin('0')">0</button>
+      <button type="button" class="pin-key" style="background:#334155; font-size:0.9rem;" onclick="backspacePin()">⌫ ลบ</button>
+    </div>
+
+    <button type="button" class="btn btn-primary" style="width:100%; max-width:280px; padding:12px;" onclick="verifyAdminPin()">
+      🔓 ปลดล็อกเข้าสู่เมนูหลังบ้าน
+    </button>
+    <div style="margin-top:10px;">
+      <button type="button" class="btn btn-sm" style="font-size:0.78rem; color:var(--text-sub);" onclick="emergencyResetPin()">🔄 รีเซ็ตรหัสกลับเป็น 1234</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL 3: BACKEND CONTROL PANEL ==================== -->
+<div id="backend-settings-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="card-header">
+      <div class="card-title">⚙️ ตั้งค่าระบบหลังบ้าน (Backend Control Panel)</div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" class="btn btn-warn btn-sm" onclick="closeModal('backend-settings-modal')">🔒 ล็อกหน้าจอ</button>
+      </div>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;">
+      <button type="button" class="btn btn-primary btn-sm" onclick="switchAdminSubTab('conn')" id="adm-tab-conn">📡 ข้อมูลการเชื่อมต่อระบบ</button>
+      <button type="button" class="btn btn-sm" onclick="switchAdminSubTab('sec')" id="adm-tab-sec">🔐 ความปลอดภัย &amp; รหัสผ่าน</button>
+      <button type="button" class="btn btn-sm" onclick="switchAdminSubTab('ai')" id="adm-tab-ai">🤖 ดึงข้อมูล AI API ทางเทคนิค</button>
+      <button type="button" class="btn btn-sm" onclick="switchAdminSubTab('reset')" id="adm-tab-reset">🧹 รีเซ็ตข้อมูลทั้งหมด</button>
+    </div>
+
+    <!-- Admin Sub-tab 1: Connections -->
+    <div id="adm-pane-conn">
+      <div class="grid-2">
         <div>
-          <h3 class="text-base sm:text-lg font-extrabold text-amber-300">📚 คลังข้อมูลทางเทคนิคออฟไลน์ในเครื่อง</h3>
-          <p class="text-xs text-slate-400">เปิดดู คัดลอก หรือแนบข้อมูลทางเทคนิคที่บันทึกไว้ลงในใบรายงานหน้างานได้ทันที</p>
+          <label>GitHub Raw JSON URL (ฐานข้อมูล Error Code)</label>
+          <input type="url" id="adm-github-url" value="https://raw.githubusercontent.com/purongair-app/PUROnG-SmartDiag/main/error_codes.json">
         </div>
-        <button type="button" onclick="closeOfflineKbViewerModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-700 text-xs font-bold text-slate-200">✕ ปิด</button>
+        <div>
+          <label>Google Apps Script Web App URL</label>
+          <input type="url" id="adm-gs-url" placeholder="https://script.google.com/macros/s/.../exec">
+        </div>
+        <div>
+          <label>LINE Group Webhook / Proxy URL</label>
+          <input type="url" id="adm-line-url" placeholder="https://...">
+        </div>
+        <div>
+          <label>Telegram Bot Token &amp; Chat ID (คั่นด้วย | )</label>
+          <input type="text" id="adm-tg-config" placeholder="123456:ABCdef...|-100123456789">
+        </div>
       </div>
-      <input type="text" id="field-kb-search-input" oninput="renderFieldKbViewerList()" placeholder="🔍 พิมพ์ค้นหาหัวข้อ ยี่ห้อแอร์ หรือรหัสโค้ด..." class="text-xs sm:text-sm" />
-      <div id="field-kb-list-container" class="space-y-2.5 max-h-[360px] overflow-y-auto pr-1"></div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-success btn-sm" onclick="saveAdminConnections()">💾 บันทึกการตั้งค่าเชื่อมต่อ</button>
+        <button type="button" class="btn btn-sm" onclick="openCodeGsModal()">📋 ดูโค้ด Google Apps Script (Code.gs)</button>
+      </div>
+    </div>
+
+    <!-- Admin Sub-tab 2: Security -->
+    <div id="adm-pane-sec" class="hidden">
+      <div class="grid-2">
+        <div>
+          <label>ตั้งรหัสผ่านใหม่ (ตัวเลขหรือตัวอักษร)</label>
+          <input type="password" id="new-admin-pin" placeholder="กรอกรหัสผ่านใหม่">
+        </div>
+        <div>
+          <label>ยืนยันรหัสผ่านใหม่อีกครั้ง</label>
+          <input type="password" id="confirm-admin-pin" placeholder="ยืนยันรหัสผ่านใหม่">
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" style="margin-top:12px;" onclick="changeAdminPassword()">🔐 บันทึกรหัสผ่านใหม่ (SHA-256)</button>
+    </div>
+
+    <!-- Admin Sub-tab 3: AI API Fetcher & Local Offline KB -->
+    <div id="adm-pane-ai" class="hidden">
+      <div style="background:rgba(15,23,42,0.7); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin:0; color:var(--warn);">🧠 Google Gemini Technical AI API Key (ไม่บังคับ)</label>
+          <span id="gemini-key-status" class="status-pill pill-warn">ยังไม่เชื่อมต่อคีย์</span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="password" id="adm-gemini-key" placeholder="วาง Gemini API Key (AIzaSy...) เพื่อวิเคราะห์เชิงลึก">
+          <button type="button" class="btn btn-warn btn-sm" onclick="saveGeminiKey()">💾 บันทึก Key</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>แหล่งข้อมูลทางเทคนิค</label>
+          <select id="ai-fetch-source">
+            <option value="gemini_err">1. คู่มือซ่อม &amp; Error Code (Gemini 3.5 Flash-Lite)</option>
+            <option value="gemini_pt">2. ตาราง PT Chart &amp; Superheat (Gemini AI)</option>
+            <option value="gemini_ipm">3. วงจร Inverter / IPM / NTC (Gemini AI)</option>
+            <option value="github_json">4. ดึงไฟล์ฐานข้อมูลล่าสุดจาก GitHub JSON</option>
+          </select>
+        </div>
+        <div>
+          <label>คำค้นหาทางเทคนิค / รุ่นแอร์ / รหัสโค้ด</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="ai-fetch-query" placeholder="เช่น โค้ด E5 แอร์ Mitsubishi อาการและจุดเช็ก">
+            <button type="button" class="btn btn-primary btn-sm" onclick="fetchTechnicalData()">🔍 ดึงข้อมูล</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px; display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" onclick="quickFetchPreset('ตารางแรงดัน PT Chart น้ำยา R32 R410A R22')">📊 ตาราง PT Chart</button>
+        <button type="button" class="btn btn-sm" onclick="quickFetchPreset('วิธีวัดขาโมดูล IPM และภาคกำลัง Inverter 6 จุด')">🎛️ วิธีวัด IPM Inverter</button>
+        <button type="button" class="btn btn-sm" onclick="fetchFromGithubJson()">🐙 ดึงจาก GitHub JSON</button>
+      </div>
+
+      <div id="ai-fetch-output-wrap" class="hidden" style="margin-top:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+          <span style="font-size:0.85rem; font-weight:700; color:var(--primary);">ผลลัพธ์ทางเทคนิค:</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="copyTextById('ai-fetch-output')">📋 คัดลอก</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="attachFetchToReport()">➕ แนบลงใบรายงาน</button>
+            <button type="button" class="btn btn-success btn-sm" onclick="saveFetchedToLocalKb()">💾 บันทึกลงฐานข้อมูลในเครื่อง</button>
+          </div>
+        </div>
+        <div id="ai-fetch-output" class="result-box"></div>
+      </div>
+
+      <!-- Local Offline Knowledge Base Manager -->
+      <div style="margin-top:16px; border-top:1px solid var(--border); padding-top:14px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="font-weight:700; color:var(--accent);">📚 คลังข้อมูลทางเทคนิคที่บันทึกไว้ในเครื่อง (<span id="adm-kb-count">0</span> รายการ)</div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-sm" onclick="exportLocalKbJson()">📤 ส่งออก (.json)</button>
+            <label class="btn btn-sm" style="margin:0; cursor:pointer;">📥 นำเข้า (.json)<input type="file" accept=".json" class="hidden" onchange="importLocalKbJson(event)"></label>
+          </div>
+        </div>
+        <input type="text" id="adm-kb-search" placeholder="🔎 ค้นหาในคลังข้อมูลออฟไลน์..." oninput="renderLocalKbLists()" style="margin-bottom:10px;">
+        <div id="adm-kb-list"></div>
+      </div>
+    </div>
+
+    <!-- Admin Sub-tab 4: Reset -->
+    <div id="adm-pane-reset" class="hidden">
+      <p style="color:var(--text-sub); margin-bottom:12px;">
+        ล้างค่าการเชื่อมต่อ API, รีเซ็ตรหัสผ่านหลังบ้านกลับเป็น 1234 หรือล้างคลังข้อมูลที่บันทึกไว้ในเครื่อง
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-warn" onclick="resetApiOnly()">🧹 ล้างค่า API Key &amp; URL เชื่อมต่อ</button>
+        <button type="button" class="btn btn-danger" onclick="factoryResetAll()">⚠️ รีเซ็ตระบบทั้งหมดกลับค่าเริ่มต้น</button>
+      </div>
     </div>
   </div>
+</div>
 
-  <!-- ======================================================================= -->
-  <!-- 7. JAVASCRIPT LOGIC                                                     -->
-  <!-- ======================================================================= -->
-  <script>
-    const GEMINI_MODEL_NAME = 'gemini-3.5-flash-lite';
-    const BACKEND_PASS_STORAGE_KEY = 'purong_smartdiag_admin_hash_v3';
-    const LOCAL_TECH_KB_STORAGE_KEY = 'purong_smartdiag_local_kb_v1';
-    const DEFAULT_BACKEND_PASSCODE = '1234';
+<!-- ==================== MODAL 4: PUBLIC OFFLINE KB VIEWER ==================== -->
+<div id="public-kb-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="card-header">
+      <div class="card-title">📚 คลังข้อมูลทางเทคนิคออฟไลน์ในเครื่อง</div>
+      <button type="button" class="btn btn-sm" onclick="closeModal('public-kb-modal')">✕ ปิด</button>
+    </div>
+    <input type="text" id="pub-kb-search" placeholder="🔎 ค้นหาชื่อรุ่น รหัสโค้ด หรือขั้นตอนซ่อม..." oninput="renderLocalKbLists()" style="margin-bottom:12px;">
+    <div id="pub-kb-list"></div>
+  </div>
+</div>
 
-    const appState = {
-      currentTab: 'symptoms',
-      selectedSymptoms: [],
-      indoorBlinks: 0,
-      outdoorBlinks: 0,
-      geminiApiKey: '',
-      localTechKb: [],
-      deferredInstallPrompt: null,
-      lastDiagnosisText: '',
-      lastTechKnowledgeText: '',
-      gsheetUrl: '',
-      gsheetAutoSync: false,
-      lineWebhookUrl: '',
-      tgBotToken: '',
-      tgChatId: ''
-    };
+<!-- ==================== MODAL 5: GOOGLE APPS SCRIPT CODE.GS ==================== -->
+<div id="codegs-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="card-header">
+      <div class="card-title">📋 โค้ด Google Apps Script (Code.gs) สำหรับบันทึก Google Sheets</div>
+      <button type="button" class="btn btn-sm" onclick="closeModal('codegs-modal')">✕ ปิด</button>
+    </div>
+    <p style="color:var(--text-sub); font-size:0.86rem; margin-bottom:8px;">
+      เปิด Google Sheets &gt; เมนู <strong>ส่วนขยาย (Extensions) &gt; Apps Script</strong> วางโค้ดนี้แล้วกด <strong>Deploy &gt; Web app (เข้าถึงได้ทุกคน: Anyone)</strong> จากนั้นนำ URL มาวางในแอป
+    </p>
+    <textarea id="codegs-textarea" rows="12" readonly>function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['วันที่-เวลา', 'ชื่อลูกค้า', 'เบอร์โทร', 'สถานที่', 'ยี่ห้อแอร์', 'รุ่น/BTU', 'ระบบ', 'น้ำยา', 'ใบรายงานฉบับเต็ม']);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([
+    new Date().toLocaleString('th-TH'),
+    data.customerName || '-',
+    data.customerPhone || '-',
+    data.location || '-',
+    data.brand || '-',
+    data.model || '-',
+    data.acType || '-',
+    data.refrigerant || '-',
+    data.report || ''
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+    <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="copyTextById('codegs-textarea')">📋 คัดลอกโค้ด Code.gs ทั้งหมด</button>
+  </div>
+</div>
 
-    const refrigerantStandards = {
-      R32: { staticMin: 220, staticMax: 255, lowMin: 112, lowMax: 140, highMax: 465, evapSat: 4.0, condSat: 45.0 },
-      R410A: { staticMin: 215, staticMax: 250, lowMin: 110, lowMax: 138, highMax: 455, evapSat: 4.0, condSat: 45.0 },
-      R22: { staticMin: 135, staticMax: 160, lowMin: 60, lowMax: 80, highMax: 270, evapSat: 4.5, condSat: 46.0 }
-    };
+<div id="toast" class="toast"></div>
 
-    const ntcSensorPoints = [
-      { id: 'room', name: '1. เซนเซอร์อุณหภูมิห้อง (Room Air)', defaultK: 10, defaultV: 2.50 },
-      { id: 'icoil', name: '2. เซนเซอร์น้ำแข็งคอยล์เย็น (Indoor Coil)', defaultK: 10, defaultV: 2.45 },
-      { id: 'oamb', name: '3. เซนเซอร์อากาศคอยล์ร้อน (Outdoor Ambient)', defaultK: 10, defaultV: 2.30 },
-      { id: 'ocoil', name: '4. เซนเซอร์แผงคอยล์ร้อน (Condenser Coil)', defaultK: 10, defaultV: 2.15 },
-      { id: 'discharge', name: '5. เซนเซอร์ท่ออัดคอมเพรสเซอร์ (Discharge)', defaultK: 50, defaultV: 1.85 }
-    ];
+<script>
+  /* ==================== CONSTANTS & STORAGE KEYS ==================== */
+  const APP_LIVE_URL = 'https://purongair-app.github.io/PUROnG-SmartDiag/';
+  const HASH_KEY = 'purong_smartdiag_admin_hash_v3';
+  const KB_KEY = 'purong_smartdiag_local_kb_v1';
+  const CFG_KEY = 'purong_smartdiag_config_v1';
+  const GEMINI_KEY_STORAGE = 'purong_smartdiag_gemini_key_v1';
+  const FONT_KEY = 'purong_smartdiag_font_v1';
 
-    const brandNtcMap = {
-      'Daikin (ไดกิ้น)': 20,
-      'Mitsubishi Electric Mr.Slim (มิตซูบิชิ อีเล็คทริค)': 10,
-      'Mitsubishi Heavy Duty (มิตซูบิชิ เฮฟวี่ดิวตี้)': 10,
-      'Carrier (แคเรียร์)': 10,
-      'LG (แอลจี)': 10,
-      'Samsung (ซัมซุง)': 10,
-      'Haier (ไฮเออร์)': 10,
-      'TCL (ทีซีแอล)': 10,
-      'Gree (กรี)': 15,
-      'Midea (ไมเดีย)': 10,
-      'Hisense (ไฮเซ่นส์)': 10,
-      'Toshiba (โตชิบา)': 10,
-      'Panasonic (พานาโซนิค)': 15,
-      'Sharp (ชาร์ป)': 10,
-      'York (ยอร์ค)': 10,
-      'Trane (เทรน)': 10,
-      'Central Air (เซ็นทรัลแอร์)': 10,
-      'Eminent (อิมิเน้นท์)': 10,
-      'Saijo Denki (ไซโจ เด็นกิ)': 10,
-      'Star-Aire (สตาร์แอร์)': 10,
-      'Amena (อามีน่า)': 10,
-      'Uni-Aire (ยูนิแอร์)': 10,
-      'Tasaki (ทาซากิ)': 10,
-      'Fujitsu (ฟูจิตสึ)': 10,
-      'Hitachi (ฮิตาชิ)': 10
-    };
+  let deferredInstallPrompt = null;
+  let currentTab = 1;
+  let extraAttachedNotes = [];
 
-    // Pure JS SHA-256
-    function sha256Hex(ascii) {
-      function rightRotate(value, amount) { return (value >>> amount) | (value << (32 - amount)); }
-      var mathPow = Math.pow, maxWord = mathPow(2, 32), i, j, result = '', words = [];
-      var asciiBitLength = ascii.length * 8;
-      var hash = sha256Hex.h = sha256Hex.h || [], k = sha256Hex.k = sha256Hex.k || [];
-      var primeCounter = k.length, isComposite = {};
-      for (var candidate = 2; primeCounter < 64; candidate++) {
-        if (!isComposite[candidate]) {
-          for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
-          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
-          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+  /* ==================== PURE JS SHA-256 (FIPS 180-4) ==================== */
+  function sha256Hex(ascii) {
+    function rightRotate(value, amount) {
+      return (value >>> amount) | (value << (32 - amount));
+    }
+    var mathPow = Math.pow;
+    var maxWord = mathPow(2, 32);
+    var lengthProperty = 'length';
+    var i, j;
+    var result = '';
+    var words = [];
+    var asciiBitLength = ascii[lengthProperty] * 8;
+    var hash = sha256Hex.h = sha256Hex.h || [];
+    var k = sha256Hex.k = sha256Hex.k || [];
+    var primeCounter = k[lengthProperty];
+    var isComposite = {};
+    for (var candidate = 2; primeCounter < 64; candidate++) {
+      if (!isComposite[candidate]) {
+        for (i = 0; i < 313; i += candidate) {
+          isComposite[i] = candidate;
         }
-      }
-      ascii += '\x80';
-      while (ascii.length % 64 - 56) ascii += '\x00';
-      for (i = 0; i < ascii.length; i++) {
-        j = ascii.charCodeAt(i);
-        words[i >> 2] |= j << ((3 - i) % 4) * 8;
-      }
-      words[words.length] = ((asciiBitLength / maxWord) | 0);
-      words[words.length] = (asciiBitLength);
-      for (j = 0; j < words.length;) {
-        var w = words.slice(j, j += 16), oldHash = hash;
-        hash = hash.slice(0, 8);
-        for (i = 0; i < 64; i++) {
-          var w15 = w[i - 15], w2 = w[i - 2], a = hash[0], e = hash[4];
-          var temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] +
-            (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
-          var temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
-          hash = [(temp1 + temp2) | 0].concat(hash);
-          hash[4] = (hash[4] + temp1) | 0;
-        }
-        for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
-      }
-      for (i = 0; i < 8; i++) {
-        for (j = 3; j + 1; j--) {
-          var b = (hash[i] >> (j * 8)) & 255;
-          result += ((b < 16) ? 0 : '') + b.toString(16);
-        }
-      }
-      return result;
-    }
-
-    function initBackendSecurity() {
-      localStorage.removeItem('purong_hvac_backend_sha256_v1');
-      localStorage.removeItem('purong_smartdiag_admin_hash_v2');
-      if (!localStorage.getItem(BACKEND_PASS_STORAGE_KEY)) {
-        localStorage.setItem(BACKEND_PASS_STORAGE_KEY, sha256Hex(DEFAULT_BACKEND_PASSCODE));
-      }
-      appState.geminiApiKey = localStorage.getItem('purong_gemini_key_v1') || '';
-      updateGeminiBadge();
-    }
-
-    function generateAppLogoAssets() {
-      const svgEl = document.getElementById('brand-logo-svg-template');
-      if (!svgEl) return;
-      const svgData = new XMLSerializer().serializeToString(svgEl);
-      const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(svgBlob);
-      const img = new Image();
-      img.onload = function () {
-        const canvas = document.createElement('canvas');
-        canvas.width = 512;
-        canvas.height = 512;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, 512, 512);
-        const pngUrl = canvas.toDataURL('image/png');
-        ['landing-logo-preview', 'modal-logo-preview', 'user-install-logo-preview'].forEach(id => {
-          const el = document.getElementById(id);
-          if (el) el.src = pngUrl;
-        });
-        URL.revokeObjectURL(url);
-      };
-      img.src = url;
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      if (!container) return;
-      const toast = document.createElement('div');
-      const colors = {
-        success: 'bg-emerald-950/95 border-emerald-500 text-emerald-200',
-        warning: 'bg-amber-950/95 border-amber-500 text-amber-200',
-        error: 'bg-rose-950/95 border-rose-500 text-rose-200',
-        info: 'bg-slate-900/95 border-sky-500 text-sky-200'
-      };
-      toast.className = `pointer-events-auto border rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold shadow-2xl ${colors[type] || colors.info}`;
-      toast.textContent = message;
-      container.appendChild(toast);
-      setTimeout(() => toast.remove(), 3500);
-    }
-
-    function setFontSize(size) {
-      document.documentElement.classList.remove('font-sm', 'font-md', 'font-lg');
-      document.documentElement.classList.add('font-' + size);
-      ['sm', 'md', 'lg'].forEach(s => {
-        ['land', 'app'].forEach(suffix => {
-          const btn = document.getElementById(`btn-font-${s}-${suffix}`);
-          if (btn) {
-            btn.className = s === size
-              ? 'font-size-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white'
-              : 'font-size-btn px-2.5 py-1 rounded-lg text-xs font-bold text-slate-300';
-          }
-        });
-      });
-    }
-
-    function enterSystem(tabName) {
-      document.getElementById('landing-screen')?.classList.add('hidden');
-      document.getElementById('main-app-workspace')?.classList.remove('hidden');
-      switchWorkspaceTab(tabName || 'symptoms');
-      updateLiveReport();
-    }
-
-    function returnToLanding() {
-      document.getElementById('main-app-workspace')?.classList.add('hidden');
-      document.getElementById('landing-screen')?.classList.remove('hidden');
-    }
-
-    function switchWorkspaceTab(tabName) {
-      appState.currentTab = tabName;
-      ['symptoms', 'gauges', 'sensors', 'electrical', 'online'].forEach(t => {
-        const panel = document.getElementById('panel-' + t);
-        const btn = document.getElementById('tab-btn-' + t);
-        if (panel) panel.classList.toggle('hidden', t !== tabName);
-        if (btn) {
-          btn.className = t === tabName
-            ? 'ws-tab-btn px-3 py-3 rounded-2xl bg-sky-600 text-white font-extrabold text-xs sm:text-sm shadow'
-            : 'ws-tab-btn px-3 py-3 rounded-2xl bg-slate-900 border border-slate-800 text-slate-300 font-extrabold text-xs sm:text-sm';
-        }
-      });
-      if (tabName === 'online') updateLiveReport();
-    }
-
-    function goPreviousTab() {
-      const order = ['symptoms', 'gauges', 'sensors', 'electrical', 'online'];
-      const idx = order.indexOf(appState.currentTab);
-      if (idx > 0) switchWorkspaceTab(order[idx - 1]);
-      else returnToLanding();
-    }
-
-    function refreshCurrentDiagnostic() {
-      evaluateGauges();
-      evaluateAllSensors();
-      evaluateElectrical();
-      updateLiveReport();
-      showToast('🔄 อัปเดตข้อมูลและการคำนวณล่าสุดเรียบร้อย', 'info');
-    }
-
-    // Sync Landing & Workspace Inputs
-    function syncLandingInputs() { updateLiveReport(); }
-    function syncBrandSelect(src) {
-      const lb = document.getElementById('landing-brand');
-      const sb = document.getElementById('spec-brand');
-      if (src === 'landing' && lb && sb) sb.value = lb.value;
-      if (src === 'workspace' && lb && sb) lb.value = sb.value;
-      updateLiveReport();
-    }
-    function syncLandingSpec() {
-      document.getElementById('spec-system').value = document.getElementById('landing-system').value;
-      document.getElementById('spec-refrigerant').value = document.getElementById('landing-refrigerant').value;
-      document.getElementById('spec-btu').value = document.getElementById('landing-btu').value;
-      evaluateGauges();
-      updateLiveReport();
-    }
-    function syncWorkspaceSpec() {
-      document.getElementById('landing-system').value = document.getElementById('spec-system').value;
-      document.getElementById('landing-refrigerant').value = document.getElementById('spec-refrigerant').value;
-      document.getElementById('landing-btu').value = document.getElementById('spec-btu').value;
-      evaluateGauges();
-      updateLiveReport();
-    }
-
-    // Backend Security & Modal Handlers
-    let pendingBackendTab = 'connections';
-    function openBackendSettings(subTab) {
-      pendingBackendTab = subTab || 'connections';
-      document.getElementById('backend-lock-input').value = '';
-      document.getElementById('backend-lock-error')?.classList.add('hidden');
-      document.getElementById('backend-lock-modal')?.classList.remove('hidden');
-    }
-    function closeBackendLockModal() { document.getElementById('backend-lock-modal')?.classList.add('hidden'); }
-    function appendLockDigit(d) { document.getElementById('backend-lock-input').value += d; }
-    function clearLockDigits() { document.getElementById('backend-lock-input').value = ''; }
-    function backspaceLockDigit() {
-      const el = document.getElementById('backend-lock-input');
-      el.value = el.value.slice(0, -1);
-    }
-    function toggleLockInputVisibility() {
-      const el = document.getElementById('backend-lock-input');
-      el.type = el.type === 'password' ? 'text' : 'password';
-    }
-    function verifyBackendPasscode() {
-      const val = document.getElementById('backend-lock-input').value.trim();
-      const stored = localStorage.getItem(BACKEND_PASS_STORAGE_KEY) || sha256Hex(DEFAULT_BACKEND_PASSCODE);
-      if (sha256Hex(val) === stored) {
-        closeBackendLockModal();
-        document.getElementById('backend-settings-modal')?.classList.remove('hidden');
-        switchBackendSubTab(pendingBackendTab);
-        showToast('🔓 ปลดล็อกเข้าสู่เมนูหลังบ้านสำเร็จ', 'success');
-      } else {
-        document.getElementById('backend-lock-error')?.classList.remove('hidden');
+        hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+        k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
       }
     }
-    function resetBackendPassToDefault() {
-      localStorage.setItem(BACKEND_PASS_STORAGE_KEY, sha256Hex(DEFAULT_BACKEND_PASSCODE));
-      document.getElementById('backend-lock-input').value = DEFAULT_BACKEND_PASSCODE;
-      document.getElementById('backend-lock-error')?.classList.add('hidden');
-      showToast('🔄 รีเซ็ตรหัสผ่านเริ่มต้นเป็น 1234 แล้ว กดปลดล็อกได้เลย', 'success');
-    }
-    function closeBackendSettings() { document.getElementById('backend-settings-modal')?.classList.add('hidden'); }
-    function lockBackendNow() { closeBackendSettings(); showToast('🔒 ล็อกหน้าจอระบบหลังบ้านเรียบร้อย', 'info'); }
-    function switchBackendSubTab(name) {
-      ['connections', 'security', 'techai', 'reset'].forEach(t => {
-        document.getElementById('backend-panel-' + t)?.classList.toggle('hidden', t !== name);
-        const btn = document.getElementById('backend-tab-btn-' + t);
-        if (btn) {
-          btn.className = t === name
-            ? 'backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow'
-            : 'backend-subtab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-900 text-slate-300 border border-slate-800';
-        }
-      });
-    }
-    function changeBackendPasscode() {
-      const oldP = document.getElementById('sec-old-pass').value.trim();
-      const newP = document.getElementById('sec-new-pass').value.trim();
-      const confP = document.getElementById('sec-confirm-pass').value.trim();
-      const stored = localStorage.getItem(BACKEND_PASS_STORAGE_KEY) || sha256Hex(DEFAULT_BACKEND_PASSCODE);
-      if (sha256Hex(oldP) !== stored) return showToast('❌ รหัสผ่านเดิมไม่ถูกต้อง', 'error');
-      if (newP.length < 4) return showToast('⚠️ กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร', 'warning');
-      if (newP !== confP) return showToast('⚠️ รหัสผ่านใหม่ทั้ง 2 ช่องไม่ตรงกัน', 'warning');
-      localStorage.setItem(BACKEND_PASS_STORAGE_KEY, sha256Hex(newP));
-      document.getElementById('sec-old-pass').value = '';
-      document.getElementById('sec-new-pass').value = '';
-      document.getElementById('sec-confirm-pass').value = '';
-      showToast('🔐 เปลี่ยนรหัสผ่านหลังบ้านสำเร็จแล้ว', 'success');
-    }
-
-    function saveBackendGeminiKey() {
-      const k = document.getElementById('backend-gemini-key').value.trim();
-      appState.geminiApiKey = k;
-      if (k) localStorage.setItem('purong_gemini_key_v1', k);
-      else localStorage.removeItem('purong_gemini_key_v1');
-      updateGeminiBadge();
-      showToast(k ? '💾 บันทึกและเชื่อมต่อ Gemini API Key ส่วนตัวแล้ว' : 'ลบ API Key ออกจากเครื่องแล้ว', 'success');
-    }
-    function updateGeminiBadge() {
-      const b = document.getElementById('gemini-key-badge');
-      const inp = document.getElementById('backend-gemini-key');
-      if (inp && appState.geminiApiKey) inp.value = appState.geminiApiKey;
-      if (b) {
-        b.textContent = appState.geminiApiKey ? '● เชื่อมต่อ API Key ส่วนตัวแล้ว' : 'ยังไม่เชื่อมต่อคีย์';
-        b.className = appState.geminiApiKey ? 'text-xs font-bold text-emerald-400' : 'text-xs font-bold text-slate-400';
-      }
-    }
-    function checkAllBackendConnections() {
-      showToast('🔄 ตรวจสอบการเชื่อมต่อ GitHub, Weather API และ Gemini AI เรียบร้อย', 'success');
-    }
-
-    // Technical AI Fetcher & Local KB
-    function setTechQuickQuery(src, q) {
-      document.getElementById('tech-source-select').value = src;
-      document.getElementById('tech-query-input').value = q;
-      fetchTechnicalKnowledge();
-    }
-    async function fetchTechnicalKnowledge() {
-      const src = document.getElementById('tech-source-select').value;
-      const query = document.getElementById('tech-query-input').value.trim();
-      const bodyEl = document.getElementById('tech-ai-result-body');
-      const lblEl = document.getElementById('tech-ai-source-label');
-
-      if (src === 'github_json') {
-        lblEl.textContent = 'ผลลัพธ์จาก: GitHub Raw JSON (purongair-app/PUROnG-SmartDiag)';
-        bodyEl.textContent = '⏳ กำลังดึงข้อมูลจาก GitHub JSON...';
-        try {
-          const res = await fetch('https://raw.githubusercontent.com/purongair-app/PUROnG-SmartDiag/main/error_codes.json');
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const data = await res.json();
-          bodyEl.textContent = JSON.stringify(data, null, 2);
-        } catch (err) {
-          bodyEl.textContent = '⚠️ ยังไม่พบไฟล์ error_codes.json บนลิงก์ GitHub (' + err.message + ')';
-        }
-        return;
-      }
-
-      if (!appState.geminiApiKey) {
-        bodyEl.textContent = '⚠️ กรุณาวาง Google Gemini API Key (AIzaSy...) ในแท็บ "📡 ข้อมูลการเชื่อมต่อระบบ" และกดบันทึก Key ก่อนใช้งาน';
-        return;
-      }
-      if (!query) {
-        bodyEl.textContent = '⚠️ กรุณาพิมพ์คำค้นหาทางเทคนิค รุ่นแอร์ หรือรหัสโค้ดก่อนกดดึงข้อมูล';
-        return;
-      }
-
-      lblEl.textContent = 'ผลลัพธ์จาก: Gemini Technical AI Engine (gemini-3.5-flash-lite)';
-      bodyEl.textContent = '⏳ กำลังดึงข้อมูลทางเทคนิคจาก Gemini 3.5 Flash-Lite...';
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: `ตอบในฐานะวิศวกรเทคนิคเครื่องปรับอากาศ (HVAC Technical Reference) สำหรับช่างหน้างาน หัวข้อ: ${query}` }] }]
-          })
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error.message);
-        bodyEl.textContent = data.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่พบข้อมูล';
-      } catch (err) {
-        bodyEl.textContent = '⚠️ ' + err.message;
-      }
-    }
-
-    function copyTechAiResult() {
-      copyTextValue(document.getElementById('tech-ai-result-body')?.textContent || '', '📋 คัดลอกข้อมูลทางเทคนิคเรียบร้อย');
-    }
-    function appendTechResultToReport() {
-      const txt = document.getElementById('tech-ai-result-body')?.textContent || '';
-      if (!txt) return;
-      appState.lastTechKnowledgeText = txt;
-      updateLiveReport();
-      showToast('➕ แนบข้อมูลทางเทคนิคลงในใบรายงานเรียบร้อย', 'success');
-    }
-
-    function loadLocalTechKb() {
-      try {
-        const raw = localStorage.getItem(LOCAL_TECH_KB_STORAGE_KEY);
-        appState.localTechKb = raw ? JSON.parse(raw) : [];
-      } catch (e) { appState.localTechKb = []; }
-      updateLocalKbBadges();
-      renderLocalTechDbList();
-    }
-    function persistLocalTechKb() {
-      localStorage.setItem(LOCAL_TECH_KB_STORAGE_KEY, JSON.stringify(appState.localTechKb));
-      updateLocalKbBadges();
-      renderLocalTechDbList();
-      renderFieldKbViewerList();
-    }
-    function updateLocalKbBadges() {
-      const c = appState.localTechKb.length;
-      if (document.getElementById('local-kb-count-badge')) document.getElementById('local-kb-count-badge').textContent = `${c} รายการ`;
-      if (document.getElementById('tab1-kb-count')) document.getElementById('tab1-kb-count').textContent = String(c);
-    }
-    function saveCurrentTechResultToLocalDb() {
-      const content = document.getElementById('tech-ai-result-body')?.textContent.trim() || '';
-      if (!content || content.startsWith('เลือกแหล่งข้อมูล') || content.startsWith('⏳')) {
-        return showToast('⚠️ กรุณากดดึงข้อมูลทางเทคนิคก่อนกดบันทึก', 'warning');
-      }
-      const title = document.getElementById('tech-query-input')?.value.trim() || 'ข้อมูลทางเทคนิค';
-      appState.localTechKb.unshift({ id: 'kb_' + Date.now(), title, source: 'AI / GitHub', savedAt: new Date().toLocaleString('th-TH'), content });
-      persistLocalTechKb();
-      showToast('💾 บันทึกข้อมูลลงฐานข้อมูลออฟไลน์ในเครื่องเรียบร้อยแล้ว', 'success');
-    }
-    function escapeHtmlSafe(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-    function renderLocalTechDbList() {
-      const container = document.getElementById('local-kb-items-container');
-      if (!container) return;
-      const kw = (document.getElementById('local-kb-search-input')?.value || '').trim().toLowerCase();
-      const list = appState.localTechKb.filter(x => !kw || x.title.toLowerCase().includes(kw) || x.content.toLowerCase().includes(kw));
-      if (!list.length) {
-        container.innerHTML = '<div class="text-center py-4 text-xs text-slate-400">ยังไม่มีข้อมูลที่บันทึกไว้ในเครื่อง</div>';
-        return;
-      }
-      container.innerHTML = list.map(item => `
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-3 space-y-1.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <strong class="text-xs sm:text-sm text-white">${escapeHtmlSafe(item.title)}</strong>
-            <div class="flex gap-1">
-              <button type="button" onclick="copyLocalTechDbItem('${item.id}')" class="px-2 py-1 rounded bg-slate-800 text-[11px] font-bold text-slate-200">📋 คัดลอก</button>
-              <button type="button" onclick="attachLocalTechDbItem('${item.id}')" class="px-2 py-1 rounded bg-emerald-700 text-[11px] font-bold text-white">➕ แนบรายงาน</button>
-              <button type="button" onclick="deleteLocalTechDbItem('${item.id}')" class="px-2 py-1 rounded bg-rose-900 text-[11px] font-bold text-rose-200">🗑️ ลบ</button>
-            </div>
-          </div>
-          <p class="text-xs text-slate-300 line-clamp-2 whitespace-pre-line">${escapeHtmlSafe(item.content)}</p>
-        </div>
-      `).join('');
-    }
-    function copyLocalTechDbItem(id) {
-      const item = appState.localTechKb.find(x => x.id === id);
-      if (item) copyTextValue(`${item.title}\n${item.content}`, '📋 คัดลอกข้อมูลเรียบร้อย');
-    }
-    function attachLocalTechDbItem(id) {
-      const item = appState.localTechKb.find(x => x.id === id);
-      if (item) {
-        appState.lastTechKnowledgeText = `[${item.title}]\n${item.content}`;
-        updateLiveReport();
-        showToast('➕ แนบข้อมูลลงใบรายงานเรียบร้อย', 'success');
-      }
-    }
-    function deleteLocalTechDbItem(id) {
-      appState.localTechKb = appState.localTechKb.filter(x => x.id !== id);
-      persistLocalTechKb();
-      showToast('🗑️ ลบรายการออกจากคลังแล้ว', 'info');
-    }
-    function exportLocalTechDbJson() {
-      const blob = new Blob([JSON.stringify(appState.localTechKb, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'PUROnG-TechKB.json';
-      a.click();
-    }
-    function importLocalTechDbJson(e) {
-      const file = e?.target?.files?.[0];
-      if (!file) return;
-      const r = new FileReader();
-      r.onload = () => {
-        try {
-          const arr = JSON.parse(r.result);
-          if (Array.isArray(arr)) {
-            appState.localTechKb = [...arr, ...appState.localTechKb];
-            persistLocalTechKb();
-            showToast('📥 นำเข้าข้อมูลสำเร็จ', 'success');
-          }
-        } catch (err) { showToast('❌ ไฟล์ JSON ไม่ถูกต้อง', 'error'); }
-      };
-      r.readAsText(file);
-    }
-
-    function openOfflineKbViewerModal() {
-      document.getElementById('offline-kb-viewer-modal')?.classList.remove('hidden');
-      renderFieldKbViewerList();
-    }
-    function closeOfflineKbViewerModal() { document.getElementById('offline-kb-viewer-modal')?.classList.add('hidden'); }
-    function renderFieldKbViewerList() {
-      const container = document.getElementById('field-kb-list-container');
-      if (!container) return;
-      const kw = (document.getElementById('field-kb-search-input')?.value || '').trim().toLowerCase();
-      const list = appState.localTechKb.filter(x => !kw || x.title.toLowerCase().includes(kw) || x.content.toLowerCase().includes(kw));
-      container.innerHTML = list.length ? list.map(item => `
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <strong class="text-xs sm:text-sm text-white">${escapeHtmlSafe(item.title)}</strong>
-            <div class="flex gap-1.5">
-              <button type="button" onclick="copyLocalTechDbItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold text-slate-200">📋 คัดลอก</button>
-              <button type="button" onclick="attachLocalTechDbItem('${item.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-700 text-xs font-bold text-white">➕ แนบรายงาน</button>
-            </div>
-          </div>
-          <pre class="text-xs text-slate-300 whitespace-pre-wrap font-sans">${escapeHtmlSafe(item.content)}</pre>
-        </div>
-      `).join('') : '<div class="text-center py-6 text-xs text-slate-400">ยังไม่มีข้อมูลในคลังออฟไลน์</div>';
-    }
-
-    // Master Reset
-    function armMasterReset() {
-      document.getElementById('reset-step-1')?.classList.add('hidden');
-      document.getElementById('reset-step-2')?.classList.remove('hidden');
-    }
-    function cancelMasterReset() {
-      document.getElementById('reset-step-2')?.classList.add('hidden');
-      document.getElementById('reset-step-1')?.classList.remove('hidden');
-    }
-    function executeMasterResetAll() {
-      resetAllSymptoms();
-      ['landing-tech-name', 'landing-customer-name', 'landing-site-location', 'static-low-psi', 'static-high-psi'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      appState.lastDiagnosisText = '';
-      appState.lastTechKnowledgeText = '';
-      renderNtcSensors();
-      evaluateGauges();
-      evaluateElectrical();
-      updateLiveReport();
-      cancelMasterReset();
-      showToast('🧹 รีเซ็ตข้อมูลทั้งหมดเรียบร้อยแล้ว', 'success');
-    }
-
-    // Cloud Integrations
-    function loadCloudIntegrationsConfig() {
-      appState.gsheetUrl = localStorage.getItem('purong_gsheet_url') || '';
-      appState.lineWebhookUrl = localStorage.getItem('purong_line_webhook') || '';
-      appState.tgBotToken = localStorage.getItem('purong_tg_token') || '';
-      appState.tgChatId = localStorage.getItem('purong_tg_chat_id') || '';
-      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-      setV('gsheet-webapp-url', appState.gsheetUrl);
-      setV('backend-gsheet-url', appState.gsheetUrl);
-      setV('line-webhook-url', appState.lineWebhookUrl);
-      setV('backend-line-webhook', appState.lineWebhookUrl);
-      setV('tg-bot-token', appState.tgBotToken);
-      setV('backend-tg-token', appState.tgBotToken);
-      setV('tg-chat-id', appState.tgChatId);
-      setV('backend-tg-chatid', appState.tgChatId);
-    }
-    function syncCloudInputs(src) {
-      const pairs = [
-        ['gsheet-webapp-url', 'backend-gsheet-url'],
-        ['line-webhook-url', 'backend-line-webhook'],
-        ['tg-bot-token', 'backend-tg-token'],
-        ['tg-chat-id', 'backend-tg-chatid']
-      ];
-      pairs.forEach(([tabId, backId]) => {
-        const t = document.getElementById(tabId), b = document.getElementById(backId);
-        if (src === 'backend' && t && b) t.value = b.value;
-        if (src === 'tab' && t && b) b.value = t.value;
-      });
-    }
-    function saveCloudIntegrationsConfig() {
-      appState.gsheetUrl = (document.getElementById('gsheet-webapp-url')?.value || '').trim();
-      appState.lineWebhookUrl = (document.getElementById('line-webhook-url')?.value || '').trim();
-      appState.tgBotToken = (document.getElementById('tg-bot-token')?.value || '').trim();
-      appState.tgChatId = (document.getElementById('tg-chat-id')?.value || '').trim();
-      localStorage.setItem('purong_gsheet_url', appState.gsheetUrl);
-      localStorage.setItem('purong_line_webhook', appState.lineWebhookUrl);
-      localStorage.setItem('purong_tg_token', appState.tgBotToken);
-      localStorage.setItem('purong_tg_chat_id', appState.tgChatId);
-      showToast('💾 บันทึกการตั้งค่าคลาวด์เรียบร้อย', 'success');
-    }
-    async function sendToGoogleSheets(silent = false) {
-      saveCloudIntegrationsConfig();
-      if (!appState.gsheetUrl) return !silent && showToast('⚠️ กรุณาวาง Google Apps Script URL ก่อน', 'warning');
-      try {
-        await fetch(appState.gsheetUrl, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            timestamp: new Date().toLocaleString('th-TH'),
-            technician: document.getElementById('landing-tech-name')?.value || '-',
-            customer: document.getElementById('landing-customer-name')?.value || '-',
-            location: document.getElementById('landing-site-location')?.value || '-',
-            brand: document.getElementById('spec-brand')?.value || '-',
-            systemType: document.getElementById('spec-system')?.value || '-',
-            refrigerant: document.getElementById('spec-refrigerant')?.value || '-',
-            btu: document.getElementById('spec-btu')?.value || '-',
-            fullReport: updateLiveReport()
-          })
-        });
-        if (!silent) showToast('📊 บันทึกลง Google Sheets เรียบร้อย', 'success');
-      } catch (e) { if (!silent) showToast('❌ ส่งข้อมูลไม่สำเร็จ', 'error'); }
-    }
-    function shareToLineAppInstant() {
-      window.open(`https://line.me/R/msg/text/?${encodeURIComponent(updateLiveReport())}`, '_blank');
-    }
-    async function sendToLineWebhook(silent = false) {
-      saveCloudIntegrationsConfig();
-      if (!appState.lineWebhookUrl) return !silent && showToast('⚠️ กรุณาใส่ LINE Webhook URL ก่อน', 'warning');
-      await fetch(appState.lineWebhookUrl, { method: 'POST', mode: 'no-cors', body: JSON.stringify({ fullReport: updateLiveReport() }) });
-      if (!silent) showToast('💬 ส่งเข้ากลุ่ม LINE เรียบร้อย', 'success');
-    }
-    async function sendToTelegramGroup(silent = false) {
-      saveCloudIntegrationsConfig();
-      if (!appState.tgBotToken || !appState.tgChatId) return !silent && showToast('⚠️ กรุณากรอก Telegram Token และ Chat ID', 'warning');
-      try {
-        const res = await fetch(`https://api.telegram.org/bot${encodeURIComponent(appState.tgBotToken)}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: appState.tgChatId, text: updateLiveReport().slice(0, 4000) })
-        });
-        const d = await res.json();
-        if (!d.ok) throw new Error(d.description);
-        if (!silent) showToast('✈️ ส่งเข้ากลุ่ม Telegram สำเร็จ', 'success');
-      } catch (e) { if (!silent) showToast('❌ ส่ง Telegram ไม่สำเร็จ: ' + e.message, 'error'); }
-    }
-    async function broadcastAllChannels() {
-      await sendToGoogleSheets(true);
-      if (appState.lineWebhookUrl) await sendToLineWebhook(true);
-      if (appState.tgBotToken && appState.tgChatId) await sendToTelegramGroup(true);
-      showToast('🚀 ส่งรายงานครบทุกช่องทางที่ตั้งค่าไว้แล้ว', 'success');
-    }
-    function toggleAppsScriptGuide() { document.getElementById('apps-script-guide-box')?.classList.toggle('hidden'); }
-    function copyAppsScriptCode() { copyTextValue(document.getElementById('apps-script-code-content')?.textContent || '', '📋 คัดลอก Code.gs เรียบร้อย'); }
-
-    // User PWA Install Modal (Completely Separate from Backend)
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      appState.deferredInstallPrompt = e;
-    });
-    function openUserPwaInstallModal() { document.getElementById('user-pwa-install-modal')?.classList.remove('hidden'); }
-    function closeUserPwaInstallModal() { document.getElementById('user-pwa-install-modal')?.classList.add('hidden'); }
-    async function triggerPwaInstall() {
-      if (appState.deferredInstallPrompt) {
-        appState.deferredInstallPrompt.prompt();
-        const { outcome } = await appState.deferredInstallPrompt.userChoice;
-        appState.deferredInstallPrompt = null;
-        if (outcome === 'accepted') return showToast('📲 กำลังติดตั้ง PUROnG SmartDiag ลงหน้าจอ...', 'success');
-      }
-      openUserPwaInstallModal();
-    }
-    async function executeDirectPwaInstall() {
-      if (appState.deferredInstallPrompt) {
-        appState.deferredInstallPrompt.prompt();
-        await appState.deferredInstallPrompt.userChoice;
-        appState.deferredInstallPrompt = null;
-        closeUserPwaInstallModal();
-        return;
-      }
-      downloadStandaloneAppHtml();
-    }
-    function copyAppLiveUrl() { copyTextValue('https://purongair-app.github.io/PUROnG-SmartDiag/', '🔗 คัดลอกลิงก์แอปเรียบร้อย'); }
-    function downloadStandaloneAppHtml() {
-      const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([fullHtml], { type: 'text/html;charset=utf-8' }));
-      a.download = 'index.html';
-      a.click();
-      showToast('💾 ดาวน์โหลดไฟล์ index.html เรียบร้อย', 'success');
-    }
-    function downloadAppLogoPng() {
-      const img = document.getElementById('landing-logo-preview');
-      if (!img?.src) return;
-      const a = document.createElement('a');
-      a.href = img.src;
-      a.download = 'icon-512.png';
-      a.click();
-      showToast('🎨 ดาวน์โหลดโลโก้ PNG 512px เรียบร้อย', 'success');
-    }
-
-    // Diagnostic Engines
-    function toggleSymptom(btn) {
-      const sym = btn.getAttribute('data-symptom');
-      const idx = appState.selectedSymptoms.indexOf(sym);
-      if (idx === -1) { appState.selectedSymptoms.push(sym); btn.classList.add('active'); }
-      else { appState.selectedSymptoms.splice(idx, 1); btn.classList.remove('active'); }
-      document.getElementById('badge-symptom-count').textContent = String(appState.selectedSymptoms.length);
-      updateLiveReport();
-    }
-    function toggleSelectAllSymptoms(checked) {
-      appState.selectedSymptoms = [];
-      document.querySelectorAll('.symptom-btn').forEach(b => {
-        const s = b.getAttribute('data-symptom');
-        if (checked && s) { appState.selectedSymptoms.push(s); b.classList.add('active'); }
-        else b.classList.remove('active');
-      });
-      document.getElementById('badge-symptom-count').textContent = String(appState.selectedSymptoms.length);
-      updateLiveReport();
-    }
-    function resetAllSymptoms() {
-      appState.selectedSymptoms = [];
-      appState.indoorBlinks = 0;
-      appState.outdoorBlinks = 0;
-      document.querySelectorAll('.symptom-btn').forEach(b => b.classList.remove('active'));
-      if (document.getElementById('error-code-input')) document.getElementById('error-code-input').value = '';
-      if (document.getElementById('symptom-notes')) document.getElementById('symptom-notes').value = '';
-      document.getElementById('indoor-blink-display').innerHTML = '0 <span class="text-xs text-slate-400">ครั้ง</span>';
-      document.getElementById('outdoor-blink-display').innerHTML = '0 <span class="text-xs text-slate-400">ครั้ง</span>';
-      document.getElementById('badge-symptom-count').textContent = '0';
-      updateLiveReport();
-    }
-    function tapBlink(side) {
-      if (side === 'indoor') appState.indoorBlinks++;
-      else appState.outdoorBlinks++;
-      document.getElementById('indoor-blink-display').innerHTML = `${appState.indoorBlinks} <span class="text-xs text-slate-400">ครั้ง</span>`;
-      document.getElementById('outdoor-blink-display').innerHTML = `${appState.outdoorBlinks} <span class="text-xs text-slate-400">ครั้ง</span>`;
-      updateLiveReport();
-    }
-    function resetBlinkCounters() {
-      appState.indoorBlinks = 0;
-      appState.outdoorBlinks = 0;
-      document.getElementById('indoor-blink-display').innerHTML = '0 <span class="text-xs text-slate-400">ครั้ง</span>';
-      document.getElementById('outdoor-blink-display').innerHTML = '0 <span class="text-xs text-slate-400">ครั้ง</span>';
-      updateLiveReport();
-    }
-
-    function evaluateGauges() {
-      const ref = document.getElementById('spec-refrigerant')?.value || 'R32';
-      const std = refrigerantStandards[ref] || refrigerantStandards.R32;
-      const lowPsi = parseFloat(document.getElementById('run-low-psi')?.value);
-      const highPsi = parseFloat(document.getElementById('run-high-psi')?.value);
-      const tSuc = parseFloat(document.getElementById('temp-suction-line')?.value);
-      const tLiq = parseFloat(document.getElementById('temp-liquid-line')?.value);
-      const tRet = parseFloat(document.getElementById('temp-return-air')?.value);
-      const tSup = parseFloat(document.getElementById('temp-supply-air')?.value);
-
-      if (!isNaN(tRet) && !isNaN(tSup)) document.getElementById('calc-deltat').textContent = `${(tRet - tSup).toFixed(1)} °C`;
-      if (!isNaN(tSuc)) document.getElementById('calc-superheat').textContent = `${(tSuc - std.evapSat).toFixed(1)} K`;
-      if (!isNaN(tLiq)) document.getElementById('calc-subcooling').textContent = `${(std.condSat - tLiq).toFixed(1)} K`;
-
-      const sumEl = document.getElementById('gauge-diagnosis-summary');
-      const badge = document.getElementById('gauge-overall-badge');
-      if (!isNaN(lowPsi) && lowPsi < std.lowMin) {
-        sumEl.textContent = `⚠️ แรงดัน Low ต่ำ (${lowPsi} PSI < ${std.lowMin} PSI) — สงสัยน้ำยาขาด/รั่ว หรือท่อตัน`;
-        badge.textContent = '⚠️ พบค่าผิดปกติ';
-      } else if (!isNaN(highPsi) && highPsi > std.highMax) {
-        sumEl.textContent = `⚠️ แรงดัน High สูงเกิน (${highPsi} PSI > ${std.highMax} PSI) — คอยล์ร้อนสกปรก/ระบายความร้อนไม่ดี`;
-        badge.textContent = '⚠️ พบค่าผิดปกติ';
-      } else {
-        sumEl.textContent = '✅ ระบบน้ำยาและการแลกเปลี่ยนความร้อนทำงานสมดุลปกติ';
-        badge.textContent = '● แรงดันอยู่ในเกณฑ์ปกติ';
-      }
-      updateLiveReport();
-    }
-
-    function renderNtcSensors() {
-      const container = document.getElementById('ntc-sensors-list');
-      if (!container) return;
-      container.innerHTML = ntcSensorPoints.map(pt => `
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-extrabold text-white">${pt.name}</span>
-            <span id="ntc-status-${pt.id}" class="text-[11px] font-bold text-emerald-400">● ปกติ</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div><label class="block text-[10px] text-slate-400">สเปก (kΩ)</label><input type="number" step="0.5" id="ntc-spec-${pt.id}" value="${pt.defaultK}" oninput="evaluateSingleNtc('${pt.id}')" class="text-xs py-1.5" /></div>
-            <div><label class="block text-[10px] text-slate-400">วัดได้ (kΩ)</label><input type="number" step="0.1" id="ntc-meas-${pt.id}" value="${pt.defaultK}" oninput="evaluateSingleNtc('${pt.id}')" class="text-xs py-1.5" /></div>
-            <div><label class="block text-[10px] text-slate-400">ไฟ DC (V)</label><input type="number" step="0.05" id="ntc-volt-${pt.id}" value="${pt.defaultV}" oninput="evaluateSingleNtc('${pt.id}')" class="text-xs py-1.5" /></div>
-          </div>
-        </div>
-      `).join('');
-    }
-    function evaluateSingleNtc(id) {
-      const spec = parseFloat(document.getElementById(`ntc-spec-${id}`)?.value);
-      const meas = parseFloat(document.getElementById(`ntc-meas-${id}`)?.value);
-      const st = document.getElementById(`ntc-status-${id}`);
-      if (!st) return;
-      if (meas === 0) { st.textContent = '❌ ช็อต'; st.className = 'text-[11px] font-bold text-rose-400'; }
-      else if (Math.abs(meas - spec) / spec > 0.35) { st.textContent = '⚠️ ค่าเพี้ยน'; st.className = 'text-[11px] font-bold text-amber-400'; }
-      else { st.textContent = '● ปกติ'; st.className = 'text-[11px] font-bold text-emerald-400'; }
-      updateLiveReport();
-    }
-    function evaluateAllSensors() { ntcSensorPoints.forEach(p => evaluateSingleNtc(p.id)); }
-    function autoSetNtcByBrand() {
-      const brand = document.getElementById('spec-brand')?.value || '';
-      const baseK = brandNtcMap[brand] || 10;
-      ntcSensorPoints.forEach(pt => {
-        const k = pt.id === 'discharge' ? 50 : baseK;
-        document.getElementById(`ntc-spec-${pt.id}`).value = k;
-        document.getElementById(`ntc-meas-${pt.id}`).value = k;
-        evaluateSingleNtc(pt.id);
-      });
-      showToast(`⚡ ตั้งค่ามาตรฐาน NTC (${baseK}kΩ) เรียบร้อย`, 'success');
-    }
-
-    function evaluateElectrical() {
-      const vLn = parseFloat(document.getElementById('volt-ln')?.value);
-      const aRated = parseFloat(document.getElementById('amp-rated')?.value);
-      const aMeas = parseFloat(document.getElementById('amp-measured')?.value);
-      const sumEl = document.getElementById('elec-diagnosis-summary');
-      if (!isNaN(aRated) && !isNaN(aMeas) && aMeas > aRated * 1.15) {
-        sumEl.textContent = `⚠️ กระแสเกินพิกัด (${aMeas}A > ${aRated}A) — ตรวจสอบคอยล์ร้อนตัน/คอมโหลดหนัก`;
-      } else if (!isNaN(vLn) && (vLn < 198 || vLn > 242)) {
-        sumEl.textContent = `⚠️ แรงดันไฟเมนผิดปกติ (${vLn}V)`;
-      } else {
-        sumEl.textContent = '✅ แรงดันไฟเมนและกระแสคอมเพรสเซอร์อยู่ในเกณฑ์ปกติ';
-      }
-      updateLiveReport();
-    }
-
-    function getIpmProcedureText() {
-      return [
-        '🛠️ ขั้นตอนตรวจเช็กภาคกำลัง Inverter & โมดูล IPM (6 ขั้นตอน):',
-        '1. ตัดเบรกเกอร์ รอ 3–5 นาที และวัดคายประจุ DC Link เหลือ < 10V DC',
-        '2. วัดไดโอด Bridge Rectifier (~ เทียบ + และ -) ค่าปกติ 0.45–0.65V',
-        '3. ถอดสายคอม วัดไดโอดโมดูล IPM 6 จุด (P/N เทียบ U, V, W) ค่าปกติ 0.40–0.65V',
-        '4. วัดขดลวดคอมเพรสเซอร์ U-V, V-W, W-U (0.7–3.5 Ω) และฉนวนลงกราวด์ (> 2 MΩ)',
-        '5. ตรวจสอบไฟเลี้ยงเกตไดรเวอร์ +15V DC และไฟเลี้ยง MCU 5V / 3.3V',
-        '6. ทาซิลิโคนระบายความร้อน IPM ประกอบซิงก์ และวัดสมดุลกระแส 3 เฟส U-V-W'
-      ].join('\n');
-    }
-    function copyIpmProcedure() { copyTextValue(getIpmProcedureText(), '📋 คัดลอกขั้นตอนซ่อม IPM 6 ขั้นตอนแล้ว'); }
-    function saveIpmProcedureToLocalKb() {
-      appState.localTechKb.unshift({ id: 'kb_' + Date.now(), title: 'ขั้นตอนตรวจซ่อมภาคกำลัง Inverter & โมดูล IPM (6 ขั้นตอน)', source: 'คู่มือซ่อมในระบบ', savedAt: new Date().toLocaleString('th-TH'), content: getIpmProcedureText() });
-      persistLocalTechKb();
-      showToast('💾 บันทึกขั้นตอนซ่อม IPM ลงคลังข้อมูลออฟไลน์แล้ว', 'success');
-    }
-
-    async function runComprehensiveDiagnosis() {
-      const box = document.getElementById('diagnosis-result-box');
-      const report = updateLiveReport();
-      if (!appState.geminiApiKey) {
-        box.textContent = '📋 สรุปการวิเคราะห์เบื้องต้น (โหมดออฟไลน์):\n' +
-          '• ตรวจสอบแรงดันน้ำยาและกระแสแอมป์เทียบเนมเพลต\n' +
-          '• ตรวจเช็กเซนเซอร์ NTC ทั้ง 5 จุด และไฟสื่อสาร S-N\n' +
-          '• หากต้องการวิเคราะห์เชิงลึกด้วย Gemini AI กรุณาใส่ API Key ในเมนู ⚙️ ตั้งค่าหลังบ้าน';
-        appState.lastDiagnosisText = box.textContent;
-        updateLiveReport();
-        return;
-      }
-      box.textContent = '⏳ กำลังวิเคราะห์อาการร่วมกับค่าที่วัดได้ผ่าน Gemini 3.5 Flash-Lite...';
-      try {
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL_NAME}:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: `วิเคราะห์อาการเสียเครื่องปรับอากาศและลำดับจุดตรวจซ่อมจากข้อมูลหน้างานนี้:\n\n${report}` }] }] })
-        });
-        const d = await res.json();
-        if (d.error) throw new Error(d.error.message);
-        box.textContent = d.candidates?.[0]?.content?.parts?.[0]?.text || 'ไม่พบผลลัพธ์';
-        appState.lastDiagnosisText = box.textContent;
-        updateLiveReport();
-      } catch (err) { box.textContent = '⚠️ ' + err.message; }
-    }
-
-    function updateLiveReport() {
-      const ipmChecked = Array.from(document.querySelectorAll('.ipm-step-chk:checked')).map(c => '✓ ' + c.value);
-      const lines = [
-        '📋 ใบสรุปรายงานผลการตรวจเช็กเครื่องปรับอากาศ (PUROnG SmartDiag)',
-        `วันที่ตรวจเช็ก: ${new Date().toLocaleString('th-TH')}`,
-        '--------------------------------------------------',
-        `ช่างผู้ตรวจ: ${document.getElementById('landing-tech-name')?.value || '-'} | ลูกค้า: ${document.getElementById('landing-customer-name')?.value || '-'}`,
-        `สถานที่: ${document.getElementById('landing-site-location')?.value || '-'}`,
-        `เครื่องปรับอากาศ: ${document.getElementById('spec-brand')?.value || '-'} | ${document.getElementById('spec-system')?.value || 'Inverter'} | น้ำยา ${document.getElementById('spec-refrigerant')?.value || 'R32'} | ${document.getElementById('spec-btu')?.value || '12000'} BTU`,
-        '--------------------------------------------------',
-        `อาการเสีย: ${appState.selectedSymptoms.length ? appState.selectedSymptoms.join(', ') : '-'}`,
-        `Error Code: ${document.getElementById('error-code-input')?.value || '-'} | ไฟกระพริบ Indoor: ${appState.indoorBlinks} / Outdoor: ${appState.outdoorBlinks}`,
-        `เกจน้ำยา: Low ${document.getElementById('run-low-psi')?.value || '-'} PSI / High ${document.getElementById('run-high-psi')?.value || '-'} PSI | Delta-T: ${document.getElementById('calc-deltat')?.textContent || '-'}`,
-        `ระบบไฟฟ้า: L-N ${document.getElementById('volt-ln')?.value || '-'}V | กระแส ${document.getElementById('amp-measured')?.value || '-'}A (พิกัด ${document.getElementById('amp-rated')?.value || '-'}A) | DC Link ${document.getElementById('inv-dcbus')?.value || '-'}V`,
-        ipmChecked.length ? '\nรายการตรวจเช็ก IPM:\n' + ipmChecked.join('\n') : '',
-        appState.lastDiagnosisText ? '\nผลวิเคราะห์ AI:\n' + appState.lastDiagnosisText : '',
-        appState.lastTechKnowledgeText ? '\nข้อมูลเทคนิคแนบท้าย:\n' + appState.lastTechKnowledgeText : ''
-      ].filter(Boolean);
-      const fullText = lines.join('\n');
-      const ta = document.getElementById('final-report-textarea');
-      if (ta) ta.value = fullText;
-      return fullText;
-    }
-
-    function copyTextValue(text, msg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-      showToast(msg || '📋 คัดลอกเรียบร้อย', 'success');
-    }
-    function copyReportToClipboard() { copyTextValue(updateLiveReport(), '📋 คัดลอกใบรายงานเรียบร้อย'); }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      generateAppLogoAssets();
-      initBackendSecurity();
-      loadLocalTechKb();
-      loadCloudIntegrationsConfig();
-      renderNtcSensors();
-      evaluateGauges();
-      evaluateElectrical();
-      updateLiveReport();
-    });
-  </script>
-
-  <!-- ลงทะเบียน Service Worker จริงสำหรับ GitHub Pages -->
-  <script>
-    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js', { scope: './' })
-          .then((reg) => console.log('PUROnG PWA Ready:', reg.scope))
-          .catch((err) => console.warn('SW Register Failed:', err));
-      });
-    }
-  </script>
-</body>
-</html>
+    ascii += '';
+    while (ascii[lengthProperty] % 64 - 56) ascii += '
