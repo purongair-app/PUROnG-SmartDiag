@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="PUROnG SmartDiag" />
   <title>PUROnG SmartDiag — ผู้ช่วยวิเคราะห์อาการเสียเครื่องปรับอากาศ AI</title>
+  <link rel="manifest" href="./manifest.json" />
   <link id="dynamic-favicon" rel="icon" type="image/png" />
   <link id="dynamic-apple-icon" rel="apple-touch-icon" />
   <link id="dynamic-manifest" rel="manifest" />
@@ -25,6 +26,7 @@
       background-color: #0b1120;
       color: #f1f5f9;
       font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
       overflow-x: hidden;
       min-height: 100vh;
     }
@@ -312,13 +314,13 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <button type="button" onclick="enterSystem('symptoms')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-sky-500 transition space-y-1.5">
             <div class="text-2xl">🩺</div>
-            <div class="font-extrabold text-white text-sm">1. วิเคราะห์อาการ & AI</div>
+            <div class="font-extrabold text-white text-sm">1. วิเคราะห์อาการ &amp; AI</div>
             <p class="text-xs text-slate-400">แยก 3 หมวดอาการ ตัวนับไฟกระพริบ Error Code และ AI</p>
           </button>
 
           <button type="button" onclick="enterSystem('gauges')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500 transition space-y-1.5">
             <div class="text-2xl">🌡️</div>
-            <div class="font-extrabold text-white text-sm">2. ระบบน้ำยา & เกจวัด</div>
+            <div class="font-extrabold text-white text-sm">2. ระบบน้ำยา &amp; เกจวัด</div>
             <p class="text-xs text-slate-400">แรงดันพัก/เดินเครื่อง Low-High PSI, Delta-T, SH/SC</p>
           </button>
 
@@ -336,7 +338,7 @@
 
           <button type="button" onclick="enterSystem('online')" class="text-left p-4 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-800 hover:border-emerald-500 transition space-y-1.5">
             <div class="text-2xl">🌐</div>
-            <div class="font-extrabold text-white text-sm">5. ออนไลน์ & รายงาน</div>
+            <div class="font-extrabold text-white text-sm">5. ออนไลน์ &amp; รายงาน</div>
             <p class="text-xs text-slate-400">ดึงสภาพอากาศ API เชื่อม GitHub และคัดลอกใบรายงาน</p>
           </button>
         </div>
@@ -634,6 +636,14 @@
           <button type="button" onclick="executeDirectPwaInstall()" class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-sm sm:text-base shadow-lg">
             📲 ติดตั้งลงหน้าจอทันที
           </button>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="downloadStandaloneAppPackage()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-white">
+              💾 ดาวน์โหลดไฟล์แอป (.html)
+            </button>
+            <button type="button" onclick="downloadAppLogoPng()" class="py-2.5 px-3 rounded-xl bg-sky-950/80 hover:bg-sky-900 border border-sky-700/60 text-xs font-bold text-sky-200">
+              🎨 ดาวน์โหลดโลโก้ (PNG 512px)
+            </button>
+          </div>
         </div>
       </div>
 
@@ -1287,7 +1297,6 @@
       data.diagnosis || '',
       data.fullReport || ''
     ]);
-    // (ตัวเลือกเสริม) หากต้องการให้ Apps Script ส่งเข้า LINE Messaging API อัตโนมัติ ให้ใส่ Token และ Group ID ด้านล่าง:
     var LINE_TOKEN = '';
     var LINE_GROUP_ID = '';
     if (LINE_TOKEN && LINE_GROUP_ID && data.fullReport) {
@@ -1371,9 +1380,6 @@
   <!-- 6. COMPLETE JAVASCRIPT APPLICATION LOGIC                                -->
   <!-- ======================================================================= -->
   <script>
-    // =========================================================================
-    // GLOBAL APPLICATION STATE & STANDARD DATABASES
-    // =========================================================================
     const appState = {
       activeTab: 'symptoms',
       lastWorkspaceTab: 'symptoms',
@@ -1448,9 +1454,6 @@
     const BACKEND_PASS_STORAGE_KEY = 'purong_smartdiag_admin_hash_v4';
     const DEFAULT_BACKEND_PASSCODE = '1234';
 
-    // =========================================================================
-    // PURE JAVASCRIPT SHA-256 CRYPTOGRAPHIC HASHING (VERIFIED FIPS 180-4)
-    // =========================================================================
     function pureJsSha256(ascii) {
       function rightRotate(value, amount) {
         return (value >>> amount) | (value << (32 - amount));
@@ -1582,9 +1585,6 @@
       }
     }
 
-    // =========================================================================
-    // LOGO GENERATOR (SVG -> PNG 192 & 512) & PWA MANIFEST
-    // =========================================================================
     function generateAppLogoAssets() {
       const svgEl = document.getElementById('brand-logo-svg-template');
       if (!svgEl) return;
@@ -1710,6 +1710,7 @@
       a.click();
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('💾 ดาวน์โหลดไฟล์แอป PUROnG-SmartDiag.html ลงเครื่องเรียบร้อย', 'success');
     }
 
     async function executeDirectPwaInstall() {
@@ -1744,15 +1745,9 @@
           appState.deferredInstallPrompt = null;
         }
       }
-
-      downloadStandaloneAppPackage();
       openInstallAppModal();
-      showToast('📲 เริ่มดาวน์โหลดตัวติดตั้ง PUROnG-SmartDiag.html ลงเครื่องทันที', 'success');
     }
 
-    // =========================================================================
-    // FONT SIZE & TOAST NOTIFICATIONS
-    // =========================================================================
     function setFontSize(size) {
       const html = document.documentElement;
       html.classList.remove('font-sm', 'font-md', 'font-lg');
@@ -1791,9 +1786,6 @@
       }, 3200);
     }
 
-    // =========================================================================
-    // INITIALIZATION
-    // =========================================================================
     window.addEventListener('DOMContentLoaded', () => {
       generateAppLogoAssets();
       initBackendSecurity();
@@ -1817,9 +1809,6 @@
       updateBackendMonitorDisplay();
     });
 
-    // =========================================================================
-    // NAVIGATION, LANDING SYNC & BACKEND SECURITY GATE + CONTROL PANEL
-    // =========================================================================
     function syncLandingInputs() {
       updateLiveReport();
     }
@@ -1959,7 +1948,6 @@
       showToast('🔄 รีเฟรชและคำนวณค่าทั้งหมดใหม่เรียบร้อย', 'success');
     }
 
-    // --- Backend Security Lock & Modal Controls ---
     function openBackendSettings(subTab = 'connections', bypassLockForInstall = false) {
       appState.pendingBackendSubTab = subTab || 'connections';
       if (bypassLockForInstall || appState.isBackendUnlocked) {
@@ -2154,7 +2142,6 @@
       showToast(key ? '💾 บันทึก Gemini API Key เรียบร้อย' : 'ล้างค่า Gemini API Key แล้ว', 'success');
     }
 
-    // --- Technical AI & Multi-Source Knowledge Fetcher ---
     function setTechQuickQuery(sourceVal, queryText) {
       const srcEl = document.getElementById('tech-source-select');
       const qEl = document.getElementById('tech-query-input');
@@ -2268,7 +2255,6 @@
       showToast('➕ แนบข้อมูลทางเทคนิคลงในใบรายงานเรียบร้อย', 'success');
     }
 
-    // --- Master Reset All Data (2-Step Confirmation) ---
     function armMasterReset() {
       document.getElementById('reset-step-1')?.classList.add('hidden');
       document.getElementById('reset-step-2')?.classList.remove('hidden');
@@ -2317,9 +2303,6 @@
       showToast('🧹 รีเซ็ตข้อมูลทั้งหมดกลับสู่ค่าเริ่มต้นเรียบร้อยแล้ว', 'success');
     }
 
-    // =========================================================================
-    // CLOUD INTEGRATIONS: GOOGLE SHEETS + LINE + TELEGRAM
-    // =========================================================================
     function loadCloudIntegrationsConfig() {
       try {
         appState.gsheetUrl = localStorage.getItem('purong_gsheet_url') || '';
@@ -2570,9 +2553,6 @@
       copyTextValue(code, '📋 คัดลอกโค้ด Google Apps Script (Code.gs) เรียบร้อยแล้ว');
     }
 
-    // =========================================================================
-    // TAB 1-5 DIAGNOSTIC ENGINES & REPORT BUILDER
-    // =========================================================================
     function toggleSymptom(btn) {
       const sym = btn.getAttribute('data-symptom');
       if (!sym) return;
@@ -2983,6 +2963,17 @@
       document.body.removeChild(a);
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('⬇️ ดาวน์โหลดไฟล์ error_codes.json เรียบร้อย', 'success');
+    }
+  </script>
+
+  <!-- ลงทะเบียน Service Worker สำหรับ GitHub Pages -->
+  <script>
+    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then((reg) => console.log('PUROnG PWA Ready:', reg.scope))
+          .catch(() => {});
+      });
     }
   </script>
 </body>
