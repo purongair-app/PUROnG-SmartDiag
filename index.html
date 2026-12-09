@@ -166,16 +166,10 @@
   <!-- 1. LANDING SCREEN (หน้าหลักก่อนเข้าระบบ)                                -->
   <!-- ======================================================================= -->
   <section id="landing-screen" class="min-h-screen flex flex-col justify-between bg-gradient-to-b from-slate-950 via-[#0b1120] to-slate-950">
-    <!-- Top Bar (Back, Refresh, Backend Settings, Install App, Font Size - NO GitHub button) -->
+    <!-- Top Bar (Backend Settings, Install App, Font Size - Clean Landing Header) -->
     <div class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800 px-3 sm:px-6 py-2.5">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-          <button type="button" onclick="goBackStep()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-slate-200">
-            ⬅️ ย้อนกลับ
-          </button>
-          <button type="button" onclick="refreshAppSystem()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-bold text-sky-300">
-            🔄 รีเฟรช
-          </button>
           <button type="button" onclick="openBackendSettings('connections')" class="px-3 py-1.5 rounded-xl bg-indigo-950/80 hover:bg-indigo-900 border border-indigo-600/70 text-xs sm:text-sm font-bold text-indigo-200">
             ⚙️ ตั้งค่าหลังบ้าน
           </button>
@@ -684,10 +678,30 @@
             <div class="space-y-3 text-center sm:text-left flex-1">
               <h3 class="text-base sm:text-lg font-extrabold text-white">📲 ติดตั้งแอป PUROnG SmartDiag ลงหน้าจอมือถือ / แท็บเล็ต</h3>
               <p class="text-xs sm:text-sm text-slate-300">ติดตั้งเป็นแอปพลิเคชันแบบเต็มหน้าจอ (Standalone PWA) พร้อมโลโก้ประจำระบบ ใช้งานหน้างานได้รวดเร็ว</p>
-              <div class="pt-1">
-                <button type="button" id="btn-pwa-install-trigger" onclick="triggerPwaInstall()" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-sm sm:text-base font-extrabold shadow-xl inline-flex items-center justify-center gap-2 cursor-pointer">
+              <div id="pwa-device-guide-box" class="bg-slate-900/95 border border-sky-700/50 rounded-2xl p-3.5 text-left space-y-2">
+                <div id="pwa-device-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-sky-950 border border-sky-500/50 text-[11px] font-extrabold text-sky-300">📱 ตรวจพบอุปกรณ์อัตโนมัติ</div>
+                <p id="pwa-device-instruction" class="text-xs text-slate-200 leading-relaxed">กำลังตรวจสอบเบราว์เซอร์...</p>
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                  <button type="button" onclick="copyAppLiveUrl()" class="px-3 py-1.5 rounded-xl bg-sky-900/80 hover:bg-sky-800 border border-sky-600/60 text-xs font-bold text-sky-200">
+                    🔗 คัดลอกลิงก์แอป (GitHub Pages)
+                  </button>
+                  <a href="https://purongair-app.github.io/PUROnG-SmartDiag/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold text-slate-200">
+                    🌐 เปิดลิงก์เต็มจอ ↗
+                  </a>
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-2.5 pt-1 justify-center sm:justify-start">
+                <button type="button" id="btn-pwa-install-trigger" onclick="executeDirectPwaInstall()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs sm:text-sm font-extrabold shadow-xl inline-flex items-center justify-center gap-2 cursor-pointer">
                   <span>📲</span>
                   <span>ติดตั้งลงหน้าจอทันที</span>
+                </button>
+                <button type="button" onclick="downloadStandaloneAppPackage()" class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer">
+                  <span>💾</span>
+                  <span>ดาวน์โหลดไฟล์แอป (.html)</span>
+                </button>
+                <button type="button" onclick="downloadAppLogoPng()" class="w-full sm:w-auto px-4 py-3 rounded-2xl bg-sky-900/80 hover:bg-sky-800 border border-sky-600 text-sky-100 text-xs sm:text-sm font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer">
+                  <span>🎨</span>
+                  <span>ดาวน์โหลดไอคอนโลโก้ (PNG)</span>
                 </button>
               </div>
             </div>
@@ -754,7 +768,10 @@
             🔄 รีเฟรช
           </button>
           <button type="button" onclick="openBackendSettings('connections')" class="px-2.5 py-1.5 rounded-xl bg-indigo-950/90 hover:bg-indigo-900 border border-indigo-600/70 text-xs font-bold text-indigo-200">
-            ⚙️ หลังบ้าน
+            ⚙️ ตั้งค่าหลังบ้าน
+          </button>
+          <button type="button" onclick="triggerPwaInstall()" class="px-2.5 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-900 border border-emerald-600/70 text-xs font-bold text-emerald-300">
+            📲 ติดตั้งแอป
           </button>
           <div class="hidden md:flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-xl p-0.5">
             <button type="button" onclick="setFontSize('sm')" id="btn-font-sm-main" class="font-size-btn px-2 py-1 rounded-lg text-[11px] font-bold text-slate-300">เล็ก</button>
@@ -1514,39 +1531,87 @@
     const DEFAULT_BACKEND_PASSCODE = '1234';
 
     // =========================================================================
-    // SHA-256 CRYPTOGRAPHIC HASHING (WEB CRYPTO + OFFLINE FALLBACK)
+    // PURE JAVASCRIPT SHA-256 CRYPTOGRAPHIC HASHING (WORKS IN ALL ENVIRONMENTS)
     // =========================================================================
-    async function computeSha256Hex(plainText) {
-      const normalized = String(plainText);
-      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-        try {
-          const data = new TextEncoder().encode('PUROnG_SALT::' + normalized);
-          const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
-          const hashArray = Array.from(new Uint8Array(hashBuffer));
-          return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        } catch (e) {}
+    function pureJsSha256(ascii) {
+      function rightRotate(value, amount) {
+        return (value >>> amount) | (value << (32 - amount));
       }
-      // Deterministic Fallback Hash for non-HTTPS file:// offline mode
-      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-      const salted = 'PUROnG_SALT::' + normalized;
-      for (let i = 0; i < salted.length; i++) {
-        const ch = salted.charCodeAt(i);
-        h1 = Math.imul(h1 ^ ch, 2654435761);
-        h2 = Math.imul(h2 ^ ch, 1597334677);
+      const mathPow = Math.pow;
+      const maxWord = mathPow(2, 32);
+      let result = '';
+      const words = [];
+      const asciiBitLength = ascii.length * 8;
+      const hash = pureJsSha256.h = pureJsSha256.h || [];
+      const k = pureJsSha256.k = pureJsSha256.k || [];
+      let primeCounter = k.length;
+      const isComposite = {};
+      for (let candidate = 2; primeCounter < 64; candidate++) {
+        if (!isComposite[candidate]) {
+          for (let i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+          hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+          k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+        }
       }
-      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-      return ('fallback_' + (h2 >>> 0).toString(16).padStart(8, '0') + (h1 >>> 0).toString(16).padStart(8, '0'));
+      ascii += '\x80';
+      while ((ascii.length % 64) - 56) ascii += '\x00';
+      for (let i = 0; i < ascii.length; i++) {
+        const j = ascii.charCodeAt(i);
+        words[i >> 2] |= j << (((3 - i) % 4) * 8);
+      }
+      words[words.length] = (asciiBitLength / maxWord) | 0;
+      words[words.length] = asciiBitLength;
+
+      for (let j = 0; j < words.length; ) {
+        const w = words.slice(j, (j += 16));
+        const oldHash = hash.slice(0);
+        for (let i = 0; i < 64; i++) {
+          const w15 = w[i - 15], w2 = w[i - 2];
+          const a = hash[0], e = hash[4];
+          const temp1 = hash[7] +
+            (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) +
+            ((e & hash[5]) ^ (~e & hash[6])) +
+            k[i] +
+            (w[i] = i < 16 ? w[i] : (
+              w[i - 16] +
+              (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) +
+              w[i - 7] +
+              (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))
+            ) | 0);
+          const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) +
+            ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+          hash.unshift((temp1 + temp2) | 0);
+          hash[4] = (hash[4] + temp1) | 0;
+          hash.pop();
+        }
+        for (let i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+      }
+      for (let i = 0; i < 8; i++) {
+        for (let j = 3; j + 1; j--) {
+          const b = (hash[i] >> (j * 8)) & 255;
+          result += (b < 16 ? '0' : '') + b.toString(16);
+        }
+      }
+      return result;
     }
 
-    async function initBackendSecurity() {
+    function utf8ToBinaryString(str) {
+      return unescape(encodeURIComponent(str));
+    }
+
+    function computeSha256Hex(plainText) {
+      const salted = 'PUROnG_SALT::' + String(plainText);
+      return pureJsSha256(utf8ToBinaryString(salted));
+    }
+
+    function initBackendSecurity() {
       let storedHash = '';
       try { storedHash = localStorage.getItem(BACKEND_PASS_STORAGE_KEY) || ''; } catch (e) {}
       if (storedHash) {
         appState.backendPassHash = storedHash;
         appState.hasCustomPass = true;
       } else {
-        appState.backendPassHash = await computeSha256Hex(DEFAULT_BACKEND_PASSCODE);
+        appState.backendPassHash = computeSha256Hex(DEFAULT_BACKEND_PASSCODE);
         appState.hasCustomPass = false;
       }
       updateSecurityHintUI();
@@ -1625,10 +1690,114 @@
     window.addEventListener('beforeinstallprompt', (e) => {
       e.preventDefault();
       appState.deferredInstallPrompt = e;
+      updatePwaInstallGuidance();
     });
 
+    window.addEventListener('appinstalled', () => {
+      appState.deferredInstallPrompt = null;
+      showToast('✅ ติดตั้งแอป PUROnG SmartDiag ลงหน้าจอเรียบร้อยแล้ว', 'success');
+    });
+
+    function updatePwaInstallGuidance() {
+      const badgeEl = document.getElementById('pwa-device-badge');
+      const instrEl = document.getElementById('pwa-device-instruction');
+      if (!badgeEl || !instrEl) return;
+
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const isAndroid = /Android/i.test(ua);
+      const isInApp = /Line|FBAN|FBAV|Instagram|MicroMessenger|wv/i.test(ua);
+      const isInIframe = window.self !== window.top;
+
+      if (appState.deferredInstallPrompt) {
+        badgeEl.textContent = '✅ พร้อมติดตั้งลงหน้าจอทันที (Chrome / Edge / Android)';
+        instrEl.textContent = 'เบราว์เซอร์ของคุณรองรับการติดตั้งแอปโดยตรง กดปุ่มสีเขียว "📲 ติดตั้งลงหน้าจอทันที" ด้านล่างเพื่อสร้างไอคอนบนหน้าจอโฮมได้เลย';
+      } else if (isInApp || isInIframe) {
+        badgeEl.textContent = '⚠️ เปิดอยู่ในแอปแชต / หน้าต่างพรีวิว (In-App Browser)';
+        instrEl.innerHTML = '1) กดปุ่ม <strong>"🔗 คัดลอกลิงก์แอป"</strong> ด้านล่าง หรือกด <strong>"🌐 เปิดลิงก์เต็มจอ"</strong><br>2) นำไปเปิดใน <strong>Safari (iPhone)</strong> หรือ <strong>Google Chrome (Android)</strong><br>3) กดเมนูเบราว์เซอร์ &gt; <strong>"เพิ่มลงในหน้าจอหลัก (Add to Home Screen)"</strong>';
+      } else if (isIOS) {
+        badgeEl.textContent = '🍎 ตรวจพบ iPhone / iPad (iOS Safari)';
+        instrEl.innerHTML = 'บน Safari ให้แตะปุ่ม <strong>แชร์ (ไอคอนสี่เหลี่ยมมีลูกศรชี้ขึ้น ⬆️)</strong> ที่แถบด้านล่าง แล้วเลือก <strong>"เพิ่มไปยังหน้าจอโฮม (Add to Home Screen)"</strong> เพื่อติดตั้งพร้อมโลโก้ทันที';
+      } else if (isAndroid) {
+        badgeEl.textContent = '🤖 ตรวจพบมือถือ Android';
+        instrEl.innerHTML = 'แตะปุ่ม <strong>จุด 3 จุด (⋮)</strong> มุมขวาบนของ Google Chrome แล้วเลือก <strong>"ติดตั้งแอป (Install App)"</strong> หรือ <strong>"เพิ่มลงในหน้าจอหลัก"</strong>';
+      } else {
+        badgeEl.textContent = '💻 ตรวจพบคอมพิวเตอร์ / แท็บเล็ต';
+        instrEl.innerHTML = 'คลิกไอคอน <strong>ติดตั้งแอป (⊕)</strong> ที่แถบ Address Bar ด้านบน หรือกดปุ่ม <strong>"💾 ดาวน์โหลดไฟล์แอป (.html)"</strong> เพื่อเก็บไว้ใช้งานออฟไลน์ได้ทันที';
+      }
+    }
+
     function openInstallAppModal() {
+      updatePwaInstallGuidance();
       openBackendSettings('install', true);
+    }
+
+    function copyAppLiveUrl() {
+      copyTextValue('https://purongair-app.github.io/PUROnG-SmartDiag/', '🔗 คัดลอกลิงก์ https://purongair-app.github.io/PUROnG-SmartDiag/ เรียบร้อย');
+    }
+
+    function downloadAppLogoPng() {
+      if (!appState.logoPng512Url) generateAppLogoAssets();
+      if (!appState.logoPng512Url) {
+        showToast('กำลังเตรียมไฟล์โลโก้ กรุณากดอีกครั้ง', 'info');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = appState.logoPng512Url;
+      a.download = 'PUROnG-SmartDiag-Logo-512.png';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('🎨 ดาวน์โหลดไอคอนโลโก้ PUROnG-SmartDiag-Logo-512.png เรียบร้อย', 'success');
+    }
+
+    function downloadStandaloneAppPackage() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'PUROnG-SmartDiag.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('💾 ดาวน์โหลดไฟล์แอป PUROnG-SmartDiag.html ลงเครื่องเรียบร้อย', 'success');
+    }
+
+    async function executeDirectPwaInstall() {
+      if (appState.deferredInstallPrompt) {
+        try {
+          appState.deferredInstallPrompt.prompt();
+          const choice = await appState.deferredInstallPrompt.userChoice;
+          appState.deferredInstallPrompt = null;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('✅ ติดตั้งแอป PUROnG SmartDiag ลงหน้าจอเรียบร้อย', 'success');
+            return;
+          }
+        } catch (err) {
+          appState.deferredInstallPrompt = null;
+        }
+      }
+      updatePwaInstallGuidance();
+      showToast('📲 ดูวิธีเพิ่มลงหน้าจอมือถือตามอุปกรณ์ของคุณด้านบน หรือกดดาวน์โหลดไฟล์แอปได้เลย', 'info');
+    }
+
+    async function triggerPwaInstall() {
+      if (appState.deferredInstallPrompt) {
+        try {
+          appState.deferredInstallPrompt.prompt();
+          const choice = await appState.deferredInstallPrompt.userChoice;
+          appState.deferredInstallPrompt = null;
+          if (choice && choice.outcome === 'accepted') {
+            showToast('✅ ติดตั้งแอป PUROnG SmartDiag ลงหน้าจอเรียบร้อย', 'success');
+            return;
+          }
+        } catch (err) {
+          appState.deferredInstallPrompt = null;
+        }
+      }
+      openInstallAppModal();
     }
 
     function downloadStandaloneAppPackage() {
@@ -1709,10 +1878,11 @@
     // =========================================================================
     // INITIALIZATION
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', async () => {
+    window.addEventListener('DOMContentLoaded', () => {
       generateAppLogoAssets();
-      await initBackendSecurity();
+      initBackendSecurity();
       loadCloudIntegrationsConfig();
+      updatePwaInstallGuidance();
       try {
         const savedSize = localStorage.getItem('purong_hvac_font_size');
         if (savedSize) setFontSize(savedSize);
@@ -1730,6 +1900,487 @@
       updateLiveReport();
       updateBackendMonitorDisplay();
     });
+
+    // =========================================================================
+    // NAVIGATION, LANDING SYNC & BACKEND SECURITY GATE + CONTROL PANEL
+    // =========================================================================
+    function syncLandingInputs() {
+      updateLiveReport();
+    }
+
+    function syncBrandSelect(source) {
+      const landBrand = document.getElementById('landing-brand');
+      const specBrand = document.getElementById('spec-brand');
+      const tab1Brand = document.getElementById('brand-select');
+      let val = '';
+      if (source === 'landing' && landBrand) val = landBrand.value;
+      else if (source === 'spec' && specBrand) val = specBrand.value;
+      else if (source === 'tab1' && tab1Brand) val = tab1Brand.value;
+
+      if (landBrand && landBrand.value !== val) landBrand.value = val;
+      if (specBrand && specBrand.value !== val) specBrand.value = val;
+      if (tab1Brand && tab1Brand.value !== val) tab1Brand.value = val;
+      updateLiveReport();
+    }
+
+    function syncLandingSpec() {
+      const lSys = document.getElementById('landing-system');
+      const sSys = document.getElementById('spec-system');
+      const lRef = document.getElementById('landing-refrigerant');
+      const sRef = document.getElementById('spec-refrigerant');
+      const lBtu = document.getElementById('landing-btu');
+      const sBtu = document.getElementById('spec-btu');
+
+      if (lSys && sSys) sSys.value = lSys.value;
+      if (lRef && sRef) sRef.value = lRef.value;
+      if (lBtu && sBtu) sBtu.value = lBtu.value;
+      onSpecChanged();
+    }
+
+    function onSpecChanged() {
+      const sSys = document.getElementById('spec-system');
+      const lSys = document.getElementById('landing-system');
+      const sRef = document.getElementById('spec-refrigerant');
+      const lRef = document.getElementById('landing-refrigerant');
+      const sBtu = document.getElementById('spec-btu');
+      const lBtu = document.getElementById('landing-btu');
+
+      if (sSys && lSys) lSys.value = sSys.value;
+      if (sRef && lRef) lRef.value = sRef.value;
+      if (sBtu && lBtu) lBtu.value = sBtu.value;
+
+      const ref = sRef ? sRef.value : 'R32';
+      const std = refrigerantStandards[ref] || refrigerantStandards.R32;
+      const badgeEl = document.getElementById('ref-badge-name');
+      const staticLbl = document.getElementById('static-std-label');
+      const lowRng = document.getElementById('std-low-range');
+      const highRng = document.getElementById('std-high-range');
+      if (badgeEl) badgeEl.textContent = ref;
+      if (staticLbl) staticLbl.textContent = `เกณฑ์พักเครื่อง ${ref}: ~${std.staticMin}-${std.staticMax} PSI (เท่ากันทั้ง 2 ด้าน)`;
+      if (lowRng) lowRng.textContent = `ปกติ: ${std.lowMin}-${std.lowMax} PSI`;
+      if (highRng) highRng.textContent = `ปกติ: ${std.highMin}-${std.highMax} PSI`;
+
+      evaluateGauges();
+      updateLiveReport();
+    }
+
+    function enterSystem(initialTab = 'symptoms') {
+      const land = document.getElementById('landing-screen');
+      const main = document.getElementById('main-app-workspace');
+      if (land) land.classList.add('hidden');
+      if (main) main.classList.remove('hidden');
+      appState.navHistory.push('workspace:' + initialTab);
+      switchTab(initialTab, false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function backToLanding() {
+      const land = document.getElementById('landing-screen');
+      const main = document.getElementById('main-app-workspace');
+      if (main) main.classList.add('hidden');
+      if (land) land.classList.remove('hidden');
+      appState.navHistory.push('landing');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tabName, recordHistory = true) {
+      appState.activeTab = tabName;
+      appState.lastWorkspaceTab = tabName;
+      if (recordHistory) appState.navHistory.push('workspace:' + tabName);
+
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const activePanel = document.getElementById('tab-' + tabName);
+      if (activePanel) activePanel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-nav-btn').forEach(btn => {
+        btn.classList.remove('bg-sky-600', 'text-white', 'shadow');
+        btn.classList.add('bg-slate-900', 'text-slate-300', 'border', 'border-slate-800');
+      });
+      const activeBtn = document.getElementById('nav-tab-' + tabName);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-900', 'text-slate-300', 'border', 'border-slate-800');
+        activeBtn.classList.add('bg-sky-600', 'text-white', 'shadow');
+      }
+      updateLiveReport();
+    }
+
+    function goBackStep() {
+      if (appState.navHistory.length > 1) {
+        appState.navHistory.pop();
+        const prev = appState.navHistory[appState.navHistory.length - 1];
+        if (prev === 'landing') {
+          const land = document.getElementById('landing-screen');
+          const main = document.getElementById('main-app-workspace');
+          if (main) main.classList.add('hidden');
+          if (land) land.classList.remove('hidden');
+          showToast('⬅️ ย้อนกลับสู่หน้าหลักเรียบร้อย', 'info');
+          return;
+        } else if (prev && prev.startsWith('workspace:')) {
+          const tName = prev.split(':')[1] || 'symptoms';
+          const land = document.getElementById('landing-screen');
+          const main = document.getElementById('main-app-workspace');
+          if (land) land.classList.add('hidden');
+          if (main) main.classList.remove('hidden');
+          switchTab(tName, false);
+          showToast('⬅️ ย้อนกลับหน้าก่อนหน้าเรียบร้อย', 'info');
+          return;
+        }
+      }
+      const mainVisible = !document.getElementById('main-app-workspace')?.classList.contains('hidden');
+      if (mainVisible) {
+        backToLanding();
+        showToast('⬅️ กลับสู่หน้าหลัก', 'info');
+      } else {
+        showToast('อยู่ที่หน้าเริ่มต้นแล้ว', 'info');
+      }
+    }
+
+    function refreshAppSystem() {
+      evaluateGauges();
+      evaluateAllSensors();
+      evaluateElectrical();
+      updateLiveReport();
+      showToast('🔄 รีเฟรชและคำนวณค่าทั้งหมดใหม่เรียบร้อย', 'success');
+    }
+
+    // --- Backend Security Lock & Modal Controls ---
+    function openBackendSettings(subTab = 'connections', bypassLockForInstall = false) {
+      appState.pendingBackendSubTab = subTab || 'connections';
+      if (bypassLockForInstall || appState.isBackendUnlocked) {
+        const modal = document.getElementById('backend-settings-modal');
+        if (modal) modal.classList.remove('hidden');
+        switchBackendSubTab(appState.pendingBackendSubTab);
+        updateBackendMonitorDisplay();
+        return;
+      }
+      // Show Security PIN Gate first
+      const lockModal = document.getElementById('backend-lock-modal');
+      const lockInput = document.getElementById('backend-lock-input');
+      const errEl = document.getElementById('backend-lock-error');
+      if (lockInput) lockInput.value = '';
+      if (errEl) errEl.classList.add('hidden');
+      if (lockModal) lockModal.classList.remove('hidden');
+      setTimeout(() => { if (lockInput) lockInput.focus(); }, 100);
+    }
+
+    function closeBackendLockModal() {
+      const lockModal = document.getElementById('backend-lock-modal');
+      if (lockModal) lockModal.classList.add('hidden');
+    }
+
+    function appendLockDigit(digit) {
+      const inp = document.getElementById('backend-lock-input');
+      if (!inp) return;
+      inp.value += String(digit);
+      const errEl = document.getElementById('backend-lock-error');
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function backspaceLockDigit() {
+      const inp = document.getElementById('backend-lock-input');
+      if (!inp) return;
+      inp.value = inp.value.slice(0, -1);
+    }
+
+    function clearLockDigits() {
+      const inp = document.getElementById('backend-lock-input');
+      if (inp) inp.value = '';
+      const errEl = document.getElementById('backend-lock-error');
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function toggleLockInputVisibility() {
+      const inp = document.getElementById('backend-lock-input');
+      if (!inp) return;
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function verifyBackendPasscode() {
+      const inp = document.getElementById('backend-lock-input');
+      const errEl = document.getElementById('backend-lock-error');
+      const entered = inp ? inp.value.trim() : '';
+      if (!entered) {
+        if (errEl) {
+          errEl.textContent = '⚠️ กรุณากรอกรหัสผ่านก่อนกดปลดล็อก';
+          errEl.classList.remove('hidden');
+        }
+        return;
+      }
+
+      if (!appState.backendPassHash) {
+        appState.backendPassHash = computeSha256Hex(DEFAULT_BACKEND_PASSCODE);
+      }
+
+      const enteredHash = computeSha256Hex(entered);
+      if (enteredHash === appState.backendPassHash) {
+        appState.isBackendUnlocked = true;
+        closeBackendLockModal();
+        const modal = document.getElementById('backend-settings-modal');
+        if (modal) modal.classList.remove('hidden');
+        switchBackendSubTab(appState.pendingBackendSubTab || 'connections');
+        updateBackendMonitorDisplay();
+        showToast('🔓 ปลดล็อกเข้าสู่เมนูหลังบ้านสำเร็จ', 'success');
+      } else {
+        if (errEl) {
+          errEl.textContent = '❌ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+          errEl.classList.remove('hidden');
+        }
+        if (inp) inp.value = '';
+      }
+    }
+
+    function closeBackendSettings() {
+      const modal = document.getElementById('backend-settings-modal');
+      if (modal) modal.classList.add('hidden');
+      // Auto-lock on close for security
+      appState.isBackendUnlocked = false;
+      cancelMasterReset();
+    }
+
+    function lockBackendNow() {
+      appState.isBackendUnlocked = false;
+      const modal = document.getElementById('backend-settings-modal');
+      if (modal) modal.classList.add('hidden');
+      showToast('🔒 ล็อกหน้าตั้งค่าระบบหลังบ้านเรียบร้อย', 'info');
+    }
+
+    function switchBackendSubTab(subName) {
+      document.querySelectorAll('.backend-subpanel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById('backend-panel-' + subName);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.backend-subtab-btn').forEach(btn => {
+        btn.classList.remove('bg-indigo-600', 'text-white', 'shadow');
+        btn.classList.add('bg-slate-900', 'border', 'border-slate-800');
+      });
+      const activeBtn = document.getElementById('backend-tab-btn-' + subName);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-slate-900', 'text-slate-300', 'text-amber-300', 'text-rose-300', 'border', 'border-slate-800');
+        activeBtn.classList.add('bg-indigo-600', 'text-white', 'shadow');
+      }
+      if (subName === 'install') updatePwaInstallGuidance();
+    }
+
+    function changeBackendPasscode() {
+      const oldPass = document.getElementById('sec-old-pass')?.value.trim() || '';
+      const newPass = document.getElementById('sec-new-pass')?.value.trim() || '';
+      const confirmPass = document.getElementById('sec-confirm-pass')?.value.trim() || '';
+
+      if (!oldPass || !newPass || !confirmPass) {
+        showToast('⚠️ กรุณากรอกข้อมูลรหัสผ่านให้ครบทั้ง 3 ช่อง', 'warning');
+        return;
+      }
+      if (computeSha256Hex(oldPass) !== appState.backendPassHash) {
+        showToast('❌ รหัสผ่านเดิมไม่ถูกต้อง', 'error');
+        return;
+      }
+      if (newPass.length < 4) {
+        showToast('⚠️ รหัสผ่านใหม่ต้องมีอย่างน้อย 4 ตัวอักษร', 'warning');
+        return;
+      }
+      if (newPass !== confirmPass) {
+        showToast('❌ การยืนยันรหัสผ่านใหม่ไม่ตรงกัน', 'error');
+        return;
+      }
+
+      const newHash = computeSha256Hex(newPass);
+      appState.backendPassHash = newHash;
+      appState.hasCustomPass = true;
+      try { localStorage.setItem(BACKEND_PASS_STORAGE_KEY, newHash); } catch (e) {}
+
+      document.getElementById('sec-old-pass').value = '';
+      document.getElementById('sec-new-pass').value = '';
+      document.getElementById('sec-confirm-pass').value = '';
+      updateSecurityHintUI();
+      showToast('🔐 เปลี่ยนรหัสผ่านและเข้ารหัส SHA-256 เรียบร้อยแล้ว', 'success');
+    }
+
+    function updateBackendMonitorDisplay() {
+      const badge = document.getElementById('gemini-key-badge');
+      if (badge) {
+        badge.textContent = appState.geminiApiKey ? '● เชื่อมต่อ API Key ส่วนตัวแล้ว' : '● พร้อมใช้งาน';
+      }
+      updateCloudConnectionBadges();
+    }
+
+    async function checkAllBackendConnections() {
+      showToast('🔄 กำลังทดสอบการเชื่อมต่อ API และฐานข้อมูลทั้งหมด...', 'info');
+      await fetchWeatherOnline();
+      updateBackendMonitorDisplay();
+      showToast('✅ ตรวจสอบการเชื่อมต่อระบบทั้งหมดเรียบร้อย', 'success');
+    }
+
+    function saveBackendGeminiKey() {
+      const key = document.getElementById('backend-gemini-key')?.value.trim() || '';
+      appState.geminiApiKey = key;
+      try { localStorage.setItem('purong_hvac_gemini_key', key); } catch (e) {}
+      updateBackendMonitorDisplay();
+      showToast(key ? '💾 บันทึก Gemini API Key เรียบร้อย' : 'ล้างค่า Gemini API Key แล้ว', 'success');
+    }
+
+    // --- Technical AI & Multi-Source Knowledge Fetcher ---
+    function setTechQuickQuery(sourceVal, queryText) {
+      const srcEl = document.getElementById('tech-source-select');
+      const qEl = document.getElementById('tech-query-input');
+      if (srcEl) srcEl.value = sourceVal;
+      if (qEl) qEl.value = queryText;
+      fetchTechnicalKnowledge();
+    }
+
+    async function fetchTechnicalKnowledge() {
+      const source = document.getElementById('tech-source-select')?.value || 'ai_manual';
+      const query = document.getElementById('tech-query-input')?.value.trim() || '';
+      const resBox = document.getElementById('tech-ai-result-body');
+      const lblBox = document.getElementById('tech-ai-source-label');
+      const btn = document.getElementById('btn-fetch-tech-ai');
+
+      if (!query && source !== 'github_json' && source !== 'pt_chart') {
+        showToast('⚠️ กรุณาพิมพ์คำค้นหาทางเทคนิคก่อนดึงข้อมูล', 'warning');
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      if (resBox) resBox.textContent = '⏳ กำลังดึงและประมวลผลข้อมูลทางเทคนิค...';
+
+      try {
+        if (source === 'pt_chart') {
+          if (lblBox) lblBox.textContent = 'ผลลัพธ์จาก: ฐานข้อมูลน้ำยา PT Chart & Superheat/Subcooling';
+          const out = [
+            '📊 ตารางอ้างอิงแรงดันน้ำยาและอุณหภูมิอิ่มตัว (PT Chart มาตรฐานงานแอร์):',
+            '• น้ำยา R32: พักเครื่อง 220-260 PSI | เดินเครื่อง Low 115-140 PSI (Evap ~3-7°C) | High 380-460 PSI (Cond ~42-48°C)',
+            '• น้ำยา R410A: พักเครื่อง 215-255 PSI | เดินเครื่อง Low 115-138 PSI | High 375-450 PSI',
+            '• น้ำยา R22: พักเครื่อง 130-165 PSI | เดินเครื่อง Low 65-80 PSI | High 240-295 PSI',
+            '• ค่าเป้าหมาย Superheat (SH): 5.0 - 10.0 K | ค่าเป้าหมาย Subcooling (SC): 4.0 - 8.0 K | Delta-T ลมเย็น: 10 - 16°C'
+          ].join('\n');
+          appState.lastTechKnowledgeText = out;
+          if (resBox) resBox.textContent = out;
+        } else if (source === 'inverter_circuit') {
+          if (lblBox) lblBox.textContent = 'ผลลัพธ์จาก: ฐานข้อมูลวงจร Inverter / IPM / NTC';
+          const out = [
+            '🎛️ ขั้นตอนตรวจเช็กภาคกำลัง Inverter & โมดูล IPM:',
+            '1. วัดไฟ DC Bus (ขั้ว P+ และ N- ที่ตัวเก็บประจุใหญ่): สแตนด์บาย ~310 VDC / คอมเพรสเซอร์เดิน ~340-380 VDC',
+            '2. วัดสายสื่อสาร N-S: ต้องมีแรงดัน DC สวิงขึ้นลงต่อเนื่อง (เช่น 15-48 VDC) หากนิ่งค้างแสดงว่าวงจรสื่อสารขาด',
+            '3. วัดขดลวดคอมเพรสเซอร์ 3 เฟส (U-V, V-W, W-U): ค่าความต้านทานต้องเท่ากันทั้ง 3 คู่ (ประมาณ 0.8 - 2.5 Ω) และไม่ลงกราวด์',
+            '4. วัดไดโอดภายใน IPM (ย่านวัดไดโอด): วัด P+ เทียบ U, V, W และ N- เทียบ U, V, W ค่าต้องสมดุลกันทุกเฟส (~0.4-0.6V)'
+          ].join('\n');
+          appState.lastTechKnowledgeText = out;
+          if (resBox) resBox.textContent = out;
+        } else if (source === 'github_json') {
+          if (lblBox) lblBox.textContent = 'ผลลัพธ์จาก: GitHub Raw JSON (purongair-app/PUROnG-SmartDiag)';
+          const url = document.getElementById('custom-api-url')?.value.trim() || 'https://raw.githubusercontent.com/purongair-app/PUROnG-SmartDiag/main/error_codes.json';
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('ยังไม่มีไฟล์ error_codes.json บน Repository (สามารถกดดาวน์โหลดเทมเพลตไปอัปโหลดได้)');
+          const data = await res.json();
+          const out = JSON.stringify(data, null, 2);
+          appState.lastTechKnowledgeText = out;
+          if (resBox) resBox.textContent = out;
+        } else if (source === 'custom_api') {
+          if (lblBox) lblBox.textContent = 'ผลลัพธ์จาก: Custom REST API URL';
+          const url = document.getElementById('custom-api-url')?.value.trim();
+          if (!url) throw new Error('กรุณาระบุ URL ในช่อง GitHub Raw JSON / Custom API URL');
+          const res = await fetch(url);
+          const text = await res.text();
+          appState.lastTechKnowledgeText = text;
+          if (resBox) resBox.textContent = text.substring(0, 3500);
+        } else {
+          // Gemini AI Technical Manual
+          if (lblBox) lblBox.textContent = 'ผลลัพธ์จาก: Gemini Technical AI Engine';
+          if (appState.geminiApiKey) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(appState.geminiApiKey)}`;
+            const response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: `คุณคือวิศวกรผู้เชี่ยวชาญด้านซ่อมเครื่องปรับอากาศ HVAC ตอบเป็นภาษาไทยที่กระชับ เป็นข้อๆ เข้าใจง่ายสำหรับช่างหน้างาน คำถาม: ${query}` }] }]
+              })
+            });
+            const data = await response.json();
+            const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!aiText) throw new Error(data?.error?.message || 'ไม่สามารถเชื่อมต่อ Gemini API ได้');
+            appState.lastTechKnowledgeText = aiText;
+            if (resBox) resBox.textContent = aiText;
+          } else {
+            const offlineGuide = [
+              `🤖 สรุปแนวทางเทคนิคสำหรับคำค้นหา: "${query}"`,
+              '1. ตรวจสอบแหล่งจ่ายไฟเมน L-N (220-230VAC), สายกราวด์ L-G และแรงดันสื่อสาร N-S ระหว่างคอยล์เย็น-คอยล์ร้อน',
+              '2. ตรวจสอบค่าความต้านทานเซนเซอร์ NTC (Room / Pipe / Ambient / Discharge) ที่อุณหภูมิ 25°C และไฟเลี้ยง 5VDC',
+              '3. ตรวจเช็กแรงดันน้ำยาทั้งขณะพักเครื่อง (Static) และเดินเครื่อง (Running) เทียบกับกระแสแอมป์บนเนมเพลท',
+              '💡 หมายเหตุ: หากต้องการคำตอบวิเคราะห์เชิงลึกเฉพาะรุ่นจาก AI สามารถใส่ Gemini API Key ในแท็บ "📡 ข้อมูลการเชื่อมต่อระบบ"'
+            ].join('\n');
+            appState.lastTechKnowledgeText = offlineGuide;
+            if (resBox) resBox.textContent = offlineGuide;
+          }
+        }
+        showToast('✅ ดึงข้อมูลทางเทคนิคเรียบร้อย', 'success');
+      } catch (err) {
+        if (resBox) resBox.textContent = '⚠️ ' + err.message;
+        showToast('⚠️ ' + err.message, 'warning');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function copyTechAiResult() {
+      const txt = document.getElementById('tech-ai-result-body')?.textContent || '';
+      copyTextValue(txt, '📋 คัดลอกผลลัพธ์ข้อมูลทางเทคนิคเรียบร้อย');
+    }
+
+    function appendTechResultToReport() {
+      const txt = document.getElementById('tech-ai-result-body')?.textContent || '';
+      if (!txt) return;
+      appState.lastTechKnowledgeText = txt;
+      updateLiveReport();
+      showToast('➕ แนบข้อมูลทางเทคนิคลงในใบรายงานเรียบร้อย', 'success');
+    }
+
+    // --- Master Reset All Data (2-Step Confirmation) ---
+    function armMasterReset() {
+      document.getElementById('reset-step-1')?.classList.add('hidden');
+      document.getElementById('reset-step-2')?.classList.remove('hidden');
+    }
+
+    function cancelMasterReset() {
+      document.getElementById('reset-step-2')?.classList.add('hidden');
+      document.getElementById('reset-step-1')?.classList.remove('hidden');
+    }
+
+    function executeMasterResetAll() {
+      resetAllSymptoms();
+      ['landing-tech-name', 'landing-customer-name', 'landing-site-location', 'static-low-psi', 'static-high-psi', 'cap-spec', 'cap-measured', 'ohm-cr', 'ohm-cs', 'ohm-sr', 'inv-volt-uv', 'inv-volt-vw', 'inv-volt-wu'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      syncBrandSelect('landing');
+      if (document.getElementById('landing-brand')) document.getElementById('landing-brand').value = '';
+      if (document.getElementById('spec-brand')) document.getElementById('spec-brand').value = '';
+      if (document.getElementById('brand-select')) document.getElementById('brand-select').value = '';
+
+      if (document.getElementById('run-low-psi')) document.getElementById('run-low-psi').value = '128';
+      if (document.getElementById('run-high-psi')) document.getElementById('run-high-psi').value = '420';
+      if (document.getElementById('temp-suction-line')) document.getElementById('temp-suction-line').value = '12.5';
+      if (document.getElementById('temp-liquid-line')) document.getElementById('temp-liquid-line').value = '38.0';
+      if (document.getElementById('temp-return-air')) document.getElementById('temp-return-air').value = '27.5';
+      if (document.getElementById('temp-supply-air')) document.getElementById('temp-supply-air').value = '14.0';
+
+      if (document.getElementById('volt-ln')) document.getElementById('volt-ln').value = '224';
+      if (document.getElementById('volt-lg')) document.getElementById('volt-lg').value = '223';
+      if (document.getElementById('volt-ng')) document.getElementById('volt-ng').value = '0.8';
+      if (document.getElementById('amp-rated')) document.getElementById('amp-rated').value = '5.4';
+      if (document.getElementById('amp-measured')) document.getElementById('amp-measured').value = '4.8';
+      if (document.getElementById('inv-dcbus')) document.getElementById('inv-dcbus').value = '315';
+
+      appState.lastDiagnosisText = '';
+      appState.lastTechKnowledgeText = '';
+      const diagBox = document.getElementById('diagnosis-result-box');
+      if (diagBox) diagBox.textContent = 'เลือกอาการเสียหรือกรอกค่าเกจ/เซนเซอร์/ระบบไฟฟ้า แล้วกดปุ่ม "วิเคราะห์อาการทั้งหมดร่วมกับค่าที่วัดได้"';
+
+      renderNtcSensors();
+      evaluateGauges();
+      evaluateElectrical();
+      updateLiveReport();
+      cancelMasterReset();
+      showToast('🧹 รีเซ็ตข้อมูลทั้งหมดกลับสู่ค่าเริ่มต้นเรียบร้อยแล้ว', 'success');
+    }
 
     // =========================================================================
     // CLOUD INTEGRATIONS: GOOGLE SHEETS + LINE + TELEGRAM
